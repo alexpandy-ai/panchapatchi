@@ -55,10 +55,7 @@ import {
   thithiScheduleEatingRowWeekdays,
   thithiScheduleNowYama,
 } from "../utils/thithiSchedule";
-import {
-  orderThithiScheduleAllChipSections,
-  thithiScheduleAllChipHeadings,
-} from "../utils/thithiScheduleAllChipNames";
+import { buildThithiScheduleAllChipSections } from "../utils/thithiScheduleAllChipSections";
 import { useDailyThithi } from "../thithiCalendar/useDailyThithi";
 
 const SHEET_TABS: { id: PakshaId; label: (typeof PAKSHA_BI)[PakshaId] }[] = [
@@ -86,32 +83,6 @@ interface ThithiScheduleSection {
   periods?: readonly PeriodId[];
   /** Running jamam inside this section, when the current moment falls in it. */
   now?: { period: PeriodId; yama: number };
-}
-
-/** Morning bird grid for one activity weekday. Matching grids share one tithi cell. */
-function morningActivityKey(
-  pakshaId: "valarpirai" | "theipirai",
-  activityWeekday: number,
-  jamamColumns: DaySchedulerJamamColumn[],
-): string {
-  if (jamamColumns.length === 0) return `weekday:${activityWeekday}`;
-  return jamamColumns
-    .map((column) =>
-      PANCHA_ACTIVITY_TA.map(
-        (_, activityIndex) =>
-          getAlternateDayBirdForActivity(
-            pakshaId,
-            activityWeekday,
-            column.yama,
-            activityIndex,
-          ) ?? "—",
-      ).join(","),
-    )
-    .join("|");
-}
-
-function sameThithiName(left: Bilingual, right: Bilingual): boolean {
-  return left.ta === right.ta && left.en === right.en;
 }
 
 function scheduleRowHeading(pakshaId: "valarpirai" | "theipirai", weekday: number): Bilingual {
@@ -544,39 +515,7 @@ function AlternatePakshaDayNightTables({
 
   const scheduleSections = useMemo((): ThithiScheduleSection[] => {
     if (sections) return sections;
-
-    const groups: ThithiScheduleSection[] = [];
-    const groupByMorning = new Map<string, ThithiScheduleSection>();
-
-    for (const weekday of ALTERNATE_WEEKDAY_ORDER) {
-      const groupKey = getAlternateGroupKey(pakshaId, weekday);
-      if (!groupKey) continue;
-      const activityWeekday = thithiScheduleActivityWeekday(pakshaId, weekday);
-      const morningKey = morningActivityKey(pakshaId, activityWeekday, jamamColumns);
-      const headings = thithiScheduleAllChipHeadings(
-        pakshaId,
-        getThithiHeadingsForScheduleWeekday(pakshaId, weekday) ?? [EMPTY_SCHEDULE_LABEL],
-      );
-      const existing = groupByMorning.get(morningKey);
-      if (existing) {
-        for (const heading of headings) {
-          if (!existing.headings.some((item) => sameThithiName(item, heading))) {
-            existing.headings.push(heading);
-          }
-        }
-        continue;
-      }
-      const section: ThithiScheduleSection = {
-        key: `${pakshaId}-${groupKey}-${morningKey}`,
-        headings: [...headings],
-        activityWeekday,
-        weekday,
-      };
-      groupByMorning.set(morningKey, section);
-      groups.push(section);
-    }
-
-    return orderThithiScheduleAllChipSections(groups);
+    return buildThithiScheduleAllChipSections(pakshaId, jamamColumns);
   }, [jamamColumns, pakshaId, sections]);
 
   const headerNowYama = scheduleSections.find((section) => section.now?.period === activeSection.period)
@@ -961,10 +900,7 @@ function AlternatePakshaSingleBirdPeriodTable({
   const tableClass = isDay
     ? "alternate-valarpirai-day-table"
     : "alternate-valarpirai-night-table";
-  const rows = ALTERNATE_WEEKDAY_ORDER.flatMap((weekday) => {
-    const groupKey = getAlternateGroupKey(pakshaId, weekday);
-    return groupKey ? [{ weekday, groupKey }] : [];
-  });
+  const rows = buildThithiScheduleAllChipSections(pakshaId, jamamColumns);
 
   return (
     <div
@@ -985,11 +921,11 @@ function AlternatePakshaSingleBirdPeriodTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ weekday, groupKey }, rowIndex) => {
-              const activityWeekday = thithiScheduleActivityWeekday(pakshaId, weekday);
+            {rows.map((section, rowIndex) => {
+              const { activityWeekday } = section;
 
               const activityRow = (
-                <tr key={groupKey}>
+                <tr key={section.key}>
                   {jamamColumns.map((column) => {
                     const activity = thithiScheduleBirdActivity(
                       pakshaId,
@@ -1047,7 +983,7 @@ function AlternatePakshaSingleBirdPeriodTable({
               );
 
               return (
-                <Fragment key={groupKey}>
+                <Fragment key={section.key}>
                   <tr
                     className={[
                       "alternate-all-chip-table__period-marker",
@@ -1057,11 +993,7 @@ function AlternatePakshaSingleBirdPeriodTable({
                       .join(" ")}
                   >
                     <ThithiLineHeader
-                      headings={
-                        getThithiHeadingsForScheduleWeekday(pakshaId, weekday) ?? [
-                          EMPTY_SCHEDULE_LABEL,
-                        ]
-                      }
+                      headings={section.headings}
                       period={period}
                       colSpan={jamamColumns.length}
                     />

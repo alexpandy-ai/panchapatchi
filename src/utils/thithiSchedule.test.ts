@@ -2,12 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ALTERNATE_ANTHARA_SEGMENT_COUNT,
+  ALTERNATE_NIGHT_ACTIVITY_TA,
   ALTERNATE_WEEKDAY_ORDER,
+  alternatePakshaSupportsNight,
   getAlternateDayActivity,
+  getAlternateDayBirdForActivity,
   getAlternateNightActivity,
+  getAlternateNightBirdForActivity,
 } from "./alternateCalculation.ts";
 import { buildJamamAntharaClick, getPatchiAntharaMatrix } from "./anthara.ts";
-import { PATCHI_ORDER } from "./bilingual.ts";
+import { PATCHI_ORDER, PANCHA_ACTIVITY_TA } from "./bilingual.ts";
 import { buildDaySchedulerJamamColumns, daySchedulerJamamSlots } from "./daySchedulerJamam.ts";
 import type { GeoCoords } from "./location.ts";
 import type { PakshaId } from "./paksha.ts";
@@ -18,6 +22,7 @@ import {
   type ThithiPatchiEntry,
 } from "./thithi.ts";
 import {
+  thithiScheduleBirdActivity,
   thithiScheduleBirdNow,
   thithiScheduleDayFacts,
   thithiScheduleEatingRowWeekdays,
@@ -25,6 +30,7 @@ import {
   thithiScheduleRowWeekday,
   type ThithiScheduleBird,
 } from "./thithiSchedule.ts";
+import { buildThithiScheduleAllChipSections } from "./thithiScheduleAllChipSections.ts";
 import { getThithiPlanetDay, THITHI_PATCHI_BY_PAKSHA } from "./thithiPatchi.ts";
 import {
   orderThithiScheduleAllChipSections,
@@ -491,6 +497,82 @@ test("Thithi Schedule All chip: tables render in canonical thithi order, each he
     for (const section of ordered) {
       const source = built.find((row) => names(row.headings, "en") === names(section.headings, "en"));
       assert.equal(section.weekday, source?.weekday, `${pakshaId} ${names(section.headings, "en")}`);
+    }
+  }
+});
+
+test("bird chips use the All chip sections: same thithi order and the same bird activities", () => {
+  const columns = buildDaySchedulerJamamColumns(at(18, 10), CHENNAI);
+  const label = (headings: readonly { ta: string; en: string }[], lang: "ta" | "en") =>
+    headings.map((thithi) => thithi[lang]).join(", ");
+  const canonicalEn = [
+    "Prathamai, Sashti, Ekadasi",
+    "Dwitiyai, Sapthami, Dwadasi",
+    "Trithiyai, Ashtami, Trayodasi",
+    "Chathurthi, Navami, Chaturdasi",
+  ];
+  const canonicalTa = [
+    "பிரதமை, சஷ்டி, ஏகாதசி",
+    "துவிதியை, சப்தமி, துவாதசி",
+    "திரிதியை, அஷ்டமி, திரியோதசி",
+    "சதுர்த்தி, நவமி, சதுர்தசி",
+  ];
+
+  for (const pakshaId of PIRAIS) {
+    const sections = buildThithiScheduleAllChipSections(pakshaId, columns);
+    assert.equal(sections.length, 5, pakshaId);
+    assert.deepEqual(
+      sections.slice(0, 4).map((section) => label(section.headings, "en")),
+      canonicalEn,
+      pakshaId,
+    );
+    assert.deepEqual(
+      sections.slice(0, 4).map((section) => label(section.headings, "ta")),
+      canonicalTa,
+      pakshaId,
+    );
+    assert.equal(
+      label(sections[4].headings, "en"),
+      pakshaId === "valarpirai" ? "Panchami, Dasami, Pournami" : "Panchami, Dasami, Amavasya",
+      pakshaId,
+    );
+    assert.equal(new Set(sections.map((section) => label(section.headings, "en"))).size, 5, pakshaId);
+
+    const periods = alternatePakshaSupportsNight(pakshaId)
+      ? (["day", "night"] as const)
+      : (["day"] as const);
+    for (const section of sections) {
+      const original = getThithiHeadingsForScheduleWeekday(pakshaId, section.weekday) ?? [];
+      assert.equal(
+        label(section.headings, "en"),
+        label([...thithiScheduleAllChipHeadings(pakshaId, original)], "en"),
+        `${pakshaId} mapped once`,
+      );
+      for (const column of columns) {
+        for (const period of periods) {
+          const activities = period === "day" ? PANCHA_ACTIVITY_TA : ALTERNATE_NIGHT_ACTIVITY_TA;
+          const birds = activities.map((_, activityIndex) =>
+            period === "day"
+              ? getAlternateDayBirdForActivity(pakshaId, section.activityWeekday, column.yama, activityIndex)
+              : getAlternateNightBirdForActivity(pakshaId, section.activityWeekday, column.yama, activityIndex),
+          );
+          assert.equal(new Set(birds).size, PATCHI_ORDER.length, `${pakshaId} ${period} yama ${column.yama}`);
+          for (const bird of PATCHI_ORDER) {
+            assert.ok(birds.includes(bird), `${pakshaId} ${bird} missing`);
+          }
+          for (const bird of PATCHI_ORDER) {
+            const activity = thithiScheduleBirdActivity(
+              pakshaId,
+              section.activityWeekday,
+              column.yama,
+              period,
+              bird,
+            );
+            const activityIndex = activities.indexOf(activity as (typeof activities)[number]);
+            assert.equal(birds[activityIndex], bird, `${pakshaId} ${label(section.headings, "en")} ${bird} ${period}`);
+          }
+        }
+      }
     }
   }
 });
