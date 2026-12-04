@@ -1,6 +1,7 @@
 import {
   ALTERNATE_ANTHARA_SEGMENT_COUNT,
   ALTERNATE_WEEKDAY_ORDER,
+  type ActivityWeekdayResolver,
   getAlternateDayActivity,
   getAlternateNightActivity,
 } from "./alternateCalculation";
@@ -10,6 +11,7 @@ import {
   getPatchiAntharaMatrix,
   type JamamAntharaClickModel,
   type PatchiAntharaColumn,
+  type PatchiAntharaMatrix,
 } from "./anthara";
 import { bi, PATCHI_ORDER, patchiBaseName, type Bilingual } from "./bilingual";
 import {
@@ -142,7 +144,11 @@ export interface ThithiScheduleDayFacts {
   padu: ThithiScheduleBird | null;
 }
 
-/** Home Athikara and Padu, both read from the Thithi Schedule row for this Pirai / thithi. */
+/**
+ * Athikara and Padu from the old thithi-to-row lookup (Day Scheduler row of the Thithi Patchi table).
+ * Home and Find Patchi no longer use it: they read the All table (scheduleMaster.ts masterDayFacts). Kept
+ * for the Patchi Schedule page and as the "before" baseline in the audits.
+ */
 export function thithiScheduleDayFacts(
   pakshaId: PakshaId,
   thithiNumber: number,
@@ -183,6 +189,8 @@ export interface ThithiScheduleBirdNowInput {
   coords: GeoCoords | null;
   /** Thithi whose next morning fills a night jamam's antharam 6–10; omitted = calculated night thithi. */
   nightThithi?: ThithiPatchiEntry;
+  /** The All table's bird grid for a thithi (scheduleMaster.ts masterActivityWeekday); null = not listed. */
+  activityWeekdayOf: ActivityWeekdayResolver;
 }
 
 export interface ThithiScheduleAntharam {
@@ -198,7 +206,6 @@ export type ThithiScheduleBirdNow =
   | { status: "noScheduleRow" }
   | {
       status: "ok";
-      rowWeekday: number;
       activityWeekday: number;
       jamamSlot: JamamSlot;
       allJamamSlots: JamamSlot[];
@@ -207,6 +214,9 @@ export type ThithiScheduleBirdNow =
       jamamActivity: string | null;
       antharam: ThithiScheduleAntharam;
       antharaClick: JamamAntharaClickModel;
+      /** The Antharam table of the active Jamam, and the column that holds moment. */
+      matrix: PatchiAntharaMatrix;
+      segmentIndex: number;
     };
 
 /**
@@ -214,10 +224,9 @@ export type ThithiScheduleBirdNow =
  * using the sunrise-to-sunrise cycle containing `moment` (start-inclusive, end-exclusive).
  */
 export function thithiScheduleBirdNow(input: ThithiScheduleBirdNowInput): ThithiScheduleBirdNow {
-  const { pakshaId, thithiNumber, bird, moment, coords, nightThithi } = input;
-  const rowWeekday = thithiScheduleRowWeekday(pakshaId, thithiNumber);
-  if (rowWeekday === null) return { status: "noScheduleRow" };
-  const activityWeekday = thithiScheduleActivityWeekday(pakshaId, rowWeekday);
+  const { pakshaId, thithiNumber, bird, moment, coords, nightThithi, activityWeekdayOf } = input;
+  const activityWeekday = activityWeekdayOf(pakshaId, thithiNumber);
+  if (activityWeekday === null) return { status: "noScheduleRow" };
 
   const { jamamSlot, allJamamSlots } = thithiScheduleActiveJamam(moment, coords);
   const { yama, period } = yamaFromJamamIndex(jamamSlot.index);
@@ -231,6 +240,7 @@ export function thithiScheduleBirdNow(input: ThithiScheduleBirdNowInput): Thithi
     coords,
     allJamamSlots,
     nightThithi,
+    activityWeekdayOf,
   });
   const matrix = getPatchiAntharaMatrix(
     jamamSlot.start,
@@ -252,7 +262,6 @@ export function thithiScheduleBirdNow(input: ThithiScheduleBirdNowInput): Thithi
 
   return {
     status: "ok",
-    rowWeekday,
     activityWeekday,
     jamamSlot,
     allJamamSlots,
@@ -267,5 +276,7 @@ export function thithiScheduleBirdNow(input: ThithiScheduleBirdNowInput): Thithi
       activity: raw && raw !== "—" ? raw : null,
     },
     antharaClick,
+    matrix,
+    segmentIndex,
   };
 }

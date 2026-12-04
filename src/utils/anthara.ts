@@ -3,6 +3,7 @@ import { displayActivity } from "./activityLabel";
 import {
   ALTERNATE_NIGHT_ACTIVITY_TA,
   alternatePakshaSupportsNight,
+  type ActivityWeekdayResolver,
   getAlternateJamamActivitySlotsForThithi,
   getAntharaClickActivitySlots,
 } from "./alternateCalculation";
@@ -260,6 +261,11 @@ export interface JamamAntharaClickInput {
    * rows 6–10 step from the calculated night thithi.
    */
   nightThithi?: ThithiPatchiEntry;
+  /**
+   * Where the next thithi's morning activities (night Anthara / Naal rows 6–10) come from: the All table's
+   * bird grid for that thithi. Omitted = the Thithi Patchi row's own bracket day.
+   */
+  activityWeekdayOf?: ActivityWeekdayResolver;
 }
 
 export interface JamamAntharaClickModel {
@@ -293,7 +299,7 @@ export function buildJamamAntharaClick(input: JamamAntharaClickInput): JamamAnth
   );
   const nextThithiMorning = nextMorningContext.nextMorningThithi;
   const morningSlots = (yama: number) =>
-    getAlternateJamamActivitySlotsForThithi(nextThithiMorning, yama, "day");
+    getAlternateJamamActivitySlotsForThithi(nextThithiMorning, yama, "day", input.activityWeekdayOf);
 
   if (input.period === "day") {
     return {
@@ -314,7 +320,7 @@ export function buildJamamAntharaClick(input: JamamAntharaClickInput): JamamAnth
       appendNextDayMorningJamamRows: true,
       getMorningJamamActivitySlots: morningSlots,
       getNextDayNightJamamActivitySlots: (yama: number) =>
-        getAlternateJamamActivitySlotsForThithi(nextThithiMorning, yama, "night"),
+        getAlternateJamamActivitySlotsForThithi(nextThithiMorning, yama, "night", input.activityWeekdayOf),
       nextMorningThithiContext: nextMorningContext,
     },
   };

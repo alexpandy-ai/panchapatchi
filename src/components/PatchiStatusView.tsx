@@ -67,11 +67,9 @@ import {
   logAntharaThithiDebug,
   resolveNextMorningThithiContext,
 } from "../utils/thithi";
-import {
-  THITHI_SCHEDULE_MISS,
-  thithiScheduleBirdNow,
-  thithiScheduleDayFacts,
-} from "../utils/thithiSchedule";
+import { homeDayFacts, scheduleForHomeChip } from "../utils/homeSchedule";
+import { masterActivityWeekday } from "../utils/scheduleMaster";
+import { THITHI_SCHEDULE_MISS } from "../utils/thithiSchedule";
 
 import {
   outOfRangeText,
@@ -210,15 +208,15 @@ export function PatchiStatusView({
     return getThithiPatchiEntryForDate(selectedDateTime, pakshaId);
   }, [isHome, homeNightThithi, selectedDateTime, pakshaId]);
 
-  /** Home: Athikara and Padu from the same Thithi Schedule row the bird chips read. */
-  const homeDayFacts = useMemo(
+  /** Home: Athikara and Padu from the same All-table block the bird chips read. */
+  const homeFacts = useMemo(
     () =>
-      isHome ? thithiScheduleDayFacts(thithiPatchiEntry.pakshaId, thithiPatchiEntry.thithiNumber) : null,
+      isHome ? homeDayFacts(thithiPatchiEntry.pakshaId, thithiPatchiEntry.thithiNumber) : null,
     [isHome, thithiPatchiEntry.pakshaId, thithiPatchiEntry.thithiNumber],
   );
 
   /** Home: Jamam 1 morning Eat bird on the Schedule row. Status keeps the Thithi table bird. */
-  const athikaraPatchi = homeDayFacts?.athikara ?? thithiPatchiEntry.patchi;
+  const athikaraPatchi = homeFacts?.athikara ?? thithiPatchiEntry.patchi;
 
   const homePatchi = homeChipSelection ?? athikaraPatchi;
   const showHomeJamamValue = homeChipSelection != null;
@@ -278,7 +276,7 @@ export function PatchiStatusView({
   /** Home chip: the clicked bird on Thithi Schedule → Schedule for the Pirai / Thithi in the dropdowns. */
   const homeChipSchedule = useMemo(() => {
     if (!isHome || !homeChipSelection || !homeNightThithi) return null;
-    return thithiScheduleBirdNow({
+    return scheduleForHomeChip({
       pakshaId: homeNightThithi.pakshaId,
       thithiNumber: homeNightThithi.thithiNumber,
       bird: homeChipSelection,
@@ -296,7 +294,7 @@ export function PatchiStatusView({
         ? THITHI_SCHEDULE_MISS.noJamamActivity
         : null;
 
-  const paduPatchi = homeDayFacts?.padu ?? null;
+  const paduPatchi = homeFacts?.padu ?? null;
 
   const derivedNext = useMemo(() => {
     if (isHome) return { myPatchiActivity: null };
@@ -486,6 +484,7 @@ export function PatchiStatusView({
               nextThithiMorning,
               yama,
               "day",
+              masterActivityWeekday,
             );
             const match = slots.find(
               (entry) => patchiBaseName(entry.bird) === homeChipSelection,
@@ -510,6 +509,7 @@ export function PatchiStatusView({
               nextThithiMorning,
               yama,
               "night",
+              masterActivityWeekday,
             );
             const match = slots.find(
               (entry) => patchiBaseName(entry.bird) === homeChipSelection,

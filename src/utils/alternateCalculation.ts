@@ -462,12 +462,26 @@ export function getAlternateJamamActivitySlots(
   });
 }
 
-/** Jamam slots from a Thithi Patchi row — pirai + Athikara bracket day stay paired. */
+/**
+ * Pancha day whose bird grid fills a thithi's block in Thithi Schedule → Schedule → All, or null when the
+ * thithi is not listed there (see scheduleMaster.ts).
+ */
+export type ActivityWeekdayResolver = (pakshaId: PakshaId, thithiNumber: number) => number | null;
+
+/**
+ * Jamam slots for a thithi. With `activityWeekdayOf` the bird grid is the one the All table shows for that
+ * thithi (no slots when it is not listed). Without it, the Thithi Patchi row's own bracket day is used.
+ */
 export function getAlternateJamamActivitySlotsForThithi(
-  entry: { pakshaId: PakshaId; weekday: number; athikaraWeekday?: number },
+  entry: { pakshaId: PakshaId; weekday: number; athikaraWeekday?: number; thithiNumber?: number },
   yama: number,
   period: PeriodId,
+  activityWeekdayOf?: ActivityWeekdayResolver,
 ): ActivitySlot[] {
+  if (activityWeekdayOf) {
+    const weekday = entry.thithiNumber === undefined ? null : activityWeekdayOf(entry.pakshaId, entry.thithiNumber);
+    return weekday === null ? [] : getAlternateJamamActivitySlots(entry.pakshaId, weekday, yama, period);
+  }
   return getAlternateJamamActivitySlots(
     entry.pakshaId,
     entry.athikaraWeekday ?? entry.weekday,

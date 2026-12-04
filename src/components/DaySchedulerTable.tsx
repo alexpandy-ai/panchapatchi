@@ -16,6 +16,7 @@ import "./DaySchedulerTable.css";
 import type { PeriodId } from "../utils/jamam";
 import { jamamIndexForYama } from "../utils/jamam";
 import { buildJamamAntharaClick } from "../utils/anthara";
+import { masterActivityWeekday } from "../utils/scheduleMaster";
 import {
   buildDaySchedulerJamamColumns,
   daySchedulerJamamSlots,
@@ -295,6 +296,7 @@ function AlternatePakshaScheduleView({
       coords,
       allJamamSlots,
       nightThithi,
+      activityWeekdayOf: masterActivityWeekday,
     });
   }, [allJamamSlots, antharaSelection, coords, jamamSlot, nightThithi, pakshaId]);
 

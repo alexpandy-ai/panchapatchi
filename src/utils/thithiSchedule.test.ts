@@ -15,6 +15,7 @@ import { PATCHI_ORDER, PANCHA_ACTIVITY_TA } from "./bilingual.ts";
 import { buildDaySchedulerJamamColumns, daySchedulerJamamSlots } from "./daySchedulerJamam.ts";
 import type { GeoCoords } from "./location.ts";
 import type { PakshaId } from "./paksha.ts";
+import { masterActivityWeekday, masterDayFacts } from "./scheduleMaster.ts";
 import {
   getThithiHeadingsForScheduleWeekday,
   getThithiPatchiEntryForThithiNumber,
@@ -53,12 +54,8 @@ function schedulePage(
   coords: GeoCoords | null,
   nightThithi?: ThithiPatchiEntry,
 ) {
-  const thithi = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber).thithi;
-  const rowWeekday = ALTERNATE_WEEKDAY_ORDER.find((weekday) =>
-    getThithiHeadingsForScheduleWeekday(pakshaId, weekday)?.some((heading) => heading.en === thithi.en),
-  );
-  assert.notEqual(rowWeekday, undefined, `${pakshaId} ${thithi.en} has a schedule row`);
-  const activityWeekday = getThithiScheduleActivityWeekday(pakshaId, rowWeekday!) ?? rowWeekday!;
+  const activityWeekday = masterActivityWeekday(pakshaId, thithiNumber);
+  assert.notEqual(activityWeekday, null, `${pakshaId} ${thithiNumber} is listed in the All table`);
 
   const columns = buildDaySchedulerJamamColumns(moment, coords);
   const allJamamSlots = daySchedulerJamamSlots(columns);
@@ -67,17 +64,18 @@ function schedulePage(
   const yama = period === "day" ? slot.index : slot.index - 5;
   const cell =
     period === "day"
-      ? getAlternateDayActivity(pakshaId, activityWeekday, yama, bird)
-      : getAlternateNightActivity(pakshaId, activityWeekday, yama, bird);
+      ? getAlternateDayActivity(pakshaId, activityWeekday!, yama, bird)
+      : getAlternateNightActivity(pakshaId, activityWeekday!, yama, bird);
 
   const click = buildJamamAntharaClick({
     period,
     pakshaId,
-    weekday: activityWeekday,
+    weekday: activityWeekday!,
     jamamInstant: slot.start,
     coords,
     allJamamSlots,
     nightThithi,
+    activityWeekdayOf: masterActivityWeekday,
   });
   const matrix = getPatchiAntharaMatrix(
     slot.start,
@@ -109,7 +107,15 @@ function home(
   coords: GeoCoords | null,
   nightThithi?: ThithiPatchiEntry,
 ) {
-  const result = thithiScheduleBirdNow({ pakshaId, thithiNumber, bird, moment, coords, nightThithi });
+  const result = thithiScheduleBirdNow({
+    pakshaId,
+    thithiNumber,
+    bird,
+    moment,
+    coords,
+    nightThithi,
+    activityWeekdayOf: masterActivityWeekday,
+  });
   assert.equal(result.status, "ok");
   if (result.status !== "ok") throw new Error("unreachable");
   return {
@@ -143,6 +149,7 @@ test("every Pirai / thithi maps to the Schedule row that lists it", () => {
       bird: PATCHI_ORDER[0],
       moment: at(18, 9),
       coords: null,
+      activityWeekdayOf: masterActivityWeekday,
     }),
     { status: "noScheduleRow" },
   );
@@ -276,6 +283,7 @@ test("night antharam 6–10 steps from the given thithi, across the Pirai change
       moment: at(18, 22),
       coords: null,
       nightThithi: getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber),
+      activityWeekdayOf: masterActivityWeekday,
     });
     assert.equal(r.status, "ok");
     if (r.status !== "ok") throw new Error("unreachable");
@@ -295,22 +303,26 @@ test("night antharam 6–10 steps from the given thithi, across the Pirai change
   );
 });
 
-test("Schedule activity day is not Home's old Day Scheduler bracket day", () => {
+test("Home's activity day is the All table's, not the Thithi Patchi row's old bracket day", () => {
+  let differsFromBracketDay = 0;
   for (const pakshaId of PIRAIS) {
-    for (let thithiNumber = 1; thithiNumber <= 5; thithiNumber++) {
+    for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
       const r = thithiScheduleBirdNow({
         pakshaId,
         thithiNumber,
         bird: PATCHI_ORDER[0],
         moment: at(18, 9),
         coords: null,
+        activityWeekdayOf: masterActivityWeekday,
       });
       assert.equal(r.status, "ok");
       if (r.status !== "ok") continue;
+      assert.equal(r.activityWeekday, masterActivityWeekday(pakshaId, thithiNumber), `${pakshaId} ${thithiNumber}`);
       const bracketDay = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber).athikaraWeekday;
-      assert.notEqual(r.activityWeekday, bracketDay, `${pakshaId} ${thithiNumber}`);
+      if (r.activityWeekday !== bracketDay) differsFromBracketDay++;
     }
   }
+  assert.ok(differsFromBracketDay > 0, "the remapped groups change which bird grid some thithis use");
 });
 
 test("Home Athikara Eats and Padu Dies in Jamam 1 morning on the chip's Schedule row; Naal is the Thithi Patchi planet day", () => {
@@ -318,7 +330,7 @@ test("Home Athikara Eats and Padu Dies in Jamam 1 morning on the chip's Schedule
   for (const pakshaId of PIRAIS) {
     for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
       const label = `${pakshaId} ${thithiNumber}`;
-      const facts = thithiScheduleDayFacts(pakshaId, thithiNumber);
+      const facts = masterDayFacts(pakshaId, thithiNumber);
       assert.ok(facts, label);
       assert.ok(facts.padu, label);
       assert.notEqual(facts.athikara, facts.padu, label);

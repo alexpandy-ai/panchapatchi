@@ -80,7 +80,7 @@ Every Pirai x thithi x Jamam x Antharam (3,000 combinations per day and place) w
 
 Live UI check of the Anthara card (real Submit flow, run 2026-12-05, dev server, Kannagi Street Chennai): 74 submissions in Tamil and 48 in English across Valarpirai and Theipirai, covering Jamam 1 to 10 and Antharam 1 to 10 (times stepped 53 minutes apart so every Antharam is hit). The Anthara patchi shown matched the expected eater in all of them (0 mismatches). Cards show Thithi Patchi, Jamam Patchi, Anthara Patchi in that order. Layout: three equal cards in one row from 560 px up (checked at 560, 768 and 1280 px, no wrapped or clipped bird names for all five birds in Tamil), stacked full-width below 560 px (checked at 320 and 360 px), no horizontal page overflow at any width.
 
-Known difference: the existing Antharam pop-up opened from a night Jamam cell still reads its parts 6 to 10 (the next morning) through the old thithi-to-row lookup, so those 5 parts can differ from the All table (600 of 750 night cells in 2 x 15 thithis x 5 night Jamams x 5 parts). Find Patchi reads them from the All table, like the rest of its answers; the pop-up was not changed.
+Note: the Antharam pop-up on the Schedule page and Home now read parts 6 to 10 of a night Jamam (the next morning) from the All table as well, through the same master lookup as Find Patchi (see home-validation-report.md), so they agree with Find Patchi.
 
 Not shown by Find Patchi: Antharam timings and activities (only the bird is shown), which come from the unchanged sunrise-based Jamam calculation.
 

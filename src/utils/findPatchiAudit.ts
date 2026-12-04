@@ -225,7 +225,7 @@ function allTableActivityWeekday(pakshaId: PakshaId, thithiNumber: number): numb
 }
 
 /** The thithi after this one: thithi 15 hands over to Prathamai of the other Pirai. */
-function followingThithi(pakshaId: PakshaId, thithiNumber: number): { pakshaId: PakshaId; thithiNumber: number } {
+export function followingThithi(pakshaId: PakshaId, thithiNumber: number): { pakshaId: PakshaId; thithiNumber: number } {
   if (thithiNumber < 15) return { pakshaId, thithiNumber: thithiNumber + 1 };
   return { pakshaId: pakshaId === "valarpirai" ? "theipirai" : "valarpirai", thithiNumber: 1 };
 }
