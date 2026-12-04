@@ -26,7 +26,10 @@ import {
   type ThithiScheduleBird,
 } from "./thithiSchedule.ts";
 import { getThithiPlanetDay, THITHI_PATCHI_BY_PAKSHA } from "./thithiPatchi.ts";
-import { thithiScheduleAllChipHeadings } from "./thithiScheduleAllChipNames.ts";
+import {
+  orderThithiScheduleAllChipSections,
+  thithiScheduleAllChipHeadings,
+} from "./thithiScheduleAllChipNames.ts";
 
 const PIRAIS: PakshaId[] = ["valarpirai", "theipirai"];
 const CHENNAI: GeoCoords = { lat: 13.0827, lng: 80.2707 };
@@ -432,4 +435,62 @@ test("Thithi Schedule All chip: Theipirai rows show the remapped thithi groups, 
   const shownGroups = rows.map((row) => names(row.shown, "en"));
   assert.equal(new Set(shownGroups).size, 5);
   assert.deepEqual([...shownGroups].sort(), rows.map((row) => names(row.original, "en")).sort());
+});
+
+test("Thithi Schedule All chip: tables render in canonical thithi order, each heading keeps its data", () => {
+  const names = (headings: readonly { ta: string; en: string }[], lang: "ta" | "en") =>
+    headings.map((thithi) => thithi[lang]).join(", ");
+  const canonical = {
+    en: [
+      "Prathamai, Sashti, Ekadasi",
+      "Dwitiyai, Sapthami, Dwadasi",
+      "Trithiyai, Ashtami, Trayodasi",
+      "Chathurthi, Navami, Chaturdasi",
+    ],
+    ta: [
+      "பிரதமை, சஷ்டி, ஏகாதசி",
+      "துவிதியை, சப்தமி, துவாதசி",
+      "திரிதியை, அஷ்டமி, திரியோதசி",
+      "சதுர்த்தி, நவமி, சதுர்தசி",
+    ],
+  };
+
+  for (const pakshaId of PIRAIS) {
+    const built = ALTERNATE_WEEKDAY_ORDER.map((weekday) => ({
+      weekday,
+      headings: [
+        ...thithiScheduleAllChipHeadings(
+          pakshaId,
+          getThithiHeadingsForScheduleWeekday(pakshaId, weekday) ?? [],
+        ),
+      ],
+    }));
+    const ordered = orderThithiScheduleAllChipSections(built);
+
+    assert.deepEqual(
+      ordered.slice(0, 4).map((section) => names(section.headings, "en")),
+      canonical.en,
+      pakshaId,
+    );
+    assert.deepEqual(
+      ordered.slice(0, 4).map((section) => names(section.headings, "ta")),
+      canonical.ta,
+      pakshaId,
+    );
+    assert.equal(
+      names(ordered[4].headings, "en"),
+      pakshaId === "valarpirai" ? "Panchami, Dasami, Pournami" : "Panchami, Dasami, Amavasya",
+      pakshaId,
+    );
+    assert.equal(
+      names(ordered[4].headings, "ta"),
+      pakshaId === "valarpirai" ? "பஞ்சமி, தசமி, பௌர்ணமி" : "பஞ்சமி, தசமி, அமாவாசை",
+      pakshaId,
+    );
+
+    for (const section of ordered) {
+      const source = built.find((row) => names(row.headings, "en") === names(section.headings, "en"));
+      assert.equal(section.weekday, source?.weekday, `${pakshaId} ${names(section.headings, "en")}`);
+    }
+  }
 });

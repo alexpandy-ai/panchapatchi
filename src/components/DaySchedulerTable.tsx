@@ -55,7 +55,10 @@ import {
   thithiScheduleEatingRowWeekdays,
   thithiScheduleNowYama,
 } from "../utils/thithiSchedule";
-import { thithiScheduleAllChipHeadings } from "../utils/thithiScheduleAllChipNames";
+import {
+  orderThithiScheduleAllChipSections,
+  thithiScheduleAllChipHeadings,
+} from "../utils/thithiScheduleAllChipNames";
 import { useDailyThithi } from "../thithiCalendar/useDailyThithi";
 
 const SHEET_TABS: { id: PakshaId; label: (typeof PAKSHA_BI)[PakshaId] }[] = [
@@ -573,7 +576,7 @@ function AlternatePakshaDayNightTables({
       groups.push(section);
     }
 
-    return groups;
+    return orderThithiScheduleAllChipSections(groups);
   }, [jamamColumns, pakshaId, sections]);
 
   const headerNowYama = scheduleSections.find((section) => section.now?.period === activeSection.period)
