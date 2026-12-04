@@ -1,0 +1,213 @@
+import {
+  ALTERNATE_NIGHT_ACTIVITY_TA,
+  ALTERNATE_WEEKDAY_ORDER,
+  getAlternateDayBirdForActivity,
+  getAlternateNightBirdForActivity,
+} from "./alternateCalculation";
+import { PANCHA_ACTIVITY_TA, PATCHI_ORDER } from "./bilingual";
+import { yamaFromJamamIndex, type PeriodId } from "./jamam";
+import type { PakshaId } from "./paksha";
+import { getThithiHeadingsForScheduleWeekday, getThithiPatchiEntryForThithiNumber } from "./thithi";
+import type { GeoCoords } from "./location";
+import {
+  thithiScheduleActivityWeekday,
+  thithiScheduleActiveJamam,
+  type ThithiScheduleBird,
+} from "./thithiSchedule";
+import { thithiScheduleAllChipHeadings } from "./thithiScheduleAllChipNames";
+
+export const AUDIT_PIRAIS: readonly PakshaId[] = ["valarpirai", "theipirai"];
+
+/** What Find Patchi answers for a Pirai / thithi: the Jamam 1 eater and the eater in each Jamam. */
+export interface FindPatchiAnswers {
+  athikara(pakshaId: PakshaId, thithiNumber: number): ThithiScheduleBird | null;
+  jamamBird(pakshaId: PakshaId, thithiNumber: number, yama: number, period: PeriodId): ThithiScheduleBird | null;
+}
+
+/**
+ * Activity (Tamil id) the All table shows for a bird, read the way the All table is drawn:
+ * thithi name → the block it heads → that block's bird grid, row by activity.
+ */
+export function expectedAllTableActivity(
+  pakshaId: PakshaId,
+  thithiNumber: number,
+  bird: ThithiScheduleBird,
+  jamamIndex: number,
+): string | null {
+  const { thithi } = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber);
+  const weekday = ALTERNATE_WEEKDAY_ORDER.find((day) =>
+    thithiScheduleAllChipHeadings(pakshaId, getThithiHeadingsForScheduleWeekday(pakshaId, day) ?? []).some(
+      (heading) => heading.ta === thithi.ta && heading.en === thithi.en,
+    ),
+  );
+  if (weekday === undefined) return null;
+  const activityWeekday = thithiScheduleActivityWeekday(pakshaId, weekday);
+  const { yama, period } = yamaFromJamamIndex(jamamIndex);
+  const activities = period === "day" ? PANCHA_ACTIVITY_TA : ALTERNATE_NIGHT_ACTIVITY_TA;
+  const index = activities.findIndex((_, activityIndex) =>
+    (period === "day"
+      ? getAlternateDayBirdForActivity(pakshaId, activityWeekday, yama, activityIndex)
+      : getAlternateNightBirdForActivity(pakshaId, activityWeekday, yama, activityIndex)) === bird,
+  );
+  return index < 0 ? null : activities[index];
+}
+
+/** The All table's eater (ஊண்) in a Jamam of a thithi's block, read the way the All table is drawn. */
+export function expectedAllTableEater(
+  pakshaId: PakshaId,
+  thithiNumber: number,
+  jamamIndex: number,
+): ThithiScheduleBird | null {
+  return (
+    PATCHI_ORDER.find(
+      (bird) => expectedAllTableActivity(pakshaId, thithiNumber, bird, jamamIndex) === "ஊண்",
+    ) ?? null
+  );
+}
+
+export interface BoundaryCase {
+  moment: string;
+  where: string;
+  expectedJamam: number;
+  actualJamam: number;
+  /** Pirai/thithi combinations whose Find Patchi bird at this moment differs from the All table. */
+  birdMismatches: number;
+}
+
+export interface BoundaryReport {
+  total: number;
+  passed: number;
+  failed: number;
+  /** Moments where the active Jamam number itself was wrong (independent of Find Patchi's bird). */
+  wrongJamam: number;
+  failures: BoundaryCase[];
+}
+
+/**
+ * Jamam transitions and sunrise boundaries. For each given day: the first instant of a Jamam, the last
+ * millisecond of it, and the instant after it must name the right Jamam (the instant after Jamam 10 is
+ * Jamam 1 of the next sunrise cycle). At each, Find Patchi's bird for all 30 Pirai / thithi pairs must be
+ * the All table's eater for that Jamam.
+ */
+export function runJamamBoundaryAudit(
+  days: readonly Date[],
+  coords: GeoCoords | null,
+  answers: FindPatchiAnswers,
+): BoundaryReport {
+  const cases: BoundaryCase[] = [];
+  const activeJamamIndexAt = (moment: Date) => {
+    const { jamamSlot, allJamamSlots } = thithiScheduleActiveJamam(moment, coords);
+    return { index: jamamSlot.index, slots: allJamamSlots };
+  };
+  const label = (moment: Date) => moment.toISOString();
+  for (const day of days) {
+    const { slots } = activeJamamIndexAt(day);
+    slots.forEach((slot, position) => {
+      const checks: { moment: Date; where: string; expectedJamam: number }[] = [
+        { moment: slot.start, where: `start of Jamam ${slot.index}`, expectedJamam: slot.index },
+        { moment: new Date(slot.end.getTime() - 1), where: `end of Jamam ${slot.index} (-1 ms)`, expectedJamam: slot.index },
+        {
+          moment: slot.end,
+          where: position === slots.length - 1 ? "next sunrise" : `start of Jamam ${slot.index + 1}`,
+          expectedJamam: position === slots.length - 1 ? 1 : slots[position + 1].index,
+        },
+      ];
+      for (const check of checks) {
+        const actualJamam = activeJamamIndexAt(check.moment).index;
+        let birdMismatches = 0;
+        for (const pakshaId of AUDIT_PIRAIS) {
+          for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
+            const { yama, period } = yamaFromJamamIndex(actualJamam);
+            const actualBird = answers.jamamBird(pakshaId, thithiNumber, yama, period);
+            if (actualBird !== expectedAllTableEater(pakshaId, thithiNumber, check.expectedJamam)) birdMismatches++;
+          }
+        }
+        cases.push({
+          moment: label(check.moment),
+          where: check.where,
+          expectedJamam: check.expectedJamam,
+          actualJamam,
+          birdMismatches,
+        });
+      }
+    });
+  }
+  const failures = cases.filter((item) => item.expectedJamam !== item.actualJamam || item.birdMismatches > 0);
+  return {
+    total: cases.length,
+    passed: cases.length - failures.length,
+    failed: failures.length,
+    wrongJamam: cases.filter((item) => item.expectedJamam !== item.actualJamam).length,
+    failures,
+  };
+}
+
+export interface AuditCase {
+  check: "jamamPatchi" | "athikaraPatchi";
+  pakshaId: PakshaId;
+  thithiNumber: number;
+  thithi: string;
+  bird: ThithiScheduleBird;
+  jamamIndex: number;
+  expected: string;
+  actual: string;
+}
+
+export interface AuditReport {
+  total: number;
+  passed: number;
+  failed: number;
+  failures: AuditCase[];
+  cases: AuditCase[];
+}
+
+/**
+ * Every Pirai × thithi (1–15) × bird × Jamam (1–10): the bird is Find Patchi's Jamam patchi exactly when the
+ * All table shows it eating (ஊண்) in that Jamam; and every Pirai × thithi × bird: the bird is the Athikara
+ * patchi exactly when the All table shows it eating in Jamam 1.
+ */
+export function runFindPatchiAudit(answers: FindPatchiAnswers): AuditReport {
+  const cases: AuditCase[] = [];
+  for (const pakshaId of AUDIT_PIRAIS) {
+    for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
+      const { thithi } = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber);
+      const athikara = answers.athikara(pakshaId, thithiNumber);
+      for (const bird of PATCHI_ORDER) {
+        for (let jamamIndex = 1; jamamIndex <= 10; jamamIndex++) {
+          const { yama, period } = yamaFromJamamIndex(jamamIndex);
+          const expectedActivity = expectedAllTableActivity(pakshaId, thithiNumber, bird, jamamIndex);
+          const actual = answers.jamamBird(pakshaId, thithiNumber, yama, period) === bird ? "ஊண்" : "—";
+          cases.push({
+            check: "jamamPatchi",
+            pakshaId,
+            thithiNumber,
+            thithi: thithi.en,
+            bird,
+            jamamIndex,
+            expected: expectedActivity === "ஊண்" ? "ஊண்" : "—",
+            actual,
+          });
+        }
+        const jamam1 = expectedAllTableActivity(pakshaId, thithiNumber, bird, 1);
+        cases.push({
+          check: "athikaraPatchi",
+          pakshaId,
+          thithiNumber,
+          thithi: thithi.en,
+          bird,
+          jamamIndex: 1,
+          expected: jamam1 === "ஊண்" ? "ஊண்" : "—",
+          actual: athikara === bird ? "ஊண்" : "—",
+        });
+      }
+    }
+  }
+  const failures = cases.filter((item) => item.expected !== item.actual);
+  return {
+    total: cases.length,
+    passed: cases.length - failures.length,
+    failed: failures.length,
+    failures,
+    cases,
+  };
+}

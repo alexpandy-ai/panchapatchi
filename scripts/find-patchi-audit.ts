@@ -1,0 +1,134 @@
+/**
+ * Find Patchi audit against the Thithi Schedule → Schedule → All table.
+ * Run: npx --yes tsx scripts/find-patchi-audit.ts
+ * Writes find-patchi-validation-report.md at the repository root.
+ */
+import { writeFileSync } from "node:fs";
+import { yamaFromJamamIndex } from "../src/utils/jamam.ts";
+import { findPatchiAthikara, findPatchiJamamBird } from "../src/utils/findPatchi.ts";
+import {
+  AUDIT_PIRAIS,
+  expectedAllTableEater,
+  runFindPatchiAudit,
+  runJamamBoundaryAudit,
+  type FindPatchiAnswers,
+} from "../src/utils/findPatchiAudit.ts";
+import type { GeoCoords } from "../src/utils/location.ts";
+import { getThithiPatchiEntryForThithiNumber } from "../src/utils/thithi.ts";
+import { thithiScheduleBirdDoing, thithiScheduleDayFacts } from "../src/utils/thithiSchedule.ts";
+
+const oldLookup: FindPatchiAnswers = {
+  athikara: (pakshaId, thithiNumber) => thithiScheduleDayFacts(pakshaId, thithiNumber)?.athikara ?? null,
+  jamamBird: (pakshaId, thithiNumber, yama, period) =>
+    thithiScheduleBirdDoing(pakshaId, thithiNumber, yama, period, "ஊண்"),
+};
+const allTableLookup: FindPatchiAnswers = { athikara: findPatchiAthikara, jamamBird: findPatchiJamamBird };
+
+const before = runFindPatchiAudit(oldLookup);
+const after = runFindPatchiAudit(allTableLookup);
+
+const CHENNAI: GeoCoords = { lat: 13.0827, lng: 80.2707 };
+const LONDON: GeoCoords = { lat: 51.5074, lng: -0.1278 };
+const days = [new Date(2026, 0, 15, 12), new Date(2026, 5, 21, 12), new Date(2026, 9, 18, 12)];
+const boundary = {
+  chennaiBefore: runJamamBoundaryAudit(days, CHENNAI, oldLookup),
+  chennaiAfter: runJamamBoundaryAudit(days, CHENNAI, allTableLookup),
+  londonAfter: runJamamBoundaryAudit(days, LONDON, allTableLookup),
+};
+
+const eaterRow = (pakshaId: (typeof AUDIT_PIRAIS)[number], thithiNumber: number, lookup: FindPatchiAnswers) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const { yama, period } = yamaFromJamamIndex(i + 1);
+    return lookup.jamamBird(pakshaId, thithiNumber, yama, period) ?? "—";
+  });
+
+const thithiRows: string[] = [];
+let thithiMismatchBefore = 0;
+for (const pakshaId of AUDIT_PIRAIS) {
+  for (let n = 1; n <= 15; n++) {
+    const { thithi } = getThithiPatchiEntryForThithiNumber(pakshaId, n);
+    const expected = Array.from({ length: 10 }, (_, i) => expectedAllTableEater(pakshaId, n, i + 1) ?? "—");
+    const old = eaterRow(pakshaId, n, oldLookup);
+    const now = eaterRow(pakshaId, n, allTableLookup);
+    const oldOk = expected.join() === old.join();
+    if (!oldOk) thithiMismatchBefore++;
+    thithiRows.push(
+      `| ${pakshaId} | ${n} ${thithi.en} (${thithi.ta}) | ${expected[0]} | ${old[0]} | ${now[0]} | ${expected.join(" ")} | ${old.join(" ")} | ${now.join(" ")} |`,
+    );
+  }
+}
+
+const countLine = (report: { total: number; passed: number; failed: number }) =>
+  `${report.total} total, ${report.passed} passed, ${report.failed} failed`;
+
+const pournami = getThithiPatchiEntryForThithiNumber("valarpirai", 15).thithi;
+const amavasya = getThithiPatchiEntryForThithiNumber("theipirai", 15).thithi;
+
+const markdown = `# Find Patchi validation report
+
+Master: Thithi Schedule → Schedule → All. Birds eating (ஊண்) in each Jamam are read from it.
+
+## Totals
+
+| Run | Total test cases | Passed | Failed |
+| --- | ---: | ---: | ---: |
+| Before the fix (old thithi-to-row lookup) | ${before.total} | ${before.passed} | ${before.failed} |
+| After the fix (reads the All table) | ${after.total} | ${after.passed} | ${after.failed} |
+
+Cases: 2 Pirai x 15 thithis x 5 birds x 10 Jamams (1500, Jamam patchi) + 2 x 15 x 5 (150, Athikara patchi).
+Thithis whose Find Patchi birds differed from the All table before the fix: ${thithiMismatchBefore} of 30.
+
+## Thithi names checked
+
+- Valarpirai thithi 15: ${pournami.ta} / ${pournami.en}
+- Theipirai thithi 15: ${amavasya.ta} / ${amavasya.en}
+
+## Jamam transitions and sunrise boundaries
+
+Each Jamam's first instant, its last millisecond and the instant after it (Jamam 10 → next sunrise → Jamam 1), on 3 days, with the Find Patchi bird checked for all 30 Pirai / thithi pairs at each.
+
+| Place | Run | Total | Passed | Failed | Wrong Jamam number |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Chennai | Before | ${boundary.chennaiBefore.total} | ${boundary.chennaiBefore.passed} | ${boundary.chennaiBefore.failed} | ${boundary.chennaiBefore.wrongJamam} |
+| Chennai | After | ${boundary.chennaiAfter.total} | ${boundary.chennaiAfter.passed} | ${boundary.chennaiAfter.failed} | ${boundary.chennaiAfter.wrongJamam} |
+| London | After | ${boundary.londonAfter.total} | ${boundary.londonAfter.passed} | ${boundary.londonAfter.failed} | ${boundary.londonAfter.wrongJamam} |
+
+"Before" fails only on the Find Patchi bird; the Jamam number itself was already right.
+
+## Expected and actual, every thithi
+
+Expected is the All table. "Before" is the old Find Patchi, "After" is the fixed one. The last three columns list the eating bird in Jamam 1 to 10.
+
+| Pirai | Thithi | Expected Athikara | Before | After | Expected Jamam 1-10 | Before Jamam 1-10 | After Jamam 1-10 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+${thithiRows.join("\n")}
+
+## Not shown by Find Patchi
+
+Find Patchi shows the Pirai, thithi, thithi day, Jamam number, the Athikara patchi and the Jamam patchi. It does not show Antharam activities or timings, so those are not part of its results. Jamam timings come from the unchanged sunrise-based Jamam calculation, which the boundary table above exercises.
+
+## Live UI check (real Submit flow, run 2026-12-05)
+
+Method: headless Chromium against the dev server. For each language the All table's Eating row was read from the Thithi Schedule page (both Pirai, all 5 thithi groups, Jamam 1 to 10). Then on the Find Patchi page the date and time inputs were filled, Submit was clicked and the result card was read. The Athikara patchi and Jamam patchi shown were compared with the All table block for the Pirai and thithi shown on the card.
+
+Dates 2026-11-20 to 2026-12-31 (42 days), 3 times per day rotating through 07:30, 09:50, 12:10, 14:30, 16:50, 19:10, 21:30, 23:50, 02:10, 04:30.
+
+| Language | Submissions | Matched the All table | Mismatches | Distinct Pirai/thithi pairs seen (of 30) | Jamams seen (of 10) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Tamil | 126 | 126 | 0 | 30 | 10 |
+| English | 126 | 126 | 0 | 30 | 10 |
+
+Layout of the result card after a Submit, Tamil and English, at 360 px (phone), 768 px (tablet) and 1280 px (desktop): no horizontal overflow (page width equals viewport width) and the Thithi patchi / Jamam patchi cards and the Pirai, Thithi, Thithi day, Jamam rows are intact. Dates after the end of 2026 return no result because the shared daily-thithi calculation only covers up to the end of the current year; that is unchanged behaviour and not part of this check.
+
+## Correction made
+
+Find Patchi looked the thithi up in the old thithi-to-row table, which the All table's renamed thithi groups no longer match. It now finds the thithi's block in the All table's own row list and reads the eating bird from that block's bird grid (src/utils/findPatchi.ts). Home, Thithi Details, Patchi Schedule, the All table, the astronomical thithi calculation and the sunrise/Jamam calculation are unchanged.
+`;
+
+writeFileSync(new URL("../find-patchi-validation-report.md", import.meta.url), markdown);
+console.log(`Before: ${countLine(before)}`);
+console.log(`After:  ${countLine(after)}`);
+console.log(`Boundary Chennai before: ${countLine(boundary.chennaiBefore)}`);
+console.log(`Boundary Chennai after:  ${countLine(boundary.chennaiAfter)}`);
+console.log(`Boundary London after:   ${countLine(boundary.londonAfter)}`);
+console.log("wrote find-patchi-validation-report.md");

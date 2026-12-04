@@ -11,13 +11,9 @@ import {
 } from "../utils/bilingual";
 import { yamaFromJamamIndex } from "../utils/jamam";
 import type { GeoCoords } from "../utils/location";
+import { findPatchiAthikara, findPatchiJamamBird } from "../utils/findPatchi";
 import { getThithiPatchiEntryForThithiNumber } from "../utils/thithi";
-import {
-  THITHI_SCHEDULE_MISS,
-  thithiScheduleActiveJamam,
-  thithiScheduleBirdDoing,
-  thithiScheduleDayFacts,
-} from "../utils/thithiSchedule";
+import { THITHI_SCHEDULE_MISS, thithiScheduleActiveJamam } from "../utils/thithiSchedule";
 import { TD, UNNAMED_SECTOR } from "../thithiCalendar/labels";
 import { useDailyThithi } from "../thithiCalendar/useDailyThithi";
 
@@ -33,8 +29,8 @@ interface FindPatchiViewProps {
 /**
  * Find Patchi page (same thithi path as Home):
  * 1. Submitted date, time and location → shared daily thithi (Thithi Details) → Pirai + thithi
- * 2. Thithi Schedule row for that Pirai / thithi → Jamam 1 morning Eat bird (Athikara)
- * 3. Same row → bird Eating in the jamam containing the submitted time
+ * 2. Thithi Schedule → Schedule → All block that lists that thithi → Jamam 1 morning Eat bird (Athikara)
+ * 3. Same block → bird Eating in the jamam containing the submitted time
  */
 export function FindPatchiView({ query }: FindPatchiViewProps) {
   const { daily } = useDailyThithi(query?.date ?? new Date(0), query !== null, query?.coords ?? null);
@@ -46,15 +42,14 @@ export function FindPatchiView({ query }: FindPatchiViewProps) {
     if (!query || pakshaId === null || thithiNumber === null) return null;
 
     const entry = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber);
-    const dayFacts = thithiScheduleDayFacts(pakshaId, thithiNumber);
     const { jamamSlot } = thithiScheduleActiveJamam(query.date, query.coords);
     const { yama, period } = yamaFromJamamIndex(jamamSlot.index);
 
     return {
       entry,
-      athikaraPatchi: dayFacts?.athikara ?? null,
+      athikaraPatchi: findPatchiAthikara(pakshaId, thithiNumber),
       activeJamamIndex: jamamSlot.index,
-      jamamPatchi: thithiScheduleBirdDoing(pakshaId, thithiNumber, yama, period, "ஊண்"),
+      jamamPatchi: findPatchiJamamBird(pakshaId, thithiNumber, yama, period),
     };
   }, [query, pakshaId, thithiNumber]);
 
