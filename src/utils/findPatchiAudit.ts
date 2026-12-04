@@ -5,7 +5,7 @@ import {
   getAlternateNightBirdForActivity,
 } from "./alternateCalculation";
 import { PANCHA_ACTIVITY_TA, PATCHI_ORDER } from "./bilingual";
-import { yamaFromJamamIndex, type PeriodId } from "./jamam";
+import { splitJamamStartTimes, yamaFromJamamIndex, type PeriodId } from "./jamam";
 import type { PakshaId } from "./paksha";
 import { getThithiHeadingsForScheduleWeekday, getThithiPatchiEntryForThithiNumber } from "./thithi";
 import type { GeoCoords } from "./location";
@@ -34,14 +34,8 @@ export function expectedAllTableActivity(
   bird: ThithiScheduleBird,
   jamamIndex: number,
 ): string | null {
-  const { thithi } = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber);
-  const weekday = ALTERNATE_WEEKDAY_ORDER.find((day) =>
-    thithiScheduleAllChipHeadings(pakshaId, getThithiHeadingsForScheduleWeekday(pakshaId, day) ?? []).some(
-      (heading) => heading.ta === thithi.ta && heading.en === thithi.en,
-    ),
-  );
-  if (weekday === undefined) return null;
-  const activityWeekday = thithiScheduleActivityWeekday(pakshaId, weekday);
+  const activityWeekday = allTableActivityWeekday(pakshaId, thithiNumber);
+  if (activityWeekday === null) return null;
   const { yama, period } = yamaFromJamamIndex(jamamIndex);
   const activities = period === "day" ? PANCHA_ACTIVITY_TA : ALTERNATE_NIGHT_ACTIVITY_TA;
   const index = activities.findIndex((_, activityIndex) =>
@@ -210,4 +204,121 @@ export function runFindPatchiAudit(answers: FindPatchiAnswers): AuditReport {
     failures,
     cases,
   };
+}
+
+/** What Find Patchi answers for the Anthara patchi at an instant (bird eating in that Antharam, and which one). */
+export type AntharaAnswer = (
+  pakshaId: PakshaId,
+  thithiNumber: number,
+  moment: Date,
+  coords: GeoCoords | null,
+) => { bird: ThithiScheduleBird; index: number } | null;
+
+function allTableActivityWeekday(pakshaId: PakshaId, thithiNumber: number): number | null {
+  const { thithi } = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber);
+  const weekday = ALTERNATE_WEEKDAY_ORDER.find((day) =>
+    thithiScheduleAllChipHeadings(pakshaId, getThithiHeadingsForScheduleWeekday(pakshaId, day) ?? []).some(
+      (heading) => heading.ta === thithi.ta && heading.en === thithi.en,
+    ),
+  );
+  return weekday === undefined ? null : thithiScheduleActivityWeekday(pakshaId, weekday);
+}
+
+/** The thithi after this one: thithi 15 hands over to Prathamai of the other Pirai. */
+function followingThithi(pakshaId: PakshaId, thithiNumber: number): { pakshaId: PakshaId; thithiNumber: number } {
+  if (thithiNumber < 15) return { pakshaId, thithiNumber: thithiNumber + 1 };
+  return { pakshaId: pakshaId === "valarpirai" ? "theipirai" : "valarpirai", thithiNumber: 1 };
+}
+
+/**
+ * The Antharam table's eater (ஊண்) for Antharam `antharam` (0 to 9) of Jamam `jamamIndex`, worked out from the
+ * All table's bird grids: parts 1 to 5 rotate the Jamam's own activity cycle; parts 6 to 10 are the same day's
+ * night Jamams (day Jamam) or the next thithi's morning Jamams (night Jamam), starting at the clicked Jamam's
+ * yama.
+ */
+export function expectedAntharaEater(
+  pakshaId: PakshaId,
+  thithiNumber: number,
+  jamamIndex: number,
+  antharam: number,
+): ThithiScheduleBird | null {
+  const weekday = allTableActivityWeekday(pakshaId, thithiNumber);
+  if (weekday === null) return null;
+  const { yama, period } = yamaFromJamamIndex(jamamIndex);
+  const dayEat = PANCHA_ACTIVITY_TA.indexOf("ஊண்");
+  const nightEat = ALTERNATE_NIGHT_ACTIVITY_TA.indexOf("ஊண்");
+  if (antharam < 5) {
+    const eatIndex = period === "day" ? dayEat : nightEat;
+    const activityIndex = (((eatIndex - antharam) % 5) + 5) % 5;
+    return period === "day"
+      ? getAlternateDayBirdForActivity(pakshaId, weekday, yama, activityIndex)
+      : getAlternateNightBirdForActivity(pakshaId, weekday, yama, activityIndex);
+  }
+  const rotatedYama = ((yama - 1 + (antharam - 5)) % 5) + 1;
+  if (period === "day") {
+    return getAlternateNightBirdForActivity(pakshaId, weekday, rotatedYama, nightEat);
+  }
+  const next = followingThithi(pakshaId, thithiNumber);
+  const nextWeekday = allTableActivityWeekday(next.pakshaId, next.thithiNumber);
+  if (nextWeekday === null) return null;
+  return getAlternateDayBirdForActivity(next.pakshaId, nextWeekday, rotatedYama, dayEat);
+}
+
+export interface AntharaCase {
+  where: string;
+  pakshaId: PakshaId;
+  thithiNumber: number;
+  jamamIndex: number;
+  antharam: number;
+  expected: string;
+  actual: string;
+}
+
+export interface AntharaReport {
+  total: number;
+  passed: number;
+  failed: number;
+  failures: AntharaCase[];
+}
+
+/**
+ * Every Pirai x thithi x Jamam (1 to 10) x Antharam (1 to 10) on one day at one place, each checked at the
+ * Antharam's first instant, its middle and its last millisecond (the instant after it is the next Antharam's
+ * first instant). Find Patchi must name the same Antharam and the All table's eater for it.
+ */
+export function runAntharaAudit(day: Date, coords: GeoCoords | null, answer: AntharaAnswer): AntharaReport {
+  const { allJamamSlots } = thithiScheduleActiveJamam(day, coords);
+  const failures: AntharaCase[] = [];
+  let total = 0;
+  for (const slot of allJamamSlots) {
+    const starts = splitJamamStartTimes(slot.start, slot.end, 10);
+    starts.forEach((start, antharam) => {
+      const end = antharam < 9 ? starts[antharam + 1] : slot.end;
+      const instants: { where: string; moment: Date }[] = [
+        { where: "start", moment: start },
+        { where: "middle", moment: new Date((start.getTime() + end.getTime()) / 2) },
+        { where: "end -1 ms", moment: new Date(end.getTime() - 1) },
+      ];
+      for (const pakshaId of AUDIT_PIRAIS) {
+        for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
+          const expectedBird = expectedAntharaEater(pakshaId, thithiNumber, slot.index, antharam);
+          for (const instant of instants) {
+            const actual = answer(pakshaId, thithiNumber, instant.moment, coords);
+            total++;
+            if (actual !== null && actual.bird === expectedBird && actual.index === antharam + 1) continue;
+            failures.push({
+              where: `Jamam ${slot.index} Antharam ${antharam + 1} ${instant.where}`,
+              pakshaId,
+              thithiNumber,
+              jamamIndex: slot.index,
+              antharam: antharam + 1,
+              expected: `${expectedBird ?? "—"} #${antharam + 1}`,
+              actual: actual ? `${actual.bird} #${actual.index}` : "—",
+            });
+          }
+        }
+      }
+    });
+  }
+  return { total, passed: total - failures.length, failed: failures.length, failures };
 }

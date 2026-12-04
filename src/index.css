@@ -4389,7 +4389,7 @@ th .bilingual .bi-en,
   flex-direction: row;
   align-items: stretch;
   gap: 0;
-  max-width: 32rem;
+  max-width: 56rem;
   margin: 0 auto 1rem;
   padding: 0.85rem 0.75rem;
   border-radius: 18px;
@@ -4428,7 +4428,7 @@ th .bilingual .bi-en,
 
 .find-patchi-result__value {
   margin: 0;
-  font-size: 2.1rem;
+  font-size: clamp(1.3rem, 2.4vw + 0.1rem, 1.95rem);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.25;
@@ -4454,6 +4454,10 @@ th .bilingual .bi-en,
 
 .find-patchi-result__value--jamam {
   color: var(--ruby);
+}
+
+.find-patchi-result__value--anthara {
+  color: var(--ink);
 }
 
 .find-patchi-result__meta {
@@ -4524,7 +4528,8 @@ th .bilingual .bi-en,
   }
 
   .find-patchi-result__value {
-    font-size: clamp(1.2rem, 5.6vw, 1.75rem);
+    font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+    overflow-wrap: anywhere;
   }
 
   .find-patchi-result__meta {
@@ -4552,6 +4557,24 @@ th .bilingual .bi-en,
   }
 }
 
+/* Find Patchi: three result cards share one row; on narrow phones they stack, full width. */
+@media (max-width: 559px) {
+  .find-patchi-result__panel {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .find-patchi-result__divider {
+    width: min(100%, 6rem);
+    height: 1px;
+    margin: 0 auto;
+  }
+
+  .find-patchi-result__value {
+    font-size: clamp(1.4rem, 7vw, 1.9rem);
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
   :root {
     --page-pad-x: 1.15rem;
@@ -4568,10 +4591,6 @@ th .bilingual .bi-en,
 
   .content {
     padding: 1.1rem;
-  }
-
-  .find-patchi-result__value {
-    font-size: 2.15rem;
   }
 }
 
@@ -5148,6 +5167,15 @@ body:has(.app--find-patchi) {
 .app--find-patchi .find-patchi-result__card--jamam {
   background: var(--rose);
   border: 1px solid color-mix(in srgb, var(--gold) 70%, var(--border));
+}
+
+.app--find-patchi .find-patchi-result__card--anthara {
+  background: color-mix(in srgb, var(--rose) 45%, var(--cream));
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--border));
+}
+
+.app--find-patchi .find-patchi-result__value--anthara {
+  color: var(--text-heading);
 }
 
 .app--find-patchi .find-patchi-result__divider {

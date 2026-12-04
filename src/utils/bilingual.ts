@@ -71,6 +71,7 @@ export const UI = {
   myPatchi: bi("உங்கள் பட்சி", "Your Patchi"),
   yourPatchiIs: bi("திதி பட்சி", "Thithi Patchi"),
   yourJamamPatchi: bi("ஜாமம் பட்சி", "Jamam Patchi"),
+  yourAntharaPatchi: bi("அந்தர பட்சி", "Anthara Patchi"),
   findPatchiHint: bi(
     "தேதி, இடம், நேரம் தேர்ந்து சமர்ப்பிக்கவும்.",
     "Select date, location, and time, then Submit.",

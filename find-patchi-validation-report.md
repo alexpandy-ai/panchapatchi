@@ -66,9 +66,23 @@ Expected is the All table. "Before" is the old Find Patchi, "After" is the fixed
 | theipirai | 14 Chaturdasi (சதுர்தசி) | ஆந்தை | மயில் | ஆந்தை | ஆந்தை கோழி வல்லூறு காகம் மயில் கோழி வல்லூறு காகம் மயில் ஆந்தை | மயில் ஆந்தை கோழி வல்லூறு காகம் ஆந்தை கோழி வல்லூறு காகம் மயில் | ஆந்தை கோழி வல்லூறு காகம் மயில் கோழி வல்லூறு காகம் மயில் ஆந்தை |
 | theipirai | 15 Amavasya (அமாவாசை) | கோழி | கோழி | கோழி | கோழி வல்லூறு காகம் மயில் ஆந்தை வல்லூறு காகம் மயில் ஆந்தை கோழி | கோழி வல்லூறு காகம் மயில் ஆந்தை வல்லூறு காகம் மயில் ஆந்தை கோழி | கோழி வல்லூறு காகம் மயில் ஆந்தை வல்லூறு காகம் மயில் ஆந்தை கோழி |
 
-## Not shown by Find Patchi
+## Anthara patchi
 
-Find Patchi shows the Pirai, thithi, thithi day, Jamam number, the Athikara patchi and the Jamam patchi. It does not show Antharam activities or timings, so those are not part of its results. Jamam timings come from the unchanged sunrise-based Jamam calculation, which the boundary table above exercises.
+Find Patchi also shows the Anthara patchi: the bird eating (ஊண்) in the Antharam (one tenth of the active Jamam) that contains the submitted time. It is read from the Antharam table of the All-table block for the thithi: parts 1 to 5 rotate the Jamam's own activity cycle; parts 6 to 10 continue into the same day's night Jamams (day Jamam) or the next thithi's morning Jamams (night Jamam, read from the All-table block of the next thithi).
+
+Every Pirai x thithi x Jamam x Antharam (3,000 combinations per day and place) was checked at the Antharam's first instant, its middle and its last millisecond. Expected values are worked out separately from the All table's bird grids.
+
+| Place | Day | Total | Passed | Failed |
+| --- | --- | ---: | ---: | ---: |
+| Chennai | 2026-01-15 | 9000 | 9000 | 0 |
+| London | 2026-06-21 | 9000 | 9000 | 0 |
+| Chennai | 2026-10-18 | 9000 | 9000 | 0 |
+
+Live UI check of the Anthara card (real Submit flow, run 2026-12-05, dev server, Kannagi Street Chennai): 74 submissions in Tamil and 48 in English across Valarpirai and Theipirai, covering Jamam 1 to 10 and Antharam 1 to 10 (times stepped 53 minutes apart so every Antharam is hit). The Anthara patchi shown matched the expected eater in all of them (0 mismatches). Cards show Thithi Patchi, Jamam Patchi, Anthara Patchi in that order. Layout: three equal cards in one row from 560 px up (checked at 560, 768 and 1280 px, no wrapped or clipped bird names for all five birds in Tamil), stacked full-width below 560 px (checked at 320 and 360 px), no horizontal page overflow at any width.
+
+Known difference: the existing Antharam pop-up opened from a night Jamam cell still reads its parts 6 to 10 (the next morning) through the old thithi-to-row lookup, so those 5 parts can differ from the All table (600 of 750 night cells in 2 x 15 thithis x 5 night Jamams x 5 parts). Find Patchi reads them from the All table, like the rest of its answers; the pop-up was not changed.
+
+Not shown by Find Patchi: Antharam timings and activities (only the bird is shown), which come from the unchanged sunrise-based Jamam calculation.
 
 ## Live UI check (real Submit flow, run 2026-12-05)
 

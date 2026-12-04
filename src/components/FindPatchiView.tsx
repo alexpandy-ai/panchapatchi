@@ -11,7 +11,7 @@ import {
 } from "../utils/bilingual";
 import { yamaFromJamamIndex } from "../utils/jamam";
 import type { GeoCoords } from "../utils/location";
-import { findPatchiAthikara, findPatchiJamamBird } from "../utils/findPatchi";
+import { findPatchiAnthara, findPatchiAthikara, findPatchiJamamBird } from "../utils/findPatchi";
 import { getThithiPatchiEntryForThithiNumber } from "../utils/thithi";
 import { THITHI_SCHEDULE_MISS, thithiScheduleActiveJamam } from "../utils/thithiSchedule";
 import { TD, UNNAMED_SECTOR } from "../thithiCalendar/labels";
@@ -31,6 +31,7 @@ interface FindPatchiViewProps {
  * 1. Submitted date, time and location → shared daily thithi (Thithi Details) → Pirai + thithi
  * 2. Thithi Schedule → Schedule → All block that lists that thithi → Jamam 1 morning Eat bird (Athikara)
  * 3. Same block → bird Eating in the jamam containing the submitted time
+ * 4. Same block → bird Eating in the Antharam (tenth of that jamam) containing the submitted time
  */
 export function FindPatchiView({ query }: FindPatchiViewProps) {
   const { daily } = useDailyThithi(query?.date ?? new Date(0), query !== null, query?.coords ?? null);
@@ -50,6 +51,8 @@ export function FindPatchiView({ query }: FindPatchiViewProps) {
       athikaraPatchi: findPatchiAthikara(pakshaId, thithiNumber),
       activeJamamIndex: jamamSlot.index,
       jamamPatchi: findPatchiJamamBird(pakshaId, thithiNumber, yama, period),
+      antharaPatchi:
+        findPatchiAnthara({ pakshaId, thithiNumber, moment: query.date, coords: query.coords })?.bird ?? null,
     };
   }, [query, pakshaId, thithiNumber]);
 
@@ -85,7 +88,7 @@ export function FindPatchiView({ query }: FindPatchiViewProps) {
     );
   }
 
-  const { entry, athikaraPatchi, activeJamamIndex, jamamPatchi } = result;
+  const { entry, athikaraPatchi, activeJamamIndex, jamamPatchi, antharaPatchi } = result;
 
   return (
     <section className="find-patchi-result" aria-live="polite">
@@ -114,6 +117,24 @@ export function FindPatchiView({ query }: FindPatchiViewProps) {
                 <InlineEmojiLabel
                   text={patchiLabelBilingual(jamamPatchi)}
                   emoji={patchiEmoji(jamamPatchi)}
+                  emojiPosition="after"
+                />
+              </p>
+            </div>
+          </>
+        ) : null}
+
+        {antharaPatchi ? (
+          <>
+            <div className="find-patchi-result__divider" aria-hidden="true" />
+            <div className="find-patchi-result__card find-patchi-result__card--anthara">
+              <p className="find-patchi-result__label">
+                <BilingualText text={UI.yourAntharaPatchi} />
+              </p>
+              <p className="find-patchi-result__value find-patchi-result__value--anthara">
+                <InlineEmojiLabel
+                  text={patchiLabelBilingual(antharaPatchi)}
+                  emoji={patchiEmoji(antharaPatchi)}
                   emojiPosition="after"
                 />
               </p>

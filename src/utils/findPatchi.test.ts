@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findPatchiAthikara, findPatchiJamamBird } from "./findPatchi.ts";
+import { findPatchiAnthara, findPatchiAthikara, findPatchiJamamBird } from "./findPatchi.ts";
 import {
   AUDIT_PIRAIS,
   expectedAllTableEater,
+  runAntharaAudit,
   runFindPatchiAudit,
   runJamamBoundaryAudit,
+  type AntharaAnswer,
   type FindPatchiAnswers,
 } from "./findPatchiAudit.ts";
+import { PATCHI_ORDER } from "./bilingual.ts";
 import type { GeoCoords } from "./location.ts";
 import { getThithiPatchiEntryForThithiNumber } from "./thithi.ts";
+import { thithiScheduleActiveJamam } from "./thithiSchedule.ts";
 import { ALL_CHIP_THITHI_GROUP_SOURCE } from "./thithiScheduleAllChipNames.ts";
 
 const answers: FindPatchiAnswers = { athikara: findPatchiAthikara, jamamBird: findPatchiJamamBird };
@@ -70,4 +74,63 @@ test("Jamam transitions and sunrise boundaries give the All table's bird (Chenna
     assert.equal(report.wrongJamam, 0);
     assert.deepEqual(report.failures.slice(0, 3), []);
   }
+});
+
+const antharaAnswer: AntharaAnswer = (pakshaId, thithiNumber, moment, coords) => {
+  const result = findPatchiAnthara({ pakshaId, thithiNumber, moment, coords });
+  return result ? { bird: result.bird, index: result.index } : null;
+};
+
+test("Anthara patchi matches the All table for every Pirai, thithi, Jamam and Antharam (start, middle and end)", () => {
+  const runs: [Date, GeoCoords][] = [
+    [new Date(2026, 0, 15, 12), CHENNAI],
+    [new Date(2026, 5, 21, 12), LONDON],
+    [new Date(2026, 9, 18, 12), CHENNAI],
+  ];
+  for (const [day, coords] of runs) {
+    const report = runAntharaAudit(day, coords, antharaAnswer);
+    assert.equal(report.total, 2 * 15 * 10 * 10 * 3);
+    assert.deepEqual(report.failures.slice(0, 3), []);
+    assert.equal(report.passed, report.total);
+  }
+});
+
+test("Anthara patchi changes at an Antharam boundary and is one of the five birds, for day and night Jamams", () => {
+  const { allJamamSlots } = thithiScheduleActiveJamam(new Date(2026, 5, 21, 12), CHENNAI);
+  for (const slot of [allJamamSlots[0], allJamamSlots[4], allJamamSlots[5], allJamamSlots[9]]) {
+    const first = findPatchiAnthara({ pakshaId: "valarpirai", thithiNumber: 4, moment: slot.start, coords: CHENNAI });
+    const justBefore = findPatchiAnthara({
+      pakshaId: "valarpirai",
+      thithiNumber: 4,
+      moment: new Date(slot.end.getTime() - 1),
+      coords: CHENNAI,
+    });
+    assert.equal(first?.index, 1, `Jamam ${slot.index} opens on Antharam 1`);
+    assert.equal(justBefore?.index, 10, `Jamam ${slot.index} closes on Antharam 10`);
+    assert.ok(first && PATCHI_ORDER.includes(first.bird));
+    assert.equal(first?.start.getTime(), slot.start.getTime());
+    assert.ok(justBefore && justBefore.end.getTime() === slot.end.getTime());
+  }
+});
+
+test("Anthara patchi follows the All table's mapping and recalculates for a different time or thithi", () => {
+  const mapping = ALL_CHIP_THITHI_GROUP_SOURCE.theipirai as number[];
+  const saved = [...mapping];
+  const day = new Date(2026, 9, 18, 12);
+  const at = (hours: number) => new Date(2026, 9, 18, hours, 0, 0);
+  const sample = () =>
+    [8, 11, 14, 17, 20, 23].map(
+      (hour) => findPatchiAnthara({ pakshaId: "theipirai", thithiNumber: 2, moment: at(hour), coords: CHENNAI })?.bird,
+    );
+  const before = sample();
+  try {
+    [mapping[0], mapping[1]] = [saved[1], saved[0]];
+    assert.equal(runAntharaAudit(day, CHENNAI, antharaAnswer).failed, 0);
+    assert.notDeepEqual(sample(), before);
+  } finally {
+    saved.forEach((value, index) => {
+      mapping[index] = value;
+    });
+  }
+  assert.deepEqual(sample(), before);
 });

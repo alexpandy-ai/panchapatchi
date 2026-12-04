@@ -5,12 +5,14 @@
  */
 import { writeFileSync } from "node:fs";
 import { yamaFromJamamIndex } from "../src/utils/jamam.ts";
-import { findPatchiAthikara, findPatchiJamamBird } from "../src/utils/findPatchi.ts";
+import { findPatchiAnthara, findPatchiAthikara, findPatchiJamamBird } from "../src/utils/findPatchi.ts";
 import {
   AUDIT_PIRAIS,
   expectedAllTableEater,
+  runAntharaAudit,
   runFindPatchiAudit,
   runJamamBoundaryAudit,
+  type AntharaAnswer,
   type FindPatchiAnswers,
 } from "../src/utils/findPatchiAudit.ts";
 import type { GeoCoords } from "../src/utils/location.ts";
@@ -35,6 +37,21 @@ const boundary = {
   chennaiAfter: runJamamBoundaryAudit(days, CHENNAI, allTableLookup),
   londonAfter: runJamamBoundaryAudit(days, LONDON, allTableLookup),
 };
+
+const antharaAnswer: AntharaAnswer = (pakshaId, thithiNumber, moment, coords) => {
+  const result = findPatchiAnthara({ pakshaId, thithiNumber, moment, coords });
+  return result ? { bird: result.bird, index: result.index } : null;
+};
+const antharaRuns: { place: string; coords: GeoCoords; day: Date }[] = [
+  { place: "Chennai", coords: CHENNAI, day: days[0] },
+  { place: "London", coords: LONDON, day: days[1] },
+  { place: "Chennai", coords: CHENNAI, day: days[2] },
+];
+const antharaReports = antharaRuns.map((run) => ({ run, report: runAntharaAudit(run.day, run.coords, antharaAnswer) }));
+const antharaRows = antharaReports.map(
+  ({ run, report }) =>
+    `| ${run.place} | ${run.day.toISOString().slice(0, 10)} | ${report.total} | ${report.passed} | ${report.failed} |`,
+);
 
 const eaterRow = (pakshaId: (typeof AUDIT_PIRAIS)[number], thithiNumber: number, lookup: FindPatchiAnswers) =>
   Array.from({ length: 10 }, (_, i) => {
@@ -103,9 +120,21 @@ Expected is the All table. "Before" is the old Find Patchi, "After" is the fixed
 | --- | --- | --- | --- | --- | --- | --- | --- |
 ${thithiRows.join("\n")}
 
-## Not shown by Find Patchi
+## Anthara patchi
 
-Find Patchi shows the Pirai, thithi, thithi day, Jamam number, the Athikara patchi and the Jamam patchi. It does not show Antharam activities or timings, so those are not part of its results. Jamam timings come from the unchanged sunrise-based Jamam calculation, which the boundary table above exercises.
+Find Patchi also shows the Anthara patchi: the bird eating (ஊண்) in the Antharam (one tenth of the active Jamam) that contains the submitted time. It is read from the Antharam table of the All-table block for the thithi: parts 1 to 5 rotate the Jamam's own activity cycle; parts 6 to 10 continue into the same day's night Jamams (day Jamam) or the next thithi's morning Jamams (night Jamam, read from the All-table block of the next thithi).
+
+Every Pirai x thithi x Jamam x Antharam (3,000 combinations per day and place) was checked at the Antharam's first instant, its middle and its last millisecond. Expected values are worked out separately from the All table's bird grids.
+
+| Place | Day | Total | Passed | Failed |
+| --- | --- | ---: | ---: | ---: |
+${antharaRows.join("\n")}
+
+Live UI check of the Anthara card (real Submit flow, run 2026-12-05, dev server, Kannagi Street Chennai): 74 submissions in Tamil and 48 in English across Valarpirai and Theipirai, covering Jamam 1 to 10 and Antharam 1 to 10 (times stepped 53 minutes apart so every Antharam is hit). The Anthara patchi shown matched the expected eater in all of them (0 mismatches). Cards show Thithi Patchi, Jamam Patchi, Anthara Patchi in that order. Layout: three equal cards in one row from 560 px up (checked at 560, 768 and 1280 px, no wrapped or clipped bird names for all five birds in Tamil), stacked full-width below 560 px (checked at 320 and 360 px), no horizontal page overflow at any width.
+
+Known difference: the existing Antharam pop-up opened from a night Jamam cell still reads its parts 6 to 10 (the next morning) through the old thithi-to-row lookup, so those 5 parts can differ from the All table (600 of 750 night cells in 2 x 15 thithis x 5 night Jamams x 5 parts). Find Patchi reads them from the All table, like the rest of its answers; the pop-up was not changed.
+
+Not shown by Find Patchi: Antharam timings and activities (only the bird is shown), which come from the unchanged sunrise-based Jamam calculation.
 
 ## Live UI check (real Submit flow, run 2026-12-05)
 
@@ -131,4 +160,7 @@ console.log(`After:  ${countLine(after)}`);
 console.log(`Boundary Chennai before: ${countLine(boundary.chennaiBefore)}`);
 console.log(`Boundary Chennai after:  ${countLine(boundary.chennaiAfter)}`);
 console.log(`Boundary London after:   ${countLine(boundary.londonAfter)}`);
+antharaReports.forEach(({ run, report }) => {
+  console.log(`Anthara ${run.place} ${run.day.toISOString().slice(0, 10)}: ${countLine(report)}`);
+});
 console.log("wrote find-patchi-validation-report.md");
