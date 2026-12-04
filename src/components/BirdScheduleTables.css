@@ -1,5 +1,5 @@
 /*
- * Thithi Schedule → Schedule → one bird.
+ * Thithi Schedule → Schedule → one bird, and (see ".bird-schedule--all" below) the All chip tables.
  * Mobile-first: Day and Night stack at full width with five equal Jamam columns; two tables sit side by side
  * only when the content area is wide enough for both (see .bird-schedule__periods).
  */
@@ -238,5 +238,117 @@
 
   .bird-schedule__periods {
     gap: 1rem;
+  }
+}
+
+/*
+ * All-birds variant (Schedule → All chip, Valarpirai / Theipirai): .bird-schedule--all.
+ * Same shell, headings, Jamam header and activity colours as one bird; each row is an activity, so the
+ * activity column and its birds share that activity's colour. Everything is relative to the frame width.
+ */
+.bird-schedule--all .bird-schedule__periods {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+}
+
+.bird-schedule__activity-col {
+  width: 3.4rem;
+}
+
+.bird-schedule__corner {
+  padding: 0.4rem 0.15rem;
+  background: var(--bird-head-bg);
+  font-size: clamp(0.66rem, 0.6rem + 0.3vw, 0.82rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--accent);
+}
+
+.bird-schedule .bird-schedule__activity {
+  /* A slightly deeper shade of the row's own colour marks the label column. */
+  background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.06));
+  padding: 0.25rem 0.15rem;
+  box-shadow: inset -1px 0 0 var(--bird-line);
+  font-size: clamp(0.7rem, 0.64rem + 0.34vw, 0.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Break inside a word only when the word alone is wider than its column (anywhere also splits Tamil words
+   that would fit on a line of their own). */
+.bird-schedule--all .bird-schedule__table th,
+.bird-schedule--all .bird-schedule__table td {
+  overflow-wrap: break-word;
+}
+
+.bird-schedule--all .bird-schedule__btn,
+.bird-schedule--all .bird-schedule__empty {
+  min-height: 2.15rem;
+  /* Phones: a Tamil bird name is about 5em wide and the five columns share what is left of the screen, so the
+     size follows the screen width (about 10.4px at 360px, 11px at 375px, 12.8px at 440px). */
+  font-size: clamp(0.6rem, 2.9vw, 0.8rem);
+  font-weight: 600;
+}
+
+/* A flex item (the button centres it): its minimum width is its longest word, so a bird name is never split. */
+.bird-schedule__bird {
+  display: block;
+}
+
+.bird-schedule__bird-icon {
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+/* In a narrow frame every bird has its icon under its name, so the five rows of a table stay level; when the
+   browser has no container queries the icon just wraps beside the name when it must. */
+.bird-schedule--all .bird-schedule__frame {
+  container-type: inline-size;
+}
+
+@container (max-width: 40rem) {
+  .bird-schedule__bird-icon {
+    display: block;
+  }
+}
+
+/* The Jamam header is pinned while a long table scrolls (useStickyTableHeads moves the thead). The page's
+   html/body overflow rules make position: sticky a no-op, which is why the old All table did the same. */
+.bird-schedule--all .bird-schedule__table thead th {
+  box-shadow: inset 0 -1px 0 var(--bird-line);
+}
+
+@media (min-width: 480px) {
+  .bird-schedule__activity-col {
+    width: 4.8rem;
+  }
+
+  .bird-schedule--all .bird-schedule__btn,
+  .bird-schedule--all .bird-schedule__empty {
+    min-height: 2.35rem;
+    font-size: clamp(0.74rem, 0.7rem + 0.3vw, 0.9rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bird-schedule__activity-col {
+    width: 5.5rem;
+  }
+}
+
+/* 320px phones: a Tamil bird name is about 45px wide, so give the five Jamam columns every pixel we can. */
+@media (max-width: 359px) {
+  .bird-schedule__activity-col {
+    width: 3rem;
+  }
+
+  .bird-schedule--all .bird-schedule__btn,
+  .bird-schedule--all .bird-schedule__empty {
+    padding-inline: 0;
+    font-size: 0.6rem;
+  }
+
+  .bird-schedule .bird-schedule__activity {
+    padding-inline: 0.08rem;
+    font-size: 0.64rem;
   }
 }

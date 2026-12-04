@@ -1,0 +1,138 @@
+import type { ReactNode, RefObject } from "react";
+
+import { BilingualText } from "./BilingualText";
+import {
+  bi,
+  jamamBilingual,
+  patchiEmoji,
+  patchiLabelBilingual,
+  type Bilingual,
+} from "../utils/bilingual";
+import type { DaySchedulerJamamColumn } from "../utils/daySchedulerJamam";
+import { jamamIndexForYama } from "../utils/jamam";
+import type { PeriodId } from "../utils/jamam";
+import "./BirdScheduleTables.css";
+
+/**
+ * Pieces shared by every Thithi Schedule table: the individual bird tables (BirdScheduleTables) and the
+ * All / Valarpirai / Theipirai tables (AllBirdsScheduleTables). Styling lives in BirdScheduleTables.css.
+ */
+
+const PERIOD_TITLE: Record<PeriodId, { icon: string; label: Bilingual }> = {
+  day: { icon: "☀️", label: bi("பகல் அட்டவணை", "Day schedule") },
+  night: { icon: "🌙", label: bi("இரவு அட்டவணை", "Night schedule") },
+};
+
+/** The page block: optional centred title, then the Day and Night tables (side by side when wide enough). */
+export function ScheduleLayout({
+  title,
+  modifier,
+  rootRef,
+  children,
+}: {
+  title?: Bilingual;
+  /** Extra class on the root; "bird-schedule--all" switches on the multi-bird table variant. */
+  modifier?: string;
+  rootRef?: RefObject<HTMLElement | null>;
+  children: ReactNode;
+}) {
+  return (
+    <section ref={rootRef} className={modifier ? `bird-schedule ${modifier}` : "bird-schedule"}>
+      {title ? (
+        <h4 className="bird-schedule__title">
+          <BilingualText text={title} />
+        </h4>
+      ) : null}
+      <div className="bird-schedule__periods">{children}</div>
+    </section>
+  );
+}
+
+/** One period (Day or Night): icon + title above a rounded frame that holds the table. */
+export function SchedulePeriodBlock({ period, children }: { period: PeriodId; children: ReactNode }) {
+  const title = PERIOD_TITLE[period];
+  return (
+    <div className={`bird-schedule__period bird-schedule__period--${period}`}>
+      <h5 className="bird-schedule__period-title">
+        <span className="bird-schedule__period-icon" aria-hidden="true">
+          {title.icon}
+        </span>
+        <BilingualText text={title.label} />
+      </h5>
+      <div className="bird-schedule__frame">{children}</div>
+    </div>
+  );
+}
+
+/** "06:20 – 08:44" as two parts that stay whole and wrap between them on a narrow column. */
+function TimeRange({ range }: { range: string }) {
+  const separator = range.indexOf("–");
+  if (separator < 0) return <span className="bird-schedule__time-part">{range}</span>;
+  return (
+    <>
+      <span className="bird-schedule__time-part">{range.slice(0, separator).trimEnd()}</span>{" "}
+      <span className="bird-schedule__time-part">{range.slice(separator)}</span>
+    </>
+  );
+}
+
+/** Column header: Jamam number over its time range. */
+export function ScheduleJamamHeaderCell({
+  column,
+  period,
+}: {
+  column: DaySchedulerJamamColumn;
+  period: PeriodId;
+}) {
+  const range = period === "day" ? column.dayTimeRange : column.nightTimeRange;
+  return (
+    <th scope="col" className="bird-schedule__jamam">
+      <span className="bird-schedule__jamam-name">
+        <BilingualText text={jamamBilingual(jamamIndexForYama(column.yama, period))} />
+      </span>
+      <span className="bird-schedule__time">
+        <TimeRange range={range} />
+      </span>
+    </th>
+  );
+}
+
+/** Full-width row naming one Thithi group, e.g. "Prathamai, Sashti, Ekadasi". */
+export function ScheduleGroupHeadingRow({
+  headings,
+  colSpan,
+}: {
+  headings: readonly Bilingual[];
+  colSpan: number;
+}) {
+  return (
+    <tr className="bird-schedule__group">
+      <th scope="colgroup" colSpan={colSpan}>
+        {headings.map((heading, index) => (
+          <span key={`${heading.ta}-${heading.en}`}>
+            {index > 0 ? ", " : null}
+            <BilingualText text={heading} />
+          </span>
+        ))}
+      </th>
+    </tr>
+  );
+}
+
+/** Bird name plus its icon ("Crow 🐦"); the icon drops under the name when the column is narrow. */
+export function BirdNameLabel({ bird }: { bird: string }) {
+  const emoji = patchiEmoji(bird);
+  return (
+    <span className="bird-schedule__bird">
+      <BilingualText text={patchiLabelBilingual(bird)} />
+      {emoji ? (
+        <>
+          {" "}
+          <span className="bird-schedule__bird-icon" aria-hidden="true">
+            {emoji}
+          </span>
+        </>
+      ) : null}
+    </span>
+  );
+}

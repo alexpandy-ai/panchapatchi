@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { BilingualText } from "./BilingualText";
 import { JamamAntharaDialog } from "./JamamAntharaDialog";
+import { AllBirdsScheduleTables } from "./AllBirdsScheduleTables";
 import { BirdScheduleTables } from "./BirdScheduleTables";
 import {
   isAlternateAntharaCellSelected,
@@ -57,7 +58,6 @@ import {
   thithiScheduleEatingRowWeekdays,
   thithiScheduleNowYama,
 } from "../utils/thithiSchedule";
-import { buildThithiScheduleAllChipSections } from "../utils/thithiScheduleAllChipSections";
 import { useDailyThithi } from "../thithiCalendar/useDailyThithi";
 
 const SHEET_TABS: { id: PakshaId; label: (typeof PAKSHA_BI)[PakshaId] }[] = [
@@ -348,7 +348,7 @@ function AlternatePakshaScheduleView({
           />
         ))
       ) : selectedPatchi === "all" ? (
-        <AlternatePakshaDayNightTables
+        <AllBirdsScheduleTables
           jamamColumns={jamamColumns}
           pakshaId={pakshaId}
           antharaSelection={antharaSelection}
@@ -394,7 +394,7 @@ function AlternatePakshaDayNightTables({
   pakshaId: "valarpirai" | "theipirai";
   antharaSelection: AlternateAntharaSelection | null;
   onOpenAnthara: (selection: AlternateAntharaSelection) => void;
-  sections?: ThithiScheduleSection[];
+  sections: ThithiScheduleSection[];
   /** No cell is highlighted, not even the one whose antharam dialog is open. */
   plainCells?: boolean;
   /** Drops the thithi-names rows; the Day/Night label moves under the activity column header. */
@@ -486,10 +486,7 @@ function AlternatePakshaDayNightTables({
     };
   }, [showNight, pakshaId]);
 
-  const scheduleSections = useMemo((): ThithiScheduleSection[] => {
-    if (sections) return sections;
-    return buildThithiScheduleAllChipSections(pakshaId, jamamColumns);
-  }, [jamamColumns, pakshaId, sections]);
+  const scheduleSections = sections;
 
   const headerNowYama = scheduleSections.find((section) => section.now?.period === activeSection.period)
     ?.now?.yama;

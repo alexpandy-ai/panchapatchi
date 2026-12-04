@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PANCHA_ACTIVITY_TA } from "../utils/bilingual.ts";
 import { ACTIVITY_TONES, activityTone } from "../utils/activityTone.ts";
+import { ALTERNATE_NIGHT_ACTIVITY_TA } from "../utils/alternateCalculation.ts";
+import { birdScheduleCellClass } from "./birdScheduleClasses.ts";
 
 const css = readFileSync(new URL("./BirdScheduleTables.css", import.meta.url), "utf8").replace(
   /\/\*[\s\S]*?\*\//g,
@@ -34,5 +36,64 @@ test("bird tables fill the width and do not use a fixed table width", () => {
   assert.ok(table);
   assert.match(table[1], /width:\s*100%/);
   assert.match(table[1], /table-layout:\s*fixed/);
+  assert.doesNotMatch(css, /(?<!min-)(?<!max-)width:\s*\d+(\.\d+)?px/);
+});
+
+const source = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+const rawCss = readFileSync(new URL("./BirdScheduleTables.css", import.meta.url), "utf8");
+
+test("every row of the All / Valarpirai / Theipirai tables gets its activity's shared colour class", () => {
+  for (const activities of [PANCHA_ACTIVITY_TA, ALTERNATE_NIGHT_ACTIVITY_TA]) {
+    const tones = activities.map((activity) => activityTone(activity));
+    assert.ok(tones.every((tone) => tone !== null));
+    assert.equal(new Set(tones).size, 5);
+    for (const tone of tones) {
+      assert.equal(birdScheduleCellClass(tone, false), `bird-schedule__cell bird-schedule__cell--${tone}`);
+    }
+  }
+  assert.equal(
+    birdScheduleCellClass("eat", true, "bird-schedule__activity"),
+    "bird-schedule__cell bird-schedule__cell--eat bird-schedule__cell--selected bird-schedule__activity",
+  );
+  assert.equal(birdScheduleCellClass(null, false), "bird-schedule__cell");
+});
+
+test("the all-birds tables reuse the bird table shell and colours instead of their own styles", () => {
+  const all = source("AllBirdsScheduleTables.tsx");
+  const bird = source("BirdScheduleTables.tsx");
+  const shared = source("BirdScheduleShared.tsx");
+
+  for (const name of ["ScheduleLayout", "SchedulePeriodBlock", "ScheduleJamamHeaderCell", "ScheduleGroupHeadingRow"]) {
+    assert.match(all, new RegExp(`\\b${name}\\b`), `all-birds tables use ${name}`);
+    assert.match(bird, new RegExp(`\\b${name}\\b`), `bird tables use ${name}`);
+  }
+  assert.match(all, /birdScheduleCellClass/);
+  assert.match(bird, /birdScheduleCellClass/);
+  assert.match(source("DaySchedulerTable.tsx"), /<AllBirdsScheduleTables\b/);
+
+  // Every class the new view or the shared pieces write is a bird-schedule class defined in the one stylesheet.
+  const classes = [...`${all}\n${shared}`.matchAll(/(?:className|modifier)=\{?"([^"]+)"/g)].flatMap((match) =>
+    match[1].split(/\s+/),
+  );
+  assert.ok(classes.length > 0);
+  for (const name of classes) {
+    assert.match(name, /^bird-schedule/, `${name} is a shared bird-schedule class`);
+    if (!name.includes("--period-") && !name.includes("${")) {
+      assert.ok(rawCss.includes(`.${name}`), `.${name} is styled in BirdScheduleTables.css`);
+    }
+  }
+  // The all-birds variant adds layout only; the colour variables and tone rules are not defined a second time.
+  const allVariant = css.slice(css.indexOf(".bird-schedule--all"));
+  assert.doesNotMatch(allVariant, /--bird-tone-/);
+  assert.doesNotMatch(allVariant, /\.bird-schedule__cell--(rule|eat|walk|sleep|die)\s*\{/);
+});
+
+test("the all-birds tables are fluid: full width, rem/percent column sizes, tighter text on the narrowest phones", () => {
+  const activityCol = css.match(/\.bird-schedule__activity-col\s*\{([^}]*)\}/);
+  assert.ok(activityCol);
+  assert.match(activityCol[1], /width:\s*[\d.]+rem/);
+  assert.match(css, /\.bird-schedule--all \.bird-schedule__periods\s*\{[^}]*auto-fit/);
+  assert.match(css, /@media \(max-width: 359px\)/);
+  assert.match(css, /overflow-wrap:\s*break-word/);
   assert.doesNotMatch(css, /(?<!min-)(?<!max-)width:\s*\d+(\.\d+)?px/);
 });
