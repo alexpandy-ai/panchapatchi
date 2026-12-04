@@ -446,7 +446,9 @@ body {
   transition: background 300ms ease, color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
-.sheet-picker__btn:hover {
+/* Outranks .sheet-picker__btn--active, so it must skip the selected button: the clicked pirai stays under the
+   pointer (and iOS keeps :hover after a tap), which would paint it beige like the unselected one. */
+.sheet-picker__btn:not(.sheet-picker__btn--active):hover {
   border-color: var(--chip-hover-border);
   background: var(--chip-hover-bg);
   color: var(--chip-hover-text);
