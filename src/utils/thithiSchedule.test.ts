@@ -26,6 +26,7 @@ import {
   type ThithiScheduleBird,
 } from "./thithiSchedule.ts";
 import { getThithiPlanetDay, THITHI_PATCHI_BY_PAKSHA } from "./thithiPatchi.ts";
+import { thithiScheduleAllChipHeadings } from "./thithiScheduleAllChipNames.ts";
 
 const PIRAIS: PakshaId[] = ["valarpirai", "theipirai"];
 const CHENNAI: GeoCoords = { lat: 13.0827, lng: 80.2707 };
@@ -330,4 +331,60 @@ test("Home Athikara Eats and Padu Dies in Jamam 1 morning on the chip's Schedule
       assert.deepEqual(entry.day, getThithiPlanetDay(group.planet), label);
     }
   }
+});
+
+test("Thithi Schedule All chip: Valarpirai rows show the remapped thithi groups, Theipirai rows are unchanged", () => {
+  const names = (headings: readonly { ta: string; en: string }[] | null | undefined, lang: "ta" | "en") =>
+    (headings ?? []).map((thithi) => thithi[lang]).join(", ");
+
+  const rows = ALTERNATE_WEEKDAY_ORDER.map((weekday) => ({
+    original: getThithiHeadingsForScheduleWeekday("valarpirai", weekday),
+    shown: thithiScheduleAllChipHeadings("valarpirai", getThithiHeadingsForScheduleWeekday("valarpirai", weekday) ?? []),
+  }));
+
+  const expected: Record<string, { ta: string; en: string }> = {
+    "Prathamai, Sashti, Ekadasi": {
+      ta: "சதுர்த்தி, நவமி, சதுர்தசி",
+      en: "Chathurthi, Navami, Chaturdasi",
+    },
+    "Dwitiyai, Sapthami, Dwadasi": {
+      ta: "பிரதமை, சஷ்டி, ஏகாதசி",
+      en: "Prathamai, Sashti, Ekadasi",
+    },
+    "Trithiyai, Ashtami, Trayodasi": {
+      ta: "திரிதியை, அஷ்டமி, திரியோதசி",
+      en: "Trithiyai, Ashtami, Trayodasi",
+    },
+    "Chathurthi, Navami, Chaturdasi": {
+      ta: "பஞ்சமி, தசமி, பௌர்ணமி",
+      en: "Panchami, Dasami, Pournami",
+    },
+    "Panchami, Dasami, Pournami": {
+      ta: "துவிதியை, சப்தமி, துவாதசி",
+      en: "Dwitiyai, Sapthami, Dwadasi",
+    },
+  };
+
+  assert.equal(rows.length, 5);
+  for (const row of rows) {
+    const original = names(row.original, "en");
+    assert.ok(expected[original], `unexpected original group ${original}`);
+    assert.equal(names(row.shown, "en"), expected[original].en, original);
+    assert.equal(names(row.shown, "ta"), expected[original].ta, original);
+  }
+
+  // All replacements use the original groups: no group is duplicated or missing.
+  const shownGroups = rows.map((row) => names(row.shown, "en"));
+  assert.equal(new Set(shownGroups).size, 5);
+  assert.deepEqual([...shownGroups].sort(), rows.map((row) => names(row.original, "en")).sort());
+
+  // Theipirai is untouched, and the shared Thithi Patchi data is not edited.
+  for (const weekday of ALTERNATE_WEEKDAY_ORDER) {
+    const headings = getThithiHeadingsForScheduleWeekday("theipirai", weekday) ?? [];
+    assert.equal(thithiScheduleAllChipHeadings("theipirai", headings), headings);
+  }
+  assert.equal(
+    THITHI_PATCHI_BY_PAKSHA.valarpirai.map((group) => group.thithis.map((thithi) => thithi.en).join(", ")).join(" | "),
+    "Prathamai, Sashti, Ekadasi | Dwitiyai, Sapthami, Dwadasi | Trithiyai, Ashtami, Trayodasi | Chathurthi, Navami, Chaturdasi | Panchami, Dasami, Pournami",
+  );
 });

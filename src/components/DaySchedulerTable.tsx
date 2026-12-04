@@ -55,6 +55,7 @@ import {
   thithiScheduleEatingRowWeekdays,
   thithiScheduleNowYama,
 } from "../utils/thithiSchedule";
+import { thithiScheduleAllChipHeadings } from "../utils/thithiScheduleAllChipNames";
 import { useDailyThithi } from "../thithiCalendar/useDailyThithi";
 
 const SHEET_TABS: { id: PakshaId; label: (typeof PAKSHA_BI)[PakshaId] }[] = [
@@ -549,8 +550,10 @@ function AlternatePakshaDayNightTables({
       if (!groupKey) continue;
       const activityWeekday = thithiScheduleActivityWeekday(pakshaId, weekday);
       const morningKey = morningActivityKey(pakshaId, activityWeekday, jamamColumns);
-      const headings =
-        getThithiHeadingsForScheduleWeekday(pakshaId, weekday) ?? [EMPTY_SCHEDULE_LABEL];
+      const headings = thithiScheduleAllChipHeadings(
+        pakshaId,
+        getThithiHeadingsForScheduleWeekday(pakshaId, weekday) ?? [EMPTY_SCHEDULE_LABEL],
+      );
       const existing = groupByMorning.get(morningKey);
       if (existing) {
         for (const heading of headings) {
