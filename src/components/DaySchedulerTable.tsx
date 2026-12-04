@@ -2,6 +2,11 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { BilingualText } from "./BilingualText";
 import { JamamAntharaDialog } from "./JamamAntharaDialog";
+import { BirdScheduleTables } from "./BirdScheduleTables";
+import {
+  isAlternateAntharaCellSelected,
+  type AlternateAntharaSelection,
+} from "./alternateAntharaSelection";
 import { PatchiFilterChips, type PatchiSelection } from "./PatchiPickerBlock";
 import { useLocation } from "../context/LocationContext";
 import { useNavigation } from "../context/NavigationContext";
@@ -15,8 +20,6 @@ import {
   daySchedulerJamamSlots,
   type DaySchedulerJamamColumn,
 } from "../utils/daySchedulerJamam";
-
-import { displayActivityBi } from "../utils/activityLabel";
 
 import {
   alternatePakshaSupportsNight,
@@ -51,7 +54,6 @@ import {
 } from "../utils/thithi";
 import {
   thithiScheduleActivityWeekday,
-  thithiScheduleBirdActivity,
   thithiScheduleEatingRowWeekdays,
   thithiScheduleNowYama,
 } from "../utils/thithiSchedule";
@@ -87,35 +89,6 @@ interface ThithiScheduleSection {
 
 function scheduleRowHeading(pakshaId: "valarpirai" | "theipirai", weekday: number): Bilingual {
   return getThithiLabelsForScheduleWeekday(pakshaId, weekday) ?? EMPTY_SCHEDULE_LABEL;
-}
-
-interface AlternateAntharaSelection {
-  weekday: number;
-  yama: number;
-  period: PeriodId;
-  patchi: PatchiName;
-  thozhil: string;
-  sectionKey?: string;
-}
-
-function isAlternateAntharaCellSelected(
-  selection: AlternateAntharaSelection | null,
-  weekday: number,
-  yama: number,
-  period: PeriodId,
-  patchi: PatchiName,
-  thozhil: string,
-  sectionKey?: string,
-): boolean {
-  if (!selection) return false;
-  return (
-    selection.weekday === weekday &&
-    selection.yama === yama &&
-    selection.period === period &&
-    selection.patchi === patchi &&
-    selection.thozhil === thozhil &&
-    (selection.sectionKey ?? "") === (sectionKey ?? "")
-  );
 }
 
 export function DaySchedulerTable({
@@ -382,7 +355,7 @@ function AlternatePakshaScheduleView({
           onOpenAnthara={setAntharaSelection}
         />
       ) : (
-        <AlternatePakshaSingleBirdTables
+        <BirdScheduleTables
           jamamColumns={jamamColumns}
           pakshaId={pakshaId}
           bird={selectedPatchi}
@@ -835,176 +808,5 @@ function ThithiLineHeader({
         <BilingualText text={periodAthikaraPatchiHeader(period).period} />
       </span>
     </th>
-  );
-}
-
-function AlternatePakshaSingleBirdTables({
-  jamamColumns,
-  pakshaId,
-  bird,
-  antharaSelection,
-  onOpenAnthara,
-}: {
-  jamamColumns: DaySchedulerJamamColumn[];
-  pakshaId: "valarpirai" | "theipirai";
-  bird: PatchiName;
-  antharaSelection: AlternateAntharaSelection | null;
-  onOpenAnthara: (selection: AlternateAntharaSelection) => void;
-}) {
-  const showNight = alternatePakshaSupportsNight(pakshaId);
-
-  return (
-    <div className="alternate-valarpirai-single-bird">
-      <h4 className="patchi-schedule-patchi-section__title patchi-schedule-patchi-section__title--centered alternate-valarpirai-single-bird__title">
-        <BilingualText text={patchiBilingual(bird)} />
-      </h4>
-      <AlternatePakshaSingleBirdPeriodTable
-        jamamColumns={jamamColumns}
-        pakshaId={pakshaId}
-        period="day"
-        bird={bird}
-        antharaSelection={antharaSelection}
-        onOpenAnthara={onOpenAnthara}
-      />
-      {showNight ? (
-        <AlternatePakshaSingleBirdPeriodTable
-          jamamColumns={jamamColumns}
-          pakshaId={pakshaId}
-          period="night"
-          bird={bird}
-          antharaSelection={antharaSelection}
-          onOpenAnthara={onOpenAnthara}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function AlternatePakshaSingleBirdPeriodTable({
-  jamamColumns,
-  pakshaId,
-  period,
-  bird,
-  antharaSelection,
-  onOpenAnthara,
-}: {
-  jamamColumns: DaySchedulerJamamColumn[];
-  pakshaId: "valarpirai" | "theipirai";
-  period: PeriodId;
-  bird: PatchiName;
-  antharaSelection: AlternateAntharaSelection | null;
-  onOpenAnthara: (selection: AlternateAntharaSelection) => void;
-}) {
-  const isDay = period === "day";
-  const timeKey = isDay ? "dayTimeRange" : "nightTimeRange";
-  const tableClass = isDay
-    ? "alternate-valarpirai-day-table"
-    : "alternate-valarpirai-night-table";
-  const rows = buildThithiScheduleAllChipSections(pakshaId, jamamColumns);
-
-  return (
-    <div
-      className={`patchi-pivot-section ${tableClass} alternate-valarpirai-single-bird__period alternate-valarpirai-all-chip--thithi`}
-    >
-      <div className="sheet-table-wrap patchi-pivot-wrap">
-        <table className={`sheet-table patchi-pivot-table ${tableClass}__grid alternate-all-chip-table`}>
-          <thead className="alternate-all-chip-table__sticky-head">
-            <tr className="alternate-all-chip-table__jamam-row">
-              {jamamColumns.map((column) => (
-                <th key={column.yama} className="alternate-all-chip-table__jamam-header">
-                  <span className="patchi-pivot-table__jamam">
-                    <BilingualText text={jamamBilingual(jamamIndexForYama(column.yama, period))} />
-                  </span>
-                  <span className="patchi-pivot-table__time">{column[timeKey]}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((section, rowIndex) => {
-              const { activityWeekday } = section;
-
-              const activityRow = (
-                <tr key={section.key}>
-                  {jamamColumns.map((column) => {
-                    const activity = thithiScheduleBirdActivity(
-                      pakshaId,
-                      activityWeekday,
-                      column.yama,
-                      period,
-                      bird,
-                    );
-
-                    const isSelected = activity
-                      ? isAlternateAntharaCellSelected(
-                          antharaSelection,
-                          activityWeekday,
-                          column.yama,
-                          period,
-                          bird,
-                          activity,
-                        )
-                      : false;
-
-                    return (
-                      <td
-                        key={column.yama}
-                        className={[
-                          "alternate-valarpirai-day-table__bird",
-                          isSelected ? "patchi-pivot-table__cell--selected" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                      >
-                        {activity ? (
-                          <button
-                            type="button"
-                            className="patchi-pivot-table__cell-btn"
-                            aria-expanded={isSelected}
-                            onClick={() =>
-                              onOpenAnthara({
-                                weekday: activityWeekday,
-                                yama: column.yama,
-                                period,
-                                patchi: bird,
-                                thozhil: activity,
-                              })
-                            }
-                          >
-                            <BilingualText text={displayActivityBi(activity)} />
-                          </button>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-
-              return (
-                <Fragment key={section.key}>
-                  <tr
-                    className={[
-                      "alternate-all-chip-table__period-marker",
-                      rowIndex > 0 ? "alternate-all-chip-table__weekday-start--spaced" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                  >
-                    <ThithiLineHeader
-                      headings={section.headings}
-                      period={period}
-                      colSpan={jamamColumns.length}
-                    />
-                  </tr>
-                  {activityRow}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
   );
 }

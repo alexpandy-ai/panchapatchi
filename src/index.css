@@ -1688,8 +1688,7 @@ body {
   padding-top: 0;
 }
 
-.alternate-valarpirai-all-chip .patchi-pivot-wrap,
-.alternate-valarpirai-single-bird .patchi-pivot-wrap {
+.alternate-valarpirai-all-chip .patchi-pivot-wrap {
   overflow-x: auto;
   overflow-y: visible;
 }
@@ -1897,15 +1896,6 @@ body {
 
 .alternate-valarpirai-day-table__bird {
   text-align: center;
-}
-
-.alternate-valarpirai-single-bird__title {
-  margin-bottom: 0.15rem;
-  padding: 0.15rem 0.85rem 0;
-}
-
-.alternate-valarpirai-single-bird__period+.alternate-valarpirai-single-bird__period {
-  margin-top: 0.5rem;
 }
 
 .patchi-schedule-patchi-section+.patchi-schedule-patchi-section {
