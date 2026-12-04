@@ -378,13 +378,58 @@ test("Thithi Schedule All chip: Valarpirai rows show the remapped thithi groups,
   assert.equal(new Set(shownGroups).size, 5);
   assert.deepEqual([...shownGroups].sort(), rows.map((row) => names(row.original, "en")).sort());
 
-  // Theipirai is untouched, and the shared Thithi Patchi data is not edited.
-  for (const weekday of ALTERNATE_WEEKDAY_ORDER) {
-    const headings = getThithiHeadingsForScheduleWeekday("theipirai", weekday) ?? [];
-    assert.equal(thithiScheduleAllChipHeadings("theipirai", headings), headings);
-  }
+  // The shared Thithi Patchi data is not edited.
   assert.equal(
     THITHI_PATCHI_BY_PAKSHA.valarpirai.map((group) => group.thithis.map((thithi) => thithi.en).join(", ")).join(" | "),
     "Prathamai, Sashti, Ekadasi | Dwitiyai, Sapthami, Dwadasi | Trithiyai, Ashtami, Trayodasi | Chathurthi, Navami, Chaturdasi | Panchami, Dasami, Pournami",
   );
+  assert.equal(
+    THITHI_PATCHI_BY_PAKSHA.theipirai.map((group) => group.thithis.map((thithi) => thithi.en).join(", ")).join(" | "),
+    "Prathamai, Sashti, Ekadasi | Dwitiyai, Sapthami, Dwadasi | Trithiyai, Ashtami, Trayodasi | Chathurthi, Navami, Chaturdasi | Panchami, Dasami, Amavasya",
+  );
+});
+
+test("Thithi Schedule All chip: Theipirai rows show the remapped thithi groups, Amavasya group unchanged", () => {
+  const names = (headings: readonly { ta: string; en: string }[] | null | undefined, lang: "ta" | "en") =>
+    (headings ?? []).map((thithi) => thithi[lang]).join(", ");
+
+  const rows = ALTERNATE_WEEKDAY_ORDER.map((weekday) => ({
+    original: getThithiHeadingsForScheduleWeekday("theipirai", weekday),
+    shown: thithiScheduleAllChipHeadings("theipirai", getThithiHeadingsForScheduleWeekday("theipirai", weekday) ?? []),
+  }));
+
+  const expected: Record<string, { ta: string; en: string }> = {
+    "Prathamai, Sashti, Ekadasi": {
+      ta: "துவிதியை, சப்தமி, துவாதசி",
+      en: "Dwitiyai, Sapthami, Dwadasi",
+    },
+    "Dwitiyai, Sapthami, Dwadasi": {
+      ta: "சதுர்த்தி, நவமி, சதுர்தசி",
+      en: "Chathurthi, Navami, Chaturdasi",
+    },
+    "Trithiyai, Ashtami, Trayodasi": {
+      ta: "பிரதமை, சஷ்டி, ஏகாதசி",
+      en: "Prathamai, Sashti, Ekadasi",
+    },
+    "Chathurthi, Navami, Chaturdasi": {
+      ta: "திரிதியை, அஷ்டமி, திரியோதசி",
+      en: "Trithiyai, Ashtami, Trayodasi",
+    },
+    "Panchami, Dasami, Amavasya": {
+      ta: "பஞ்சமி, தசமி, அமாவாசை",
+      en: "Panchami, Dasami, Amavasya",
+    },
+  };
+
+  assert.equal(rows.length, 5);
+  for (const row of rows) {
+    const original = names(row.original, "en");
+    assert.ok(expected[original], `unexpected original group ${original}`);
+    assert.equal(names(row.shown, "en"), expected[original].en, original);
+    assert.equal(names(row.shown, "ta"), expected[original].ta, original);
+  }
+
+  const shownGroups = rows.map((row) => names(row.shown, "en"));
+  assert.equal(new Set(shownGroups).size, 5);
+  assert.deepEqual([...shownGroups].sort(), rows.map((row) => names(row.original, "en")).sort());
 });
