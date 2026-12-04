@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as Astronomy from "astronomy-engine";
 import {
+  addDays,
   calendarYear,
   degreeRange,
   effectiveCalculationDate,
@@ -13,13 +14,20 @@ import {
   peekCalendarYear,
   placeKey,
   placeSunrise,
+  placeSunset,
   placeToday,
   placeWallClock,
   placeWallClockInstant,
+  SECTOR_COUNT,
+  SECTOR_DEGREES,
+  sectorForAngle,
   sectorIndex,
+  THITHIS_PER_PIRAI,
+  thithiIndexForAngle,
   thithiLabel,
   type ThithiPlace,
 } from "./calendar.ts";
+import { AMAVASAI_INDEX, POURNAMI_INDEX, thithiIndexToSelection } from "./thithiIds.ts";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 3_600_000;
@@ -28,18 +36,155 @@ const CHENNAI: ThithiPlace = { coords: { lat: 13.0827, lng: 80.2707 }, timeZone:
 const NEW_YORK: ThithiPlace = { coords: { lat: 40.7128, lng: -74.006 }, timeZone: "America/New_York" };
 const FIXED_DEFAULT: ThithiPlace = { coords: null, timeZone: "Asia/Kolkata" };
 
-test("32 sector mapping keeps two sectors unnamed", () => {
-  assert.equal(sectorIndex(0), 14);
-  assert.equal(sectorIndex(15), null);
-  assert.equal(sectorIndex(16), 29);
-  assert.equal(sectorIndex(31), null);
-  assert.equal(degreeRange(14), "0°–11.25°");
-  assert.equal(degreeRange(29), "180°–191.25°");
-  assert.equal(thithiLabel(null), "பெயரிடப்படாத பகுதி");
-  assert.equal(thithiLabel(14), "அமாவாசை");
-  assert.equal(thithiLabel(29), "பௌர்ணமி");
+test("angle rule: 15 equal 12° sectors per Pirai, no unnamed sector", () => {
+  assert.equal(THITHIS_PER_PIRAI, 15);
+  assert.equal(SECTOR_DEGREES, 12);
+  assert.equal(180 / 12, THITHIS_PER_PIRAI);
+  assert.equal(SECTOR_COUNT, 30);
+  assert.equal(sectorIndex(0), 15);
+  assert.equal(sectorIndex(14), 29);
+  assert.equal(sectorIndex(15), 0);
+  assert.equal(sectorIndex(29), 14);
+  assert.throws(() => sectorIndex(-1));
+  assert.throws(() => sectorIndex(30));
+  assert.throws(() => sectorIndex(1.5));
+  assert.equal(degreeRange(15), "0°–12°");
+  assert.equal(degreeRange(29), "168°–180°");
+  assert.equal(degreeRange(0), "180°–192°");
+  assert.equal(degreeRange(14), "348°–360°");
   assert.equal(thithiLabel(15), "வளர்பிறை பிரதமை");
+  assert.equal(thithiLabel(29), "பௌர்ணமி");
   assert.equal(thithiLabel(0), "தேய்பிறை பிரதமை");
+  assert.equal(thithiLabel(14), "அமாவாசை");
+});
+
+test("sector mapping is a bijection onto the 30 thithis, 15 distinct and ordered per Pirai", () => {
+  const indices = Array.from({ length: SECTOR_COUNT }, (_, sector) => sectorIndex(sector));
+  assert.equal(new Set(indices).size, 30);
+  assert.ok(indices.every((index) => Number.isInteger(index) && index >= 0 && index <= 29));
+  for (const [pakshaId, firstSector] of [
+    ["valarpirai", 0],
+    ["theipirai", 15],
+  ] as const) {
+    const numbers = Array.from({ length: 15 }, (_, offset) => {
+      const selection = thithiIndexToSelection(sectorIndex(firstSector + offset));
+      assert.equal(selection.pakshaId, pakshaId);
+      return selection.thithiNumber;
+    });
+    assert.deepEqual(numbers, Array.from({ length: 15 }, (_, offset) => offset + 1));
+    assert.equal(new Set(numbers).size, 15);
+  }
+  // Valarpirai ends with Pournami, Theipirai with Amavasai; every sector has a real name.
+  assert.equal(thithiLabel(sectorIndex(14), "en"), "Pournami");
+  assert.equal(thithiLabel(sectorIndex(29), "en"), "Amavasya");
+  for (let sector = 0; sector < SECTOR_COUNT; sector += 1) {
+    for (const language of ["ta", "en"] as const) {
+      const label = thithiLabel(sectorIndex(sector), language);
+      assert.ok(label.length > 0 && !/unnamed|பெயரிடப்படாத/i.test(label));
+    }
+  }
+});
+
+test("every angle 0°–360° (every 0.01° plus boundary neighbours) maps to exactly one valid thithi", () => {
+  const counts = new Array<number>(SECTOR_COUNT).fill(0);
+  let previousSector = 0;
+  // Integer hundredths avoid accumulated floating-point error; k / 100 is exact at multiples of 12.
+  for (let hundredths = 0; hundredths <= 36_000; hundredths += 1) {
+    const angle = hundredths / 100;
+    const sector = sectorForAngle(angle);
+    assert.ok(Number.isInteger(sector) && sector >= 0 && sector < SECTOR_COUNT, `angle ${angle}`);
+    const index = thithiIndexForAngle(angle);
+    assert.equal(index, sectorIndex(sector));
+    const { pakshaId, thithiNumber } = thithiIndexToSelection(index);
+    if (hundredths < 36_000) {
+      // Right Pirai and the right thithi number: 1 + floor((angle within the Pirai) / 12).
+      assert.equal(pakshaId, angle < 180 ? "valarpirai" : "theipirai", `angle ${angle}`);
+      assert.equal(thithiNumber, 1 + Math.floor((angle % 180) / 12), `angle ${angle}`);
+      assert.ok(sector >= previousSector, `no gap, overlap or reversal at ${angle}`);
+      assert.ok(sector - previousSector <= 1, `no skipped sector at ${angle}`);
+      previousSector = sector;
+      counts[sector] += 1;
+    } else {
+      // 360° is the same point as 0°: Amavasai ends and Valarpirai Prathamai begins.
+      assert.equal(sector, 0);
+      assert.deepEqual(thithiIndexToSelection(index), { pakshaId: "valarpirai", thithiNumber: 1 });
+    }
+  }
+  assert.ok(counts.every((count) => count === 1200), `0.01° samples per sector: ${counts.join(",")}`);
+});
+
+test("sector boundaries sit at multiples of 12° and include their start angle", () => {
+  const EPSILON = 1e-9;
+  for (let boundary = 0; boundary <= 360; boundary += 12) {
+    const sector = (boundary / 12) % SECTOR_COUNT;
+    const before = (sector + SECTOR_COUNT - 1) % SECTOR_COUNT;
+    assert.equal(sectorForAngle(boundary), sector, `exactly ${boundary}°`);
+    assert.equal(sectorForAngle(boundary + EPSILON), sector, `just above ${boundary}°`);
+    assert.equal(sectorForAngle(boundary - EPSILON), before, `just below ${boundary}°`);
+    assert.equal(thithiIndexForAngle(boundary), sectorIndex(sector));
+    if (boundary < 360) {
+      assert.equal(sectorForAngle(boundary + 6), sector, `middle of the sector at ${boundary}°`);
+    }
+  }
+  // Angles outside 0–360 wrap around the circle.
+  assert.equal(sectorForAngle(-1), 29);
+  assert.equal(sectorForAngle(372), 1);
+  assert.throws(() => sectorForAngle(Number.NaN));
+});
+
+test("Valarpirai ↔ Theipirai transitions at 180° and 360°/0°", () => {
+  // 180°: Pournami (last Valarpirai sector) → Prathamai of Theipirai.
+  assert.equal(thithiIndexForAngle(179.999), POURNAMI_INDEX);
+  assert.deepEqual(thithiIndexToSelection(thithiIndexForAngle(179.999)), { pakshaId: "valarpirai", thithiNumber: 15 });
+  assert.equal(thithiLabel(thithiIndexForAngle(180), "en"), "Theipirai Prathamai");
+  assert.deepEqual(thithiIndexToSelection(thithiIndexForAngle(180)), { pakshaId: "theipirai", thithiNumber: 1 });
+  // 360°/0°: Amavasai (last Theipirai sector) → Prathamai of Valarpirai.
+  assert.equal(thithiIndexForAngle(359.999), AMAVASAI_INDEX);
+  assert.deepEqual(thithiIndexToSelection(thithiIndexForAngle(359.999)), { pakshaId: "theipirai", thithiNumber: 15 });
+  for (const angle of [0, 360]) {
+    assert.equal(thithiLabel(thithiIndexForAngle(angle), "en"), "Valarpirai Prathamai");
+    assert.deepEqual(thithiIndexToSelection(thithiIndexForAngle(angle)), { pakshaId: "valarpirai", thithiNumber: 1 });
+  }
+});
+
+test("calendar events are real Moon–Sun crossings of 12° boundaries, assigned by sunset (Chennai)", () => {
+  const rows = calendarYear(2026, CHENNAI);
+  const events = rows.flatMap((row) => row.events.map((event) => ({ row, event })));
+  assert.ok(events.length >= 340, `events in 2026: ${events.length}`);
+  const seenSectors = new Set<number>();
+  for (const { row, event } of events) {
+    assert.equal(event.endAngle - event.angle, 12);
+    assert.equal(event.angle, event.sector * 12);
+    assert.equal(event.index, thithiIndexForAngle(event.angle));
+    seenSectors.add(event.sector);
+    // The elongation at the event instant is the boundary angle: just before it is lower, just after it is higher.
+    const time = Date.parse(event.full);
+    const phase = Astronomy.MoonPhase(new Date(time));
+    const wrapped = (phase - event.angle + 540) % 360 - 180;
+    assert.ok(Math.abs(wrapped) < 0.001, `phase ${phase} vs ${event.angle}`);
+    assert.equal(thithiIndexForAngle(Astronomy.MoonPhase(new Date(time + MINUTE_MS))), event.index);
+    assert.equal(
+      thithiIndexForAngle(Astronomy.MoonPhase(new Date(time - MINUTE_MS))),
+      sectorIndex((event.sector + SECTOR_COUNT - 1) % SECTOR_COUNT),
+    );
+    // Sunset rule: before the place's sunset it belongs to that civil date, at or after sunset to the next.
+    const sunset = placeSunset(CHENNAI, localDateKey(CHENNAI, new Date(time)));
+    const expectedDate = time >= sunset.getTime() ? addDays(localDateKey(CHENNAI, new Date(time)), 1) : localDateKey(CHENNAI, new Date(time));
+    assert.equal(event.date, expectedDate);
+    assert.equal(row.date, event.date);
+  }
+  assert.equal(seenSectors.size, 30, "all 30 sectors occur during the year");
+  for (const row of rows) {
+    assert.ok(Number.isInteger(row.assumed) && row.assumed >= 0 && row.assumed <= 29, row.date);
+    assert.ok(Number.isInteger(row.anchorIndex), row.date);
+    assert.equal(row.endAngle - row.angle, 12);
+    assert.equal(row.assumed, thithiIndexForAngle(row.angle));
+  }
+  // Day to day the thithi only moves forward by 0, 1 or 2 sectors.
+  for (let i = 1; i < rows.length; i += 1) {
+    const step = (sectorForAngle(rows[i].angle) - sectorForAngle(rows[i - 1].angle) + SECTOR_COUNT) % SECTOR_COUNT;
+    assert.ok(step <= 2, `${rows[i].date} advanced ${step} sectors`);
+  }
 });
 
 test("current year has every civil day and flags repeated sectors (Chennai)", () => {
@@ -50,8 +195,9 @@ test("current year has every civil day and flags repeated sectors (Chennai)", ()
   assert.equal(rows[0].date, `${year}-01-01`);
   assert.equal(rows.at(-1)?.date, `${year}-12-31`);
   assert.ok(rows.some((row) => row.critical && row.reasons.length > 0));
-  assert.ok(rows.some((row) => row.assumed === null || row.events.some((event) => event.index === null)));
-  assert.ok(rows.every((row) => row.endAngle - row.angle === 11.25));
+  assert.ok(rows.every((row) => row.assumed >= 0 && row.assumed <= 29));
+  assert.ok(rows.every((row) => row.reasons.every((reason) => reason.code !== ("unnamedSector" as string))));
+  assert.ok(rows.every((row) => row.endAngle - row.angle === 12));
 });
 
 test("local dates and midnights follow the place time zone, including DST", () => {
@@ -74,7 +220,7 @@ test("New York calendar uses its own sunsets, sunrises and DST-aware days", () =
   assert.equal(ny.length, 366);
   assert.equal(ny[0].date, "2024-01-01");
   assert.equal(ny.at(-1)?.date, "2024-12-31");
-  assert.ok(ny.every((row) => row.endAngle - row.angle === 11.25));
+  assert.ok(ny.every((row) => row.endAngle - row.angle === 12));
 
   const nyJuly = ny.find((row) => row.date === "2024-07-01");
   const nyJan = ny.find((row) => row.date === "2024-01-15");

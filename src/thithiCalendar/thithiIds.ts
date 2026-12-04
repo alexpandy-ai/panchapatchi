@@ -3,7 +3,7 @@ import type { PakshaId } from "../utils/paksha";
 /**
  * Stable thithi identifiers shared by Thithi Details and Home.
  *
- * Calendar index (0–29), as produced by the 32-sector mapping:
+ * Calendar index (0–29), as produced by the 30-sector (15 × 12° per Pirai) mapping:
  *   0–13  தேய்பிறை பிரதமை … சதுர்தசி
  *   14    அமாவாசை
  *   15–28 வளர்பிறை பிரதமை … சதுர்தசி
@@ -35,9 +35,4 @@ export function selectionToThithiIndex({ pakshaId, thithiNumber }: ThithiSelecti
     throw new RangeError(`Thithi number out of range: ${thithiNumber}`);
   }
   return pakshaId === "theipirai" ? thithiNumber - 1 : thithiNumber + 14;
-}
-
-/** Pirai on either side of an unnamed sector: 168.75°–180° is waxing, 348.75°–360° waning. */
-export function piraiForSector(sector: number): PakshaId {
-  return sector < 16 ? "valarpirai" : "theipirai";
 }

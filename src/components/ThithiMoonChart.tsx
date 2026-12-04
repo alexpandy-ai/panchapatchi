@@ -5,6 +5,8 @@ import { pickBilingual, type Bilingual } from "../utils/bilingual";
 import {
   formatPlaceTime,
   moonSamples,
+  SECTOR_COUNT,
+  SECTOR_DEGREES,
   sectorIndex,
   type MoonSample,
   type ThithiPlace,
@@ -41,16 +43,16 @@ function trackPath(samples: MoonSample[], key: "phase" | "longitude"): string {
     .join(" ");
 }
 
-const SECTORS = Array.from({ length: 32 }, (_, sector) => sector);
+const SECTORS = Array.from({ length: SECTOR_COUNT }, (_, sector) => sector);
 
-/** 32 × 11.25° thithi circle; names follow the active language. */
+/** 30 × 12° thithi circle (15 per Pirai); names follow the active language. */
 function SectorCircle({ label }: { label: (sector: number) => string }) {
   return (
     <g style={{ fill: "var(--chart-ink)" }} fontSize="13" fontFamily="Arial, sans-serif">
       <circle cx="368" cy="320" r="255" fill="none" style={{ stroke: "var(--chart-ink)" }} strokeWidth="2" />
       {SECTORS.map((sector) => {
-        const start = sector * 11.25;
-        const mid = start + 5.625;
+        const start = sector * SECTOR_DEGREES;
+        const mid = start + SECTOR_DEGREES / 2;
         const [x2, y2] = point(start, 255);
         const [degreeX, degreeY] = point(start, 280);
         const [nameX, nameY] = point(mid, 183);
@@ -88,8 +90,7 @@ export function ThithiMoonChart({ year, month, place }: ThithiMoonChartProps) {
   const [showDetails, setShowDetails] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const sectorLabel = (sector: number) => {
-    const thithiIndex = sectorIndex(sector);
-    return thithiIndex === null ? "" : pick(thithiNameBi(thithiIndexToSelection(thithiIndex)));
+    return pick(thithiNameBi(thithiIndexToSelection(sectorIndex(sector))));
   };
 
   useEffect(() => {

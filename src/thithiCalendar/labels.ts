@@ -12,6 +12,7 @@ export const PIRAI_NAMES: Record<PakshaId, Bilingual> = {
   theipirai: bi("தேய்பிறை", "Theipirai"),
 };
 
+/** Legacy label for the removed unnamed sector; only the Home / Find Patchi fallback for the legacy `unnamed` status uses it. */
 export const UNNAMED_SECTOR = bi("பெயரிடப்படாத பகுதி", "Unnamed sector");
 
 /** Thithi name without the Pirai, from the same Thithi Patchi table Home's selector uses. */
@@ -21,8 +22,7 @@ export function thithiNameBi({ pakshaId, thithiNumber }: ThithiSelection): Bilin
 }
 
 /** "வளர்பிறை சஷ்டி" / "Valarpirai Sashti"; அமாவாசை and பௌர்ணமி stand alone. */
-export function thithiIndexLabelBi(index: number | null): Bilingual {
-  if (index === null) return UNNAMED_SECTOR;
+export function thithiIndexLabelBi(index: number): Bilingual {
   const selection = thithiIndexToSelection(index);
   const name = thithiNameBi(selection);
   if (selection.thithiNumber === 15) return name;
@@ -30,13 +30,13 @@ export function thithiIndexLabelBi(index: number | null): Bilingual {
   return bi(`${pirai.ta} ${name.ta}`, `${pirai.en} ${name.en}`);
 }
 
-export function thithiIndexLabel(index: number | null, language: AppLanguage): string {
+export function thithiIndexLabel(index: number, language: AppLanguage): string {
   return pickBilingual(thithiIndexLabelBi(index), language);
 }
 
-/** Thithi name without the Pirai; unnamed sectors keep their label. */
-export function thithiNameLabel(index: number | null, language: AppLanguage): string {
-  return pickBilingual(index === null ? UNNAMED_SECTOR : thithiNameBi(thithiIndexToSelection(index)), language);
+/** Thithi name without the Pirai. */
+export function thithiNameLabel(index: number, language: AppLanguage): string {
+  return pickBilingual(thithiNameBi(thithiIndexToSelection(index)), language);
 }
 
 const MONTH_NAMES: readonly Bilingual[] = [
@@ -90,8 +90,8 @@ export const TD = {
   calculationDate: bi("கணக்கீட்டுத் தேதி", "Calculation date"),
   annualHeading: bi("கோண–அஸ்தமன அடிப்படையிலான திதிகள்", "Thithis by the angle–sunset rule"),
   annualHint: bi(
-    "உங்கள் வட்டப்படி 32 × 11.25° பகுதிகள்: 0° அமாவாசை · 90° வளர்பிறை அஷ்டமி · 180° பௌர்ணமி · 270° தேய்பிறை அஷ்டமி. 168.75°–180° மற்றும் 348.75°–360° பெயரிடப்படாத பகுதிகள். ⚠ நிறமிட்ட தேதியை அழுத்தினால் காரணம் தெரியும். அனைத்திற்கும் தேர்ந்தெடுத்த இடத்தின் அஸ்தமன விதி. அடுத்தடுத்த நாட்களில் அதே திதி மீண்டால் மட்டும் கூடுதல் தேதி மறைக்கப்படும்; கோண அடிப்படைத் தேதி இருந்தால் அதற்கு முன்னுரிமை. அதே மாதத்தில் இடைவெளிக்குப் பின் வரும் அதே திதியின் தேதியும் காட்டப்படும்.",
-    "Your circle has 32 × 11.25° sectors: 0° Amavasya · 90° Valarpirai Ashtami · 180° Pournami · 270° Theipirai Ashtami. 168.75°–180° and 348.75°–360° are unnamed. Press a ⚠ highlighted date to see why it needs review. Every date uses the selected place's sunset rule. An extra date is hidden only when the same thithi repeats on consecutive days; the angle anchor date takes priority. A later date for the same thithi in the same month, after a gap, is still shown.",
+    "உங்கள் வட்டப்படி ஒவ்வொரு பிறைக்கும் 15 × 12° பகுதிகள் (மொத்தம் 30): 0° அமாவாசை (வளர்பிறை பிரதமை தொடக்கம்) · 180° பௌர்ணமி (தேய்பிறை பிரதமை தொடக்கம்). ⚠ நிறமிட்ட தேதியை அழுத்தினால் காரணம் தெரியும். அனைத்திற்கும் தேர்ந்தெடுத்த இடத்தின் அஸ்தமன விதி. அடுத்தடுத்த நாட்களில் அதே திதி மீண்டால் மட்டும் கூடுதல் தேதி மறைக்கப்படும்; கோண அடிப்படைத் தேதி இருந்தால் அதற்கு முன்னுரிமை. அதே மாதத்தில் இடைவெளிக்குப் பின் வரும் அதே திதியின் தேதியும் காட்டப்படும்.",
+    "Your circle has 15 × 12° sectors in each Pirai (30 in all): 0° Amavasya (Valarpirai Prathamai begins) · 180° Pournami (Theipirai Prathamai begins). Press a ⚠ highlighted date to see why it needs review. Every date uses the selected place's sunset rule. An extra date is hidden only when the same thithi repeats on consecutive days; the angle anchor date takes priority. A later date for the same thithi in the same month, after a gap, is still shown.",
   ),
   listingDates: bi("தேதிப் பட்டியல்", "Listing Dates"),
   eventTime: bi("நேரம்", "time"),
@@ -99,12 +99,12 @@ export const TD = {
   fixedSunTimes: bi("உதயம் 6:00 / அஸ்தமனம் 18:00", "Sunrise 6:00 / Sunset 18:00"),
   methodSummary: bi("கணக்கீட்டு விதி மற்றும் ஆதாரம்", "Calculation rule and sources"),
   method1: bi(
-    "உங்கள் வட்டத்தின் 32 பகுதிகள் ஒவ்வொன்றும் 11.25°. 0°–11.25° அமாவாசை; அடுத்து பிரதமை, துவிதியை … சதுர்தசி. 180°–191.25° பௌர்ணமி; அடுத்து தேய்பிறை பிரதமை … சதுர்தசி. 168.75°–180° மற்றும் 348.75°–360° பகுதிகளுக்கு இன்னும் பெயர் ஒதுக்கப்படவில்லை.",
-    "Each of the 32 sectors of your circle is 11.25°. 0°–11.25° is Amavasya, followed by Prathamai, Dwitiyai … Chaturdasi. 180°–191.25° is Pournami, followed by Theipirai Prathamai … Chaturdasi. 168.75°–180° and 348.75°–360° have no name yet.",
+    "ஒவ்வொரு பிறையும் 180° ÷ 15 = 12° அளவுள்ள 15 சமபகுதிகள். வளர்பிறை 0°–180°: 0°–12° பிரதமை, 12°–24° துவிதியை … 168°–180° பௌர்ணமி. தேய்பிறை 180°–360°: 180°–192° பிரதமை … 348°–360° அமாவாசை. ஒவ்வொரு பகுதியும் தன் தொடக்கக் கோணத்தை உள்ளடக்கி, அடுத்த பகுதி தொடங்கும் வரை நீடிக்கும்; 0° அமாவாசை, 180° பௌர்ணமி என்ற வானியல் குறிப்புப் புள்ளிகள் மாறவில்லை. பெயரிடப்படாத பகுதி இல்லை.",
+    "Each Pirai has 15 equal sectors of 180° ÷ 15 = 12°. Valarpirai covers 0°–180°: 0°–12° Prathamai, 12°–24° Dwitiyai … 168°–180° Pournami. Theipirai covers 180°–360°: 180°–192° Prathamai … 348°–360° Amavasya. Each sector includes its starting angle and lasts until the next sector begins; the astronomical reference points 0° Amavasya and 180° Pournami are unchanged. There is no unnamed sector.",
   ),
   method2: bi(
-    "ஒவ்வொரு தொடக்கக் கோணத்தையும் அடையும் நேரம் தேர்ந்தெடுத்த இடத்தின் அஸ்தமனத்திற்கு முன் என்றால் அதே தேதி; அஸ்தமனத்தில் அல்லது அதற்குப் பின் என்றால் அடுத்த தேதி. இது உங்கள் தனிப்பட்ட வட்ட விதி; வழக்கமான 12° பஞ்சாங்கக் கணக்கீட்டிலிருந்து தனியானது. பல எல்லைகள் ஒரே தேதியில் வருதல், மீளும்/விடுபடும் பகுதிகள், பெயரிடப்படாத பகுதிகள் ஆகியவை கவனிக்க வேண்டியவையாகக் குறிக்கப்படும். தேதியை அழுத்தினால் காரணம் தெரியும்.",
-    "If a sector's starting angle is reached before sunset at the selected place, it belongs to that date; at or after sunset, to the next date. This is your own circle rule, separate from the usual 12° panchangam calculation. Several boundaries on one date, repeated or skipped sectors, and unnamed sectors are flagged for review. Press a date to see why.",
+    "ஒவ்வொரு தொடக்கக் கோணத்தையும் அடையும் நேரம் தேர்ந்தெடுத்த இடத்தின் அஸ்தமனத்திற்கு முன் என்றால் அதே தேதி; அஸ்தமனத்தில் அல்லது அதற்குப் பின் என்றால் அடுத்த தேதி. இது உங்கள் தனிப்பட்ட வட்ட விதி; உதயத்தில் கணக்கிடும் “உதய திதி” நெடுவரிசையிலிருந்து தனியானது. பல எல்லைகள் ஒரே தேதியில் வருதல், மீளும்/விடுபடும் பகுதிகள் ஆகியவை கவனிக்க வேண்டியவையாகக் குறிக்கப்படும். தேதியை அழுத்தினால் காரணம் தெரியும்.",
+    "If a sector's starting angle is reached before sunset at the selected place, it belongs to that date; at or after sunset, to the next date. This is your own circle rule, separate from the sunrise thithi column, which is evaluated at sunrise. Several boundaries on one date and repeated or skipped sectors are flagged for review. Press a date to see why.",
   ),
   method3: bi(
     "நாட்காட்டித் தேதி நள்ளிரவில் மாறும்; ஆனால் தினசரித் திதியும் ஜாமச் சுழற்சியும் தேர்ந்தெடுத்த இடத்தின் சூரிய உதயத்தில்தான் மாறும். தேர்ந்தெடுத்த நேரம் அன்றைய சூரிய உதயத்திற்கு முன் என்றால் முந்தைய தேதியின் திதி; உதயத்தில் அல்லது பின் என்றால் அன்றைய தேதியின் திதி, அடுத்த சூரிய உதயம் வரை. தேர்ந்தெடுத்த தேதி / நேரம் இடத்தின் நேர மண்டலத்தின் கடிகார நேரமாகக் கொள்ளப்படுகிறது. மேலே உள்ள கோண–அஸ்தமன ஒதுக்கீடு மாறாது. முகப்புப் பக்கத்தின் பிறை / திதியும் இதே கணக்கீட்டைப் பயன்படுத்துகிறது.",
@@ -151,8 +151,8 @@ export const TD = {
     "Earth at centre · 0° to the left · each day at sunset at the selected place. The inner track is the Moon's path this month; numbers are dates. Distance from the centre is on a linear scale (km). The Earth and Moon symbols are enlarged for visibility; their diameters are not to this scale. In thithi mode the angle is relative to the Sun; in longitude mode it uses the fixed tropical 0° reference. This is a longitude–distance chart, not a plan view of the three-dimensional orbit.",
   ),
   sectorChartAria: bi(
-    "11.25° அளவிலான 32 பகுதிகள். அமாவாசை 0°–11.25°; அடுத்தடுத்த திதிகள் தொடர் பகுதிகளில். இரண்டு பகுதிகள் பெயரிடப்படவில்லை.",
-    "32 sectors of 11.25 degrees. Amavasya occupies 0 to 11.25 degrees; following thithis occupy successive sectors. Two sectors remain unnamed.",
+    "12° அளவிலான 30 பகுதிகள். வளர்பிறை பிரதமை 0°–12°, பௌர்ணமி 168°–180°; தேய்பிறை பிரதமை 180°–192°, அமாவாசை 348°–360°. அனைத்துப் பகுதிகளுக்கும் பெயர் உண்டு.",
+    "30 sectors of 12 degrees. Valarpirai Prathamai occupies 0 to 12 degrees and Pournami 168 to 180; Theipirai Prathamai occupies 180 to 192 and Amavasya 348 to 360. Every sector is named.",
   ),
   homeReviewHint: bi(
     "இந்த நேரத்திற்கு திதி தானாக ஒதுக்கப்படவில்லை. தேவையெனில் பிறை / திதியைக் கைமுறையாகத் தேர்ந்தெடுக்கவும்.",
@@ -176,14 +176,6 @@ export function outOfRangeText(date: string | null, language: AppLanguage): stri
 export function reviewReasonText(reason: ReviewReason, language: AppLanguage): string {
   const ta = language === "ta";
   switch (reason.code) {
-    case "unnamedSector":
-      return ta
-        ? `${reason.angle}°–${reason.endAngle}° பகுதி உங்கள் 32 பிரிவு வட்டத்தில் பெயரிடப்படவில்லை; திதி தானாக ஒதுக்கப்படவில்லை.`
-        : `The ${reason.angle}°–${reason.endAngle}° sector is unnamed in your 32-sector circle; no thithi is assigned automatically.`;
-    case "unnamedBoundary":
-      return ta
-        ? "இந்தத் தேதியில் பெயரிடப்படாத பகுதியின் எல்லையும் வருகிறது."
-        : "An unnamed sector's boundary also falls on this date.";
     case "multipleBoundaries": {
       const list = reason.events
         .map((event) => `${event.angle}° ${thithiIndexLabel(event.index, language)}`)
@@ -204,5 +196,9 @@ export function reviewReasonText(reason: ReviewReason, language: AppLanguage): s
       return ta
         ? "அடுத்த நாளிலும் இதே திதி/பகுதி உள்ளது; ஆண்டு அட்டவணையில் தொடக்க நிகழ்வுத் தேதி மட்டும் காட்டப்படும்."
         : "The next day has the same thithi/sector; the annual table shows only the starting event date.";
+    default: {
+      const unreachable: never = reason;
+      return unreachable;
+    }
   }
 }

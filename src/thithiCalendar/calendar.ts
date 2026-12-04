@@ -4,7 +4,9 @@ import { placeLocale, thithiIndexLabel } from "./labels";
 
 /**
  * Thithi calendar for a selected place.
- * 32 sectors of 11.25°, assigned by the place's local sunset.
+ * Angle–sunset rule: 15 sectors of 12° per Pirai (30 over the Moon–Sun circle), assigned by the
+ * place's local sunset. Valarpirai is 0°–180° (Prathamai … Pournami), Theipirai 180°–360°
+ * (Prathamai … Amavasai); a sector includes its start angle and ends just before the next one.
  * Sunrise/sunset here are the app-wide ones (Sun's centre at 0°), also used for jamams.
  */
 
@@ -15,6 +17,13 @@ const FIXED_SUNRISE_HOUR = 6;
 const FIXED_SUNSET_HOUR = 18;
 const MAX_CACHED_PLACES = 6;
 const AU_KM = 149_597_870.7;
+
+/** Thithis in each Pirai (Valarpirai 0°–180°, Theipirai 180°–360°). */
+export const THITHIS_PER_PIRAI = 15;
+/** Angular width of one sector: 180° ÷ 15. */
+export const SECTOR_DEGREES = 180 / THITHIS_PER_PIRAI;
+/** Sectors over the whole Moon–Sun circle. */
+export const SECTOR_COUNT = 2 * THITHIS_PER_PIRAI;
 
 export interface ThithiPlace {
   /** `null` uses a fixed 06:00 sunrise and 18:00 sunset (the app's no-location default). */
@@ -27,9 +36,7 @@ export interface ThithiPlace {
 
 /** Why a date needs review; translated only at display time (see `reviewReasonText`). */
 export type ReviewReason =
-  | { code: "unnamedSector"; angle: number; endAngle: number }
-  | { code: "unnamedBoundary" }
-  | { code: "multipleBoundaries"; events: { angle: number; index: number | null }[] }
+  | { code: "multipleBoundaries"; events: { angle: number; index: number }[] }
   | { code: "sameAsPrevious" }
   | { code: "skippedSectors"; step: number }
   | { code: "sameAsNext" };
@@ -43,7 +50,7 @@ export interface SectorEvent {
   intervalEnd: string;
   angle: number;
   endAngle: number;
-  index: number | null;
+  index: number;
   sector: number;
 }
 
@@ -51,14 +58,14 @@ export interface CalendarDay {
   date: string;
   d: number;
   month: number;
-  assumed: number | null;
+  assumed: number;
   actual: number;
   mark: string;
   anchor: string;
   full: string;
   angle: number;
   endAngle: number;
-  anchorIndex: number | null;
+  anchorIndex: number;
   rise: string;
   events: SectorEvent[];
   reasons: ReviewReason[];
@@ -338,23 +345,41 @@ export function lastCalendarYear(place: ThithiPlace): number {
   return Number(placeToday(place).slice(0, 4));
 }
 
-export function sectorIndex(sector: number): number | null {
-  if (sector === 0) return 14;
-  if (sector <= 14) return sector + 14;
-  if (sector === 15) return null;
-  if (sector === 16) return 29;
-  if (sector <= 30) return sector - 17;
-  return null;
+/**
+ * Calendar thithi index (0–29, see thithiIds.ts) of an angle sector 0–29.
+ * Sectors 0–14 (0°–180°) are Valarpirai Prathamai … Pournami (indices 15–29);
+ * sectors 15–29 (180°–360°) are Theipirai Prathamai … Amavasai (indices 0–14).
+ */
+export function sectorIndex(sector: number): number {
+  if (!Number.isInteger(sector) || sector < 0 || sector >= SECTOR_COUNT) {
+    throw new RangeError(`Sector out of range: ${sector}`);
+  }
+  return (sector + THITHIS_PER_PIRAI) % SECTOR_COUNT;
 }
 
-export function thithiLabel(index: number | null, language: AppLanguage = "ta"): string {
+/**
+ * Sector 0–29 containing a Moon–Sun elongation in degrees. Each sector includes its start angle and
+ * excludes its end angle, so every angle belongs to exactly one sector; 360° wraps to 0°.
+ */
+export function sectorForAngle(angle: number): number {
+  if (!Number.isFinite(angle)) throw new RangeError(`Angle out of range: ${angle}`);
+  const normalized = ((angle % 360) + 360) % 360;
+  // Guard against floating-point values that round up to exactly 360 after normalising.
+  return Math.min(Math.floor(normalized / SECTOR_DEGREES), SECTOR_COUNT - 1);
+}
+
+/** Calendar thithi index (0–29) for a Moon–Sun elongation in degrees. */
+export function thithiIndexForAngle(angle: number): number {
+  return sectorIndex(sectorForAngle(angle));
+}
+
+export function thithiLabel(index: number, language: AppLanguage = "ta"): string {
   return thithiIndexLabel(index, language);
 }
 
 export function degreeRange(index: number): string {
-  const sector = Array.from({ length: 32 }, (_, n) => n).find((n) => sectorIndex(n) === index);
-  if (sector === undefined) return "";
-  return `${sector * 11.25}°–${(sector + 1) * 11.25}°`;
+  const sector = (index + THITHIS_PER_PIRAI) % SECTOR_COUNT;
+  return `${sector * SECTOR_DEGREES}°–${(sector + 1) * SECTOR_DEGREES}°`;
 }
 
 export function formatPlaceTime(iso: string, place: ThithiPlace, language: AppLanguage = "ta"): string {
@@ -394,13 +419,13 @@ function phaseEvents(year: number): PhaseEvent[] {
   const cached = phaseEventCache.get(year);
   if (cached) return cached;
   const events: PhaseEvent[] = [];
-  for (let sector = 0; sector < 32; sector += 1) {
+  for (let sector = 0; sector < SECTOR_COUNT; sector += 1) {
     let cursor = new Date(`${year - 1}-11-01T00:00:00Z`);
     const end = Date.parse(`${year + 1}-02-01`);
     while (cursor.getTime() < end) {
       const time = astroDate(
-        Astronomy.SearchMoonPhase(sector * 11.25, cursor, 40),
-        `${sector * 11.25}° கோணம்`,
+        Astronomy.SearchMoonPhase(sector * SECTOR_DEGREES, cursor, 40),
+        `${sector * SECTOR_DEGREES}° கோணம்`,
       );
       if (time.getTime() <= cursor.getTime()) {
         cursor = new Date(cursor.getTime() + DAY_MS);
@@ -422,8 +447,8 @@ function ensureYear(state: PlaceState, year: number): void {
     state.eventKeys.add(key);
     state.anchors.push({
       ...anchorForFull(state, time),
-      angle: sector * 11.25,
-      endAngle: (sector + 1) * 11.25,
+      angle: sector * SECTOR_DEGREES,
+      endAngle: (sector + 1) * SECTOR_DEGREES,
       index: sectorIndex(sector),
       sector,
     });
@@ -469,12 +494,6 @@ export function calendarYear(year: number, place: ThithiPlace): CalendarDay[] {
     const events = eventsByDate.get(date) ?? [];
     const rise = sunriseOn(state, date);
     const reasons: ReviewReason[] = [];
-    if (current.index === null) {
-      reasons.push({ code: "unnamedSector", angle: current.angle, endAngle: current.endAngle });
-    }
-    if (events.some((event) => event.index === null) && current.index !== null) {
-      reasons.push({ code: "unnamedBoundary" });
-    }
     if (events.length > 1) {
       reasons.push({
         code: "multipleBoundaries",
@@ -484,7 +503,7 @@ export function calendarYear(year: number, place: ThithiPlace): CalendarDay[] {
     if (current.sector === prior.sector) {
       reasons.push({ code: "sameAsPrevious" });
     }
-    const step = (current.sector - prior.sector + 32) % 32;
+    const step = (current.sector - prior.sector + SECTOR_COUNT) % SECTOR_COUNT;
     if (step > 1) {
       reasons.push({ code: "skippedSectors", step });
     }
@@ -538,9 +557,7 @@ export function visibleDates(records: CalendarDay[]): CalendarDay[] {
 
 export function annualRows(rows: CalendarDay[]): CalendarDay[] {
   return rows.flatMap((row) =>
-    row.events
-      .filter((event) => event.index !== null)
-      .map((event) => ({ ...row, assumed: event.index, anchor: row.date })),
+    row.events.map((event) => ({ ...row, assumed: event.index, anchor: row.date })),
   );
 }
 

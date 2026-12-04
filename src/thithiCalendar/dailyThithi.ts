@@ -11,7 +11,7 @@ import {
   type EffectiveCalculation,
   type ThithiPlace,
 } from "./calendar";
-import { piraiForSector, thithiIndexToSelection, type ThithiSelection } from "./thithiIds";
+import { thithiIndexToSelection, type ThithiSelection } from "./thithiIds";
 
 /**
  * Single source of truth for the daily thithi and Pirai shown on Home and Thithi Details.
@@ -28,7 +28,10 @@ export type DailyThithi =
       thithiIndex: number;
       selection: ThithiSelection;
     }
-  /** Unnamed sector (168.75°–180° or 348.75°–360°): no thithi is assigned; needs review. */
+  /**
+   * Legacy status, never produced since the angle rule has 15 named 12° sectors per Pirai.
+   * Kept in the union only so existing consumers (Home, Find Patchi) keep compiling.
+   */
   | { status: "unnamed"; effective: EffectiveCalculation; day: CalendarDay; adjacentPirai: PakshaId }
   /** Effective date outside 1950-01-01 … end of the current year. */
   | { status: "outOfRange"; effective: EffectiveCalculation }
@@ -77,9 +80,6 @@ function resolveDailyThithi(place: ThithiPlace, selectedDateTime: Date, compute:
 
   const day = rows.find((row) => row.date === dateKey);
   if (!day) return { status: "error", effective, detail: dateKey };
-  if (day.assumed === null) {
-    return { status: "unnamed", effective, day, adjacentPirai: piraiForSector(day.angle / 11.25) };
-  }
   return {
     status: "ready",
     effective,
@@ -91,7 +91,7 @@ function resolveDailyThithi(place: ThithiPlace, selectedDateTime: Date, compute:
 
 /**
  * Daily thithi for the selected instant at a place: sunrise → next sunrise day boundary,
- * custom 32-sector mapping and sunset-based event assignment (see calendar.ts).
+ * 15 × 12° sectors per Pirai angle mapping and sunset-based event assignment (see calendar.ts).
  * May compute a whole calendar year (~0.3–0.5 s cold); cached per place and year.
  */
 export function calculateDailyThithi(place: ThithiPlace, selectedDateTime: Date): DailyThithi {

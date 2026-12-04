@@ -15,7 +15,6 @@ import { PIRAI_NAMES, thithiIndexLabel, thithiNameBi } from "./labels.ts";
 import {
   AMAVASAI_INDEX,
   POURNAMI_INDEX,
-  piraiForSector,
   selectionToThithiIndex,
   thithiIndexToSelection,
 } from "./thithiIds.ts";
@@ -39,10 +38,11 @@ test("calendar index ↔ Home Pirai/Thithi id mapping", () => {
   }
   assert.throws(() => thithiIndexToSelection(30));
   assert.throws(() => selectionToThithiIndex({ pakshaId: "valarpirai", thithiNumber: 0 }));
-  assert.equal(piraiForSector(15), "valarpirai");
-  assert.equal(piraiForSector(31), "theipirai");
-  assert.equal(sectorIndex(15), null);
-  assert.equal(sectorIndex(31), null);
+  assert.equal(sectorIndex(0), 15);
+  assert.equal(sectorIndex(14), POURNAMI_INDEX);
+  assert.equal(sectorIndex(15), 0);
+  assert.equal(sectorIndex(29), AMAVASAI_INDEX);
+  assert.throws(() => sectorIndex(30));
 });
 
 test("Thithi Details labels use the same names as Home's Thithi Patchi table", () => {
@@ -61,7 +61,6 @@ test("Thithi Details labels use the same names as Home's Thithi Patchi table", (
   assert.equal(thithiIndexLabel(20, "en"), "Valarpirai Sashti");
   assert.equal(thithiIndexLabel(AMAVASAI_INDEX, "en"), "Amavasya");
   assert.equal(thithiIndexLabel(POURNAMI_INDEX, "ta"), "பௌர்ணமி");
-  assert.equal(thithiIndexLabel(null, "en"), "Unnamed sector");
 });
 
 test("Chennai 2026-10-18: daily thithi switches at the place's sunrise", () => {
@@ -83,34 +82,29 @@ test("Chennai 2026-10-18: daily thithi switches at the place's sunrise", () => {
   ] as const) {
     const row = rows.find((item) => item.date === dateKey);
     assert.ok(row);
-    if (row.assumed === null) {
-      assert.equal(result.status, "unnamed");
-    } else {
-      assert.equal(result.status, "ready");
-      assert.ok(result.status === "ready");
-      assert.equal(result.thithiIndex, row.assumed);
-      assert.deepEqual(result.selection, thithiIndexToSelection(row.assumed));
-      assert.equal(result.day, row);
-    }
+    assert.equal(result.status, "ready");
+    assert.ok(result.status === "ready");
+    assert.equal(result.thithiIndex, row.assumed);
+    assert.deepEqual(result.selection, thithiIndexToSelection(row.assumed));
+    assert.equal(result.day, row);
   }
 
   // Late evening still belongs to the same sunrise-to-sunrise cycle.
   const evening = calculateDailyThithi(CHENNAI, cardTime("2026-10-18", 23, 30));
-  assert.ok(evening.status === "ready" || evening.status === "unnamed");
+  assert.equal(evening.status, "ready");
   assert.equal(evening.effective.effectiveDateKey, "2026-10-18");
 });
 
-test("unnamed sector gives a review state instead of a thithi", () => {
-  const rows = calendarYear(2026, CHENNAI);
-  const unnamed = rows.find((row) => row.assumed === null);
-  assert.ok(unnamed, "2026 should contain a day in an unnamed sector");
-  const result = calculateDailyThithi(CHENNAI, cardTime(unnamed.date, 12));
-  assert.equal(result.status, "unnamed");
-  assert.ok(result.status === "unnamed");
-  assert.equal(result.day.date, unnamed.date);
-  assert.equal(result.adjacentPirai, unnamed.angle === 168.75 ? "valarpirai" : "theipirai");
-  assert.ok(result.day.critical);
-  assert.ok(result.day.reasons.some((reason) => reason.code === "unnamedSector"));
+test("every day of 2024-2026 gets a named thithi; the unnamed status is never produced", () => {
+  for (const year of [2024, 2025, 2026]) {
+    for (const row of calendarYear(year, CHENNAI)) {
+      const result = calculateDailyThithi(CHENNAI, cardTime(row.date, 12));
+      assert.equal(result.status, "ready", row.date);
+      assert.ok(result.status === "ready");
+      assert.ok(result.thithiIndex >= 0 && result.thithiIndex <= 29);
+      assert.ok(result.selection.thithiNumber >= 1 && result.selection.thithiNumber <= 15);
+    }
+  }
 });
 
 test("peek never computes; calculate fills the shared per-place cache", () => {
@@ -118,10 +112,10 @@ test("peek never computes; calculate fills the shared per-place cache", () => {
   const selected = cardTime("1990-06-15", 12, 0, 0, place);
   assert.equal(peekDailyThithi(place, selected).status, "pending");
   const computed = calculateDailyThithi(place, selected);
-  assert.ok(computed.status === "ready" || computed.status === "unnamed");
+  assert.ok(computed.status === "ready");
   const peeked = peekDailyThithi(place, selected);
   assert.equal(peeked.status, computed.status);
-  assert.ok(peeked.status === "ready" || peeked.status === "unnamed");
+  assert.ok(peeked.status === "ready");
   assert.equal(peeked.day, computed.day);
 });
 
