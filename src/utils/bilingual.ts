@@ -280,12 +280,9 @@ export const PATCHI_DAYS_TABLE = [
  * in-page card titles may still use the longer UI.* strings.
  */
 export const PATCHI_INFORMATION_LINKED_SECTIONS = [
-  { id: "patchiDays", label: bi("நாட்கள்", "Days") },
   { id: "thithiPatchi", label: bi("திதி", "Thithi") },
   { id: "natchathiraPatchi", label: bi("நட்சத்திரம்", "Star") },
-  { id: "patchiActivity", label: bi("செயல்", "Activity") },
   { id: "patchiRelation", label: bi("உறவு", "Relation") },
-  { id: "vazhipattuThalangal", label: bi("தலம்", "Temple") },
 ] as const;
 
 export interface AppMenuItem {

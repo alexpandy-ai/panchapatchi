@@ -68,7 +68,7 @@ const STORAGE_KEY = "pancha-patchi-navigation";
 
 export const DEFAULT_NAVIGATION: NavigationState = {
   view: "home",
-  daysSection: "patchiDays",
+  daysSection: "thithiPatchi",
   patchiDetailsSection: "kiragam-thinai",
   paksha: "valarpirai",
   patchi: "all",
