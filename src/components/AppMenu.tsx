@@ -4,16 +4,16 @@ import { useLanguage, type AppLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
 import { useNavigation } from "../context/NavigationContext";
 import { MENU_ITEMS, pickBilingual, UI, type Bilingual, type AppMenuItem } from "../utils/bilingual";
-import { PATCHI_INFORMATION_GROUPS } from "../utils/patchiDetails";
+import { PATCHI_INFORMATION_MENUS } from "../utils/patchiDetails";
 import type { InformationSection, PatchiInformationSection } from "../utils/navigationState";
 
 const MENU_WITH_PATCHI_GROUPS: AppMenuItem[] = MENU_ITEMS.map((item) =>
   item.id === "patchiDetails"
     ? {
         ...item,
-        children: PATCHI_INFORMATION_GROUPS.map((group) => ({
-          id: group.id,
-          label: group.label,
+        children: PATCHI_INFORMATION_MENUS.map((menu) => ({
+          id: menu.id,
+          label: menu.label,
         })),
       }
     : item,
@@ -359,8 +359,8 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
 
 export function viewTitle(view: AppView, patchiDetailsSection?: PatchiInformationSection): Bilingual {
   if (view === "patchiDetails" && patchiDetailsSection) {
-    const group = PATCHI_INFORMATION_GROUPS.find((entry) => entry.id === patchiDetailsSection);
-    if (group) return group.label;
+    const menu = PATCHI_INFORMATION_MENUS.find((entry) => entry.id === patchiDetailsSection);
+    if (menu) return menu.label;
   }
 
   const parent = MENU_WITH_PATCHI_GROUPS.find((item) => item.id === view);

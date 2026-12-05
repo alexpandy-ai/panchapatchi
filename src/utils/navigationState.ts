@@ -46,16 +46,11 @@ const INFORMATION_SECTIONS: InformationSection[] = [
 ];
 
 const PATCHI_INFORMATION_SECTIONS: PatchiInformationSection[] = [
-  "kiragam-panchabootham",
-  "thinai-nilasoozhal",
-  "unarvu-iyarkai",
-  "niram-suvai",
-  "paal-thisai",
-  "thinai-deivam-siddhar",
-  "pandavar-amman",
-  "thodarpu-thirumal",
-  "devar",
-  "thiruthalam",
+  "kiragam-thinai",
+  "uruppu-niram",
+  "unavu-siddhar",
+  "deivam-thirumal",
+  "devar-thiruthalam",
 ];
 
 /** Old Information submenu link for Patchi Information. */
@@ -74,7 +69,7 @@ const STORAGE_KEY = "pancha-patchi-navigation";
 export const DEFAULT_NAVIGATION: NavigationState = {
   view: "home",
   daysSection: "patchiDays",
-  patchiDetailsSection: "kiragam-panchabootham",
+  patchiDetailsSection: "kiragam-thinai",
   paksha: "valarpirai",
   patchi: "all",
   myPatchi: PATCHI_ORDER[0],
@@ -185,10 +180,9 @@ export function normalizeNavigationState(
       partial.daysSection && isInformationSection(partial.daysSection)
         ? partial.daysSection
         : DEFAULT_NAVIGATION.daysSection,
-    patchiDetailsSection:
-      partial.patchiDetailsSection && isPatchiInformationSection(partial.patchiDetailsSection)
-        ? partial.patchiDetailsSection
-        : DEFAULT_NAVIGATION.patchiDetailsSection,
+    patchiDetailsSection: isPatchiInformationSection(String(partial.patchiDetailsSection ?? ""))
+      ? (partial.patchiDetailsSection as PatchiInformationSection)
+      : DEFAULT_NAVIGATION.patchiDetailsSection,
     paksha:
       partial.paksha && isPakshaId(partial.paksha) ? partial.paksha : DEFAULT_NAVIGATION.paksha,
     patchi:

@@ -281,43 +281,59 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
 ];
 
-export type PatchiInformationSection =
+/** One of the ten Patchi Information tables (two category rows, or one for திருத்தலம் 2). */
+export type PatchiInformationTableId =
   | "kiragam-panchabootham"
-  | "thinai-nilasoozhal"
-  | "unarvu-iyarkai"
+  | "thinai-nilam"
+  | "uruppu-kadavul"
   | "niram-suvai"
-  | "paal-thisai"
-  | "thinai-deivam-siddhar"
-  | "pandavar-amman"
-  | "thodarpu-thirumal"
-  | "devar"
-  | "thiruthalam";
+  | "unavu-thisai"
+  | "siddhar-pandavar"
+  | "deivam-kovil"
+  | "deivam-thirumal"
+  | "devar-thiruthalam-1"
+  | "thiruthalam-2";
 
-export interface PatchiInformationGroup {
-  id: PatchiInformationSection;
+/** Top-level Patchi Information submenu (each shows two stacked tables). */
+export type PatchiInformationSection =
+  | "kiragam-thinai"
+  | "uruppu-niram"
+  | "unavu-siddhar"
+  | "deivam-thirumal"
+  | "devar-thiruthalam";
+
+export interface PatchiInformationTableGroup {
+  id: PatchiInformationTableId;
   label: Bilingual;
-  /** Category table ids from PATCHI_INFORMATION_TABLES, in display row order. */
+  /** Category ids from PATCHI_INFORMATION_TABLES, in row order. */
   categoryIds: readonly string[];
 }
 
+export interface PatchiInformationMenu {
+  id: PatchiInformationSection;
+  label: Bilingual;
+  /** Two table ids shown stacked under this submenu. */
+  tableIds: readonly [PatchiInformationTableId, PatchiInformationTableId];
+}
+
 /**
- * Menu groups for Patchi Information: mostly two categories per table; தேவர் alone;
- * திருத்தலம் shows திருத்தலம் 2 then திருத்தலம் 1.
+ * The ten Patchi Information tables. Category headings and bird values are unchanged;
+ * pairings follow the five-menu layout (சித்தர்+பாண்டவர், தேவர்+திருத்தலம் 1, திருத்தலம் 2 alone, …).
  */
-export const PATCHI_INFORMATION_GROUPS: readonly PatchiInformationGroup[] = [
+export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGroup[] = [
   {
     id: "kiragam-panchabootham",
     label: bi("கிரகம் மற்றும் பஞ்சபூதம்", "Planet and five elements"),
     categoryIds: ["kiragam", "panchabootham"],
   },
   {
-    id: "thinai-nilasoozhal",
-    label: bi("திணை மற்றும் நிலச்சூழல்", "Tinai and landscape"),
+    id: "thinai-nilam",
+    label: bi("திணை மற்றும் நிலம்", "Tinai and land"),
     categoryIds: ["thinai", "nilasoozhal"],
   },
   {
-    id: "unarvu-iyarkai",
-    label: bi("உணர்வு உறுப்பு மற்றும் இயற்கைக் கூறு", "Sense organ and nature aspect"),
+    id: "uruppu-kadavul",
+    label: bi("உறுப்பு மற்றும் கடவுள்", "Organ and deity"),
     categoryIds: ["unarvu", "iyarkai"],
   },
   {
@@ -326,52 +342,95 @@ export const PATCHI_INFORMATION_GROUPS: readonly PatchiInformationGroup[] = [
     categoryIds: ["niram", "suvai"],
   },
   {
-    id: "paal-thisai",
+    id: "unavu-thisai",
     label: bi("உணவு மற்றும் திசை", "Food and direction"),
     categoryIds: ["paal", "thisai"],
   },
   {
-    id: "thinai-deivam-siddhar",
-    label: bi("திணைத் தெய்வம் மற்றும் சித்தர்கள்", "Tinai deity and siddhars"),
-    categoryIds: ["thinai-deivam", "siddhar"],
+    id: "siddhar-pandavar",
+    label: bi("சித்தர் மற்றும் பாண்டவர்கள்", "Siddhars and Pandavas"),
+    categoryIds: ["siddhar", "pandavar"],
   },
   {
-    id: "pandavar-amman",
-    label: bi("பாண்டவர்கள் மற்றும் காவல் தெய்வங்கள்", "Pandavas and guardian deities"),
-    categoryIds: ["pandavar", "amman"],
+    id: "deivam-kovil",
+    label: bi("தெய்வங்கள் மற்றும் கோயில்கள்", "Deities and temples"),
+    categoryIds: ["thinai-deivam", "amman"],
   },
   {
-    id: "thodarpu-thirumal",
+    id: "deivam-thirumal",
     label: bi("தெய்வங்கள் மற்றும் திருமால் வடிவங்கள்", "Deities and Thirumal forms"),
     categoryIds: ["thodarpu", "thirumal"],
   },
   {
-    id: "devar",
-    label: bi("தேவர்கள்", "Devas"),
-    categoryIds: ["devar"],
+    id: "devar-thiruthalam-1",
+    label: bi("தேவர்கள் மற்றும் திருத்தலம் 1", "Devas and sacred place 1"),
+    categoryIds: ["devar", "thiruthalam-1"],
   },
   {
-    id: "thiruthalam",
-    label: bi("திருத்தலம்", "Sacred place"),
-    categoryIds: ["thiruthalam-2", "thiruthalam-1"],
+    id: "thiruthalam-2",
+    label: bi("திருத்தலம் 2", "Sacred place 2"),
+    categoryIds: ["thiruthalam-2"],
   },
 ];
 
-export function getPatchiInformationGroup(
+/** Five Patchi Information submenus; each opens two stacked tables. */
+export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
+  {
+    id: "kiragam-thinai",
+    label: bi("கிரகம், பஞ்சபூதம், திணை மற்றும் நிலம்", "Planet, elements, tinai and land"),
+    tableIds: ["kiragam-panchabootham", "thinai-nilam"],
+  },
+  {
+    id: "uruppu-niram",
+    label: bi("உறுப்பு, கடவுள், நிறம் மற்றும் சுவை", "Organ, deity, colour and taste"),
+    tableIds: ["uruppu-kadavul", "niram-suvai"],
+  },
+  {
+    id: "unavu-siddhar",
+    label: bi("உணவு, திசை, சித்தர் மற்றும் பாண்டவர்கள்", "Food, direction, siddhars and Pandavas"),
+    tableIds: ["unavu-thisai", "siddhar-pandavar"],
+  },
+  {
+    id: "deivam-thirumal",
+    label: bi("தெய்வங்கள், கோயில்கள் மற்றும் திருமால் வடிவங்கள்", "Deities, temples and Thirumal forms"),
+    tableIds: ["deivam-kovil", "deivam-thirumal"],
+  },
+  {
+    id: "devar-thiruthalam",
+    label: bi("தேவர்கள் மற்றும் திருத்தலங்கள்", "Devas and sacred places"),
+    tableIds: ["devar-thiruthalam-1", "thiruthalam-2"],
+  },
+];
+
+/** @deprecated Use PATCHI_INFORMATION_TABLE_GROUPS / MENUS. Kept as an alias for older imports. */
+export const PATCHI_INFORMATION_GROUPS = PATCHI_INFORMATION_TABLE_GROUPS;
+
+export function getPatchiInformationMenu(
   section: PatchiInformationSection,
-): PatchiInformationGroup {
-  return (
-    PATCHI_INFORMATION_GROUPS.find((group) => group.id === section) ?? PATCHI_INFORMATION_GROUPS[0]
-  );
+): PatchiInformationMenu {
+  return PATCHI_INFORMATION_MENUS.find((menu) => menu.id === section) ?? PATCHI_INFORMATION_MENUS[0];
 }
 
-export function getPatchiInformationCategories(
-  section: PatchiInformationSection,
+export function getPatchiInformationTableGroup(
+  tableId: PatchiInformationTableId,
+): PatchiInformationTableGroup {
+  const group = PATCHI_INFORMATION_TABLE_GROUPS.find((entry) => entry.id === tableId);
+  if (!group) throw new Error(`Missing Patchi Information table: ${tableId}`);
+  return group;
+}
+
+export function getPatchiInformationCategoriesForTable(
+  tableId: PatchiInformationTableId,
 ): readonly PatchiInformationTable[] {
-  const group = getPatchiInformationGroup(section);
-  return group.categoryIds.map((id) => {
+  return getPatchiInformationTableGroup(tableId).categoryIds.map((id) => {
     const table = PATCHI_INFORMATION_TABLES.find((entry) => entry.id === id);
     if (!table) throw new Error(`Missing Patchi Information category: ${id}`);
     return table;
   });
+}
+
+export function getPatchiInformationTablesForSection(
+  section: PatchiInformationSection,
+): readonly PatchiInformationTableGroup[] {
+  return getPatchiInformationMenu(section).tableIds.map(getPatchiInformationTableGroup);
 }

@@ -320,7 +320,7 @@ export const MENU_ITEMS: AppMenuItem[] = [
   {
     id: "patchiDetails",
     label: UI.patchiDetails,
-    // Children come from PATCHI_INFORMATION_GROUPS in AppMenu.
+    // Children come from PATCHI_INFORMATION_MENUS in AppMenu.
   },
   {
     id: "status",

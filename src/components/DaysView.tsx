@@ -19,8 +19,12 @@ import {
 } from "../utils/bilingual";
 import {
   PATCHI_INFORMATION_BIRDS,
-  getPatchiInformationCategories,
-  getPatchiInformationGroup,
+  PATCHI_INFORMATION_MENUS,
+  getPatchiInformationCategoriesForTable,
+  getPatchiInformationMenu,
+  getPatchiInformationTablesForSection,
+  type PatchiInformationSection,
+  type PatchiInformationTableGroup,
 } from "../utils/patchiDetails";
 import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
 import { NATCHATHIRA_PATCHI_GRID } from "../utils/natchathiraPatchi";
@@ -297,54 +301,88 @@ function PatchiInformationLines({
   );
 }
 
+function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGroup }) {
+  const categories = getPatchiInformationCategoriesForTable(table.id);
+
+  return (
+    <section className="schedule-table-card days-view__patchi-info-card">
+      <h3 className="schedule-table-card__title">
+        <BilingualText text={table.label} />
+      </h3>
+      <div className="sheet-table-wrap patchi-info-table-wrap">
+        <table className="sheet-table days-table patchi-info-table">
+          <thead>
+            <tr>
+              <th className="patchi-info-table__category">
+                <BilingualText text={UI.category} />
+              </th>
+              {PATCHI_INFORMATION_BIRDS.map((bird) => (
+                <th key={bird}>
+                  <PatchiCell bird={bird} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {categories.map((category) => (
+              <tr key={category.id}>
+                <th scope="row" className="patchi-info-table__category">
+                  <BilingualText text={category.heading} />
+                </th>
+                {category.cells.map((entry, index) => (
+                  <td key={`${category.id}-${PATCHI_INFORMATION_BIRDS[index]}`}>
+                    <PatchiInformationLines lines={entry.lines} needsReview={entry.needsReview} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function PatchiDetailsSection() {
-  const { patchiDetailsSection } = useNavigation();
-  const group = getPatchiInformationGroup(patchiDetailsSection);
-  const categories = getPatchiInformationCategories(patchiDetailsSection);
+  const { patchiDetailsSection, setPatchiDetailsSection } = useNavigation();
+  const menu = getPatchiInformationMenu(patchiDetailsSection);
+  const tables = getPatchiInformationTablesForSection(patchiDetailsSection);
 
   return (
     <div className="days-view__patchi-info">
-      <section className="schedule-table-card days-view__patchi-info-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={group.label} />
-        </h3>
-        <div className="sheet-table-wrap patchi-info-table-wrap">
-          <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
-            <thead>
-              <tr>
-                <th className="patchi-info-table__bird">
-                  <BilingualText text={UI.patchi} />
-                </th>
-                {categories.map((table) => (
-                  <th key={table.id} className="patchi-info-table__category">
-                    <BilingualText text={table.heading} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
-                <tr key={bird}>
-                  <td className="patchi-info-table__bird">
-                    <PatchiCell bird={bird} />
-                  </td>
-                  {categories.map((table) => {
-                    const entry = table.cells[birdIndex];
-                    return (
-                      <td key={`${table.id}-${bird}`}>
-                        <PatchiInformationLines
-                          lines={entry.lines}
-                          needsReview={entry.needsReview}
-                        />
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div className="days-view__submenu patchi-info-submenu sheet-picker" role="tablist">
+        {PATCHI_INFORMATION_MENUS.map((entry) => {
+          const active = entry.id === patchiDetailsSection;
+          return (
+            <button
+              key={entry.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={
+                active
+                  ? "sheet-picker__btn sheet-picker__btn--active patchi-info-submenu__btn"
+                  : "sheet-picker__btn patchi-info-submenu__btn"
+              }
+              onClick={() => setPatchiDetailsSection(entry.id as PatchiInformationSection)}
+            >
+              <span className="sheet-picker__label">
+                <BilingualText text={entry.label} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <h2 className="patchi-info-menu-title">
+        <BilingualText text={menu.label} />
+      </h2>
+
+      <div className="days-view__patchi-info-stack">
+        {tables.map((table) => (
+          <PatchiInformationTableCard key={table.id} table={table} />
+        ))}
+      </div>
     </div>
   );
 }
