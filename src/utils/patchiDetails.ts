@@ -323,47 +323,47 @@ export interface PatchiInformationMenu {
 export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGroup[] = [
   {
     id: "kiragam-panchabootham",
-    label: bi("கிரகம் மற்றும் பஞ்சபூதம்", "Planet and five elements"),
+    label: bi("கிரகம், பஞ்சபூதம்", "Planet, five elements"),
     categoryIds: ["kiragam", "panchabootham"],
   },
   {
     id: "thinai-nilam",
-    label: bi("திணை மற்றும் நிலம்", "Tinai and land"),
+    label: bi("திணை, நிலம்", "Thinai, Nilam"),
     categoryIds: ["thinai", "nilasoozhal"],
   },
   {
     id: "uruppu-kadavul",
-    label: bi("உறுப்பு மற்றும் கடவுள்", "Organ and deity"),
+    label: bi("உறுப்பு, கடவுள்", "Organ, deity"),
     categoryIds: ["unarvu", "iyarkai"],
   },
   {
     id: "niram-suvai",
-    label: bi("நிறம் மற்றும் சுவை", "Colour and taste"),
+    label: bi("நிறம், சுவை", "Colour, taste"),
     categoryIds: ["niram", "suvai"],
   },
   {
     id: "unavu-thisai",
-    label: bi("உணவு மற்றும் திசை", "Food and direction"),
+    label: bi("உணவு, திசை", "Food, direction"),
     categoryIds: ["paal", "thisai"],
   },
   {
     id: "siddhar-pandavar",
-    label: bi("சித்தர் மற்றும் பாண்டவர்கள்", "Siddhars and Pandavas"),
+    label: bi("சித்தர், பாண்டவர்கள்", "Siddhars, Pandavas"),
     categoryIds: ["siddhar", "pandavar"],
   },
   {
     id: "deivam-kovil",
-    label: bi("தெய்வங்கள் மற்றும் கோயில்கள்", "Deities and temples"),
+    label: bi("தெய்வங்கள், கோயில்கள்", "Deities, temples"),
     categoryIds: ["thinai-deivam", "amman"],
   },
   {
     id: "deivam-thirumal",
-    label: bi("தெய்வங்கள் மற்றும் திருமால் வடிவங்கள்", "Deities and Thirumal forms"),
+    label: bi("தெய்வங்கள், திருமால் வடிவங்கள்", "Deities, Thirumal forms"),
     categoryIds: ["thodarpu", "thirumal"],
   },
   {
     id: "devar-thiruthalam-1",
-    label: bi("தேவர்கள் மற்றும் திருத்தலம் 1", "Devas and sacred place 1"),
+    label: bi("தேவர்கள், திருத்தலம் 1", "Devas, sacred place 1"),
     categoryIds: ["devar", "thiruthalam-1"],
   },
   {
@@ -373,31 +373,34 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
 ];
 
-/** Five Patchi Information submenus; each opens two stacked tables. */
+/** Five Patchi Information submenus; each opens two stacked tables. Labels match the table names. */
 export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   {
     id: "kiragam-thinai",
-    label: bi("கிரகம்", "Planet"),
+    label: bi("கிரகம், பஞ்சபூதம் · திணை, நிலம்", "Planet, five elements · Thinai, Nilam"),
     tableIds: ["kiragam-panchabootham", "thinai-nilam"],
   },
   {
     id: "uruppu-niram",
-    label: bi("உறுப்பு", "Organ"),
+    label: bi("உறுப்பு, கடவுள் · நிறம், சுவை", "Organ, deity · Colour, taste"),
     tableIds: ["uruppu-kadavul", "niram-suvai"],
   },
   {
     id: "unavu-siddhar",
-    label: bi("உணவு", "Food"),
+    label: bi("உணவு, திசை · சித்தர், பாண்டவர்கள்", "Food, direction · Siddhars, Pandavas"),
     tableIds: ["unavu-thisai", "siddhar-pandavar"],
   },
   {
     id: "deivam-thirumal",
-    label: bi("தெய்வம்", "Deity"),
+    label: bi(
+      "தெய்வங்கள், கோயில்கள் · தெய்வங்கள், திருமால் வடிவங்கள்",
+      "Deities, temples · Deities, Thirumal forms",
+    ),
     tableIds: ["deivam-kovil", "deivam-thirumal"],
   },
   {
     id: "devar-thiruthalam",
-    label: bi("தேவர்", "Deva"),
+    label: bi("தேவர்கள், திருத்தலம் 1 · திருத்தலம் 2", "Devas, sacred place 1 · Sacred place 2"),
     tableIds: ["devar-thiruthalam-1", "thiruthalam-2"],
   },
 ];
