@@ -84,7 +84,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "unarvu",
-    heading: bi("உணர்வு உறுப்பு", "Sense organ"),
+    heading: bi("உறுப்பு", "Uruppu"),
     cells: [
       cell(bi("தோல்", "Skin")),
       cell(bi("காது", "Ear")),
@@ -95,7 +95,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "iyarkai",
-    heading: bi("இயற்கைக் கூறு", "Nature aspect"),
+    heading: bi("கடவுள்", "Kadavul"),
     cells: [
       cell(bi("முருகன்", "Murugan")),
       cell(bi("மாயோன்", "Mayon")),
@@ -333,7 +333,7 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "uruppu-kadavul",
-    label: bi("உறுப்பு, கடவுள்", "Organ, deity"),
+    label: bi("உறுப்பு, கடவுள்", "Uruppu, Kadavul"),
     categoryIds: ["unarvu", "iyarkai"],
   },
   {
@@ -382,7 +382,7 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "uruppu-niram",
-    label: bi("உறுப்பு, கடவுள் · நிறம், சுவை", "Organ, deity · Colour, taste"),
+    label: bi("உறுப்பு, கடவுள் · நிறம், சுவை", "Uruppu, Kadavul · Colour, taste"),
     tableIds: ["uruppu-kadavul", "niram-suvai"],
   },
   {
