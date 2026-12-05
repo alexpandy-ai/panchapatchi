@@ -248,7 +248,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "devar",
-    heading: bi("தேவர்", "Deva"),
+    heading: bi("திருமால் பெயர்கள்", "Thirumal Names"),
     cells: [
       cell(bi("கிருஷ்ணர்", "Krishnan")),
       cell(bi("பெருமாள்", "Perumal")),
@@ -259,7 +259,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thiruthalam-1",
-    heading: bi("திருத்தலம் 1", "Sacred place 1"),
+    heading: bi("தேவர்கள்", "Devargal"),
     cells: [
       cell(bi("யமன்", "Yaman")),
       cell(bi("வாயு", "Vayu")),
@@ -270,7 +270,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thiruthalam-2",
-    heading: bi("திருத்தலம் 2", "Sacred place 2"),
+    heading: bi("வான் இயல்", "Vaan iyal"),
     cells: [
       cell(bi("மேகம்", "Cloud")),
       cell(bi("இடி", "Thunder")),
@@ -363,12 +363,12 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "devar-thiruthalam-1",
-    label: bi("தேவர்கள், திருத்தலம் 1", "Devas, sacred place 1"),
+    label: bi("திருமால் பெயர்கள், தேவர்கள்", "Thirumal Names, Devargal"),
     categoryIds: ["devar", "thiruthalam-1"],
   },
   {
     id: "thiruthalam-2",
-    label: bi("திருத்தலம் 2", "Sacred place 2"),
+    label: bi("வான் இயல்", "Vaan iyal"),
     categoryIds: ["thiruthalam-2"],
   },
 ];
@@ -403,7 +403,10 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "devar-thiruthalam",
-    label: bi("தேவர்கள், திருத்தலம் 1 · திருத்தலம் 2", "Devas, sacred place 1 · Sacred place 2"),
+    label: bi(
+      "திருமால் பெயர்கள், தேவர்கள் · வான் இயல்",
+      "Thirumal Names, Devargal · Vaan iyal",
+    ),
     tableIds: ["devar-thiruthalam-1", "thiruthalam-2"],
   },
 ];
