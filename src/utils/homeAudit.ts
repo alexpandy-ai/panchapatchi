@@ -88,7 +88,7 @@ export interface HomeReport {
  * Home against the All table, for one day at one place: every Pirai x thithi (1 to 15) x bird x Jamam (1 to 10)
  * x Antharam (1 to 10), at the Antharam's first instant and its last millisecond. Each case compares the
  * Jamam number, the bird's Jamam activity, the Antharam serial, the bird's Antharam activity and the Antharam
- * start and end times. Per thithi it also compares the Athikara and Padu patchi (eating and dying in Jamam 1)
+ * start and end times. Per thithi it also compares the Athikara and Padu patchi (eating and sleeping in Jamam 1)
  * and the Thithi Naal.
  */
 export function runHomeAudit(day: Date, coords: GeoCoords | null, home: HomeAnswers): HomeReport {
@@ -122,7 +122,7 @@ export function runHomeAudit(day: Date, coords: GeoCoords | null, home: HomeAnsw
         (bird) => expectedAllTableActivity(pakshaId, thithiNumber, bird, 1) === "ஊண்",
       );
       const expectedPadu = PATCHI_ORDER.find(
-        (bird) => expectedAllTableActivity(pakshaId, thithiNumber, bird, 1) === "சாவு",
+        (bird) => expectedAllTableActivity(pakshaId, thithiNumber, bird, 1) === "துயில்",
       );
       record(facts?.athikara === expectedAthikara, "athikara", label, pakshaId, thithiNumber, expectedAthikara ?? "—", facts?.athikara ?? "—");
       record(facts?.padu === expectedPadu, "padu", label, pakshaId, thithiNumber, expectedPadu ?? "—", facts?.padu ?? "—");

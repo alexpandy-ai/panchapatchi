@@ -7,10 +7,13 @@ import {
 } from "./findPatchi.ts";
 import { AUDIT_PIRAIS } from "./findPatchiAudit.ts";
 import { runHomeAudit, runHomeVersusFindPatchi, type HomeAnswers, type FindPatchiAgreement } from "./homeAudit.ts";
+import { expectedAllTableActivity } from "./findPatchiAudit.ts";
 import { homeDayFacts, scheduleForHomeChip } from "./homeSchedule.ts";
 import type { GeoCoords } from "./location.ts";
+import { PATCHI_ORDER } from "./bilingual.ts";
 import { getThithiPatchiEntryForThithiNumber } from "./thithi.ts";
 import { ALL_CHIP_THITHI_GROUP_SOURCE } from "./thithiScheduleAllChipNames.ts";
+import { thithiScheduleActiveJamam } from "./thithiSchedule.ts";
 
 const CHENNAI: GeoCoords = { lat: 13.0827, lng: 80.2707 };
 
@@ -75,6 +78,27 @@ test("every thithi, including Pournami under Valarpirai and Amavasai under Theip
   }
   assert.equal(homeDayFacts("valarpirai", 0), null);
   assert.equal(homeDayFacts("theipirai", 16), null);
+});
+
+test("Padu Patchi is the Schedule bird Sleeping in Jamam 1 for both Pirai, even when another Jamam is active", () => {
+  const lateMorning = new Date(2026, 9, 18, 11, 30);
+  const night = new Date(2026, 9, 18, 22, 15);
+  for (const moment of [lateMorning, night]) {
+    const { jamamSlot } = thithiScheduleActiveJamam(moment, CHENNAI);
+    assert.notEqual(jamamSlot.index, 1, `probe time ${moment.toISOString()} should not be Jamam 1`);
+  }
+  for (const pakshaId of AUDIT_PIRAIS) {
+    for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
+      const expected = PATCHI_ORDER.find(
+        (bird) => expectedAllTableActivity(pakshaId, thithiNumber, bird, 1) === "துயில்",
+      );
+      const facts = homeDayFacts(pakshaId, thithiNumber);
+      assert.equal(facts?.padu, expected, `${pakshaId} ${thithiNumber}`);
+      assert.equal(expectedAllTableActivity(pakshaId, thithiNumber, facts!.padu!, 1), "துயில்");
+      // Padu is keyed only by Pirai/Thithi (Jamam 1), not by the active Jamam.
+      assert.equal(homeDayFacts(pakshaId, thithiNumber)?.padu, facts?.padu);
+    }
+  }
 });
 
 test("Home follows the All table's thithi order: changing its mapping changes Home and still matches Find Patchi", () => {

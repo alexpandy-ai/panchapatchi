@@ -45,7 +45,7 @@ export function masterBirdDoing(
 export interface MasterDayFacts {
   /** Eats (ஊண்) in Jamam 1 morning. */
   athikara: ThithiScheduleBird;
-  /** Dies (சாவு) in Jamam 1 morning. */
+  /** Sleeps (துயில்) in Jamam 1 morning — Home's Padu Patchi. */
   padu: ThithiScheduleBird | null;
 }
 
@@ -53,5 +53,5 @@ export interface MasterDayFacts {
 export function masterDayFacts(pakshaId: PakshaId, thithiNumber: number): MasterDayFacts | null {
   const athikara = masterBirdDoing(pakshaId, thithiNumber, 1, "day", "ஊண்");
   if (!athikara) return null;
-  return { athikara, padu: masterBirdDoing(pakshaId, thithiNumber, 1, "day", "சாவு") };
+  return { athikara, padu: masterBirdDoing(pakshaId, thithiNumber, 1, "day", "துயில்") };
 }

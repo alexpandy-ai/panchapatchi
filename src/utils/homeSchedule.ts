@@ -9,7 +9,7 @@ import type { ThithiPatchiEntry } from "./thithi";
  * source Find Patchi reads, so the two pages agree for the same Pirai / thithi / moment.
  */
 
-/** Athikara (eats) and Padu (dies) in Jamam 1 morning of the thithi's All-table block. */
+/** Athikara (eats) and Padu (sleeps) in Jamam 1 morning of the thithi's All-table block. */
 export function homeDayFacts(pakshaId: PakshaId, thithiNumber: number): MasterDayFacts | null {
   return masterDayFacts(pakshaId, thithiNumber);
 }

@@ -325,7 +325,7 @@ test("Home's activity day is the All table's, not the Thithi Patchi row's old br
   assert.ok(differsFromBracketDay > 0, "the remapped groups change which bird grid some thithis use");
 });
 
-test("Home Athikara Eats and Padu Dies in Jamam 1 morning on the chip's Schedule row; Naal is the Thithi Patchi planet day", () => {
+test("Home Athikara Eats and Padu Sleeps in Jamam 1 morning on the chip's Schedule row; Naal is the Thithi Patchi planet day", () => {
   const jamam1 = at(18, 7);
   for (const pakshaId of PIRAIS) {
     for (let thithiNumber = 1; thithiNumber <= 15; thithiNumber++) {
@@ -339,11 +339,11 @@ test("Home Athikara Eats and Padu Dies in Jamam 1 morning on the chip's Schedule
       const padu = home(pakshaId, thithiNumber, facts.padu, jamam1, null);
       assert.equal(athikara.jamamIndex, 1, label);
       assert.equal(athikara.jamamActivity, "ஊண்", label);
-      assert.equal(padu.jamamActivity, "சாவு", label);
+      assert.equal(padu.jamamActivity, "துயில்", label);
       for (const bird of PATCHI_ORDER) {
         const activity = home(pakshaId, thithiNumber, bird, jamam1, null).jamamActivity;
         assert.equal(activity === "ஊண்", bird === facts.athikara, `${label} ${bird}`);
-        assert.equal(activity === "சாவு", bird === facts.padu, `${label} ${bird}`);
+        assert.equal(activity === "துயில்", bird === facts.padu, `${label} ${bird}`);
       }
 
       const entry = getThithiPatchiEntryForThithiNumber(pakshaId, thithiNumber);

@@ -132,7 +132,7 @@ const day = (date: Date) => date.toISOString().slice(0, 10);
 const countLine = (report: HomeReport) => `${report.total} total, ${report.passed} passed, ${report.failed} failed`;
 const checkLabel: Record<string, string> = {
   athikara: "Athikara patchi (eats in Jamam 1)",
-  padu: "Padu patchi (dies in Jamam 1)",
+  padu: "Padu patchi (sleeps in Jamam 1)",
   thithiNaal: "Thithi Naal (Thithi Patchi table)",
   jamamActivity: "Bird activity in each Jamam (5 birds x 10 Jamams)",
   antharamActivity: "Bird activity in each Antharam",
@@ -155,7 +155,7 @@ for (const pakshaId of AUDIT_PIRAIS) {
   for (let n = 1; n <= 15; n++) {
     const entry = entryFor(pakshaId, n);
     const expectedAthikara = PATCHI_ORDER.find((bird) => expectedAllTableActivity(pakshaId, n, bird, 1) === "ஊண்");
-    const expectedPadu = PATCHI_ORDER.find((bird) => expectedAllTableActivity(pakshaId, n, bird, 1) === "சாவு");
+    const expectedPadu = PATCHI_ORDER.find((bird) => expectedAllTableActivity(pakshaId, n, bird, 1) === "துயில்");
     const old = homeBefore.dayFacts(pakshaId, n);
     const now = homeAfter.dayFacts(pakshaId, n);
     if (old?.athikara !== expectedAthikara || old?.padu !== expectedPadu) thithisWrongBefore++;
@@ -227,7 +227,7 @@ ${thithiRows.join("\n")}
 
 ## Correction made
 
-Home's Athikara, Padu, bird chips (Jamam and Antharam activity and times), Antharam dialog and Naal dialog found the thithi's bird grid through the old thithi-to-row lookup, and its night Antharam rows 6 to 10 (the next morning) used the Thithi Patchi row's bracket day. The All table's renamed thithi groups no longer match either. Home now finds the thithi's block in the All table's own row list and reads every value from that block's bird grid (src/utils/scheduleMaster.ts, src/utils/homeSchedule.ts). The next thithi's morning rows are read from the All-table block of the next thithi, in Home and in the Thithi Schedule's own Antharam / Naal dialog, so both agree. Find Patchi uses the same functions. The Thithi Schedule tables, the Thithi Patchi tables, the astronomical thithi calculation and the sunrise, sunset, Jamam and Antharam rules are unchanged.
+Home's Athikara, Padu, bird chips (Jamam and Antharam activity and times), Antharam dialog and Naal dialog found the thithi's bird grid through the old thithi-to-row lookup, and its night Antharam rows 6 to 10 (the next morning) used the Thithi Patchi row's bracket day. The All table's renamed thithi groups no longer match either. Home now finds the thithi's block in the All table's own row list and reads every value from that block's bird grid (src/utils/scheduleMaster.ts, src/utils/homeSchedule.ts). The next thithi's morning rows are read from the All-table block of the next thithi, in Home and in the Thithi Schedule's own Antharam / Naal dialog, so both agree. Find Patchi uses the same functions. Padu Patchi on Home is the bird Sleeping (துயில்) in Jamam 1 of that Schedule block (not Dying), and it stays on Jamam 1 even when another Jamam is active; it updates when Pirai or Thithi changes. The Thithi Schedule tables, the Thithi Patchi tables, the astronomical thithi calculation and the sunrise, sunset, Jamam and Antharam rules are unchanged.
 
 ## Live UI check (real Home Submit flow, run 2026-12-05)
 
