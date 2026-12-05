@@ -150,7 +150,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thinai-deivam",
-    heading: bi("திணைத் தெய்வம்", "Tinai deity"),
+    heading: bi("சித்தர்கள்", "Siddharkal"),
     cells: [
       reviewCell(bi("உரோமரிஷி", "Uromarishi")),
       cell(bi("தன்வந்திரி", "Dhanvantari")),
@@ -191,7 +191,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "amman",
-    heading: bi("அம்மன் / காவல் தெய்வங்கள்", "Amman / guardian deities"),
+    heading: bi("கோயில்கள்", "Koilgal"),
     cells: [
       cell(bi("மயூநாதர்", "Mayuranathar"), bi("மயிலாடுதுறை", "Mayiladuthurai")),
       cell(bi("விசுவநாதர்", "Viswanathar"), bi("தென்காசி", "Tenkasi")),
@@ -205,7 +205,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thodarpu",
-    heading: bi("தொடர்புடைய தெய்வம்", "Related deity"),
+    heading: bi("கோயில்கள்", "Koilgal"),
     cells: [
       cell(
         bi("நடராஜர்", "Natarajar"),
@@ -237,7 +237,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thirumal",
-    heading: bi("திருமால் வடிவம் / பெயர்", "Thirumal form / name"),
+    heading: bi("கடவுள்", "Kadavul"),
     cells: [
       cell(bi("விநாயாகர்", "Vinayagar")),
       cell(bi("ஹனுமான்", "Hanuman")),
@@ -353,12 +353,12 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "deivam-kovil",
-    label: bi("தெய்வங்கள், கோயில்கள்", "Deities, temples"),
+    label: bi("சித்தர்கள், கோயில்கள்", "Siddharkal, Koilgal"),
     categoryIds: ["thinai-deivam", "amman"],
   },
   {
     id: "deivam-thirumal",
-    label: bi("தெய்வங்கள், திருமால் வடிவங்கள்", "Deities, Thirumal forms"),
+    label: bi("கோயில்கள், கடவுள்", "Koilgal, Kadavul"),
     categoryIds: ["thodarpu", "thirumal"],
   },
   {
@@ -396,8 +396,8 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   {
     id: "deivam-thirumal",
     label: bi(
-      "தெய்வங்கள், கோயில்கள் · தெய்வங்கள், திருமால் வடிவங்கள்",
-      "Deities, temples · Deities, Thirumal forms",
+      "சித்தர்கள், கோயில்கள் · கோயில்கள், கடவுள்",
+      "Siddharkal, Koilgal · Koilgal, Kadavul",
     ),
     tableIds: ["deivam-kovil", "deivam-thirumal"],
   },
