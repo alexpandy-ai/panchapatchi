@@ -309,30 +309,36 @@ export function PatchiDetailsSection() {
           <BilingualText text={group.label} />
         </h3>
         <div className="sheet-table-wrap patchi-info-table-wrap">
-          <table className="sheet-table days-table patchi-info-table">
+          <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
             <thead>
               <tr>
-                <th className="patchi-info-table__category">
-                  <BilingualText text={UI.category} />
+                <th className="patchi-info-table__bird">
+                  <BilingualText text={UI.patchi} />
                 </th>
-                {PATCHI_INFORMATION_BIRDS.map((bird) => (
-                  <th key={bird}>
-                    <PatchiCell bird={bird} />
+                {categories.map((table) => (
+                  <th key={table.id} className="patchi-info-table__category">
+                    <BilingualText text={table.heading} />
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {categories.map((table) => (
-                <tr key={table.id}>
-                  <td className="patchi-info-table__category">
-                    <BilingualText text={table.heading} />
+              {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
+                <tr key={bird}>
+                  <td className="patchi-info-table__bird">
+                    <PatchiCell bird={bird} />
                   </td>
-                  {table.cells.map((entry, index) => (
-                    <td key={`${table.id}-${PATCHI_INFORMATION_BIRDS[index]}`}>
-                      <PatchiInformationLines lines={entry.lines} needsReview={entry.needsReview} />
-                    </td>
-                  ))}
+                  {categories.map((table) => {
+                    const entry = table.cells[birdIndex];
+                    return (
+                      <td key={`${table.id}-${bird}`}>
+                        <PatchiInformationLines
+                          lines={entry.lines}
+                          needsReview={entry.needsReview}
+                        />
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

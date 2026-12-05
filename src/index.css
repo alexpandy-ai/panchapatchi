@@ -2422,37 +2422,37 @@ body {
   overscroll-behavior-x: contain;
 }
 
-.days-view .sheet-table.patchi-info-table {
-  width: max(100%, 40rem);
+.days-view .sheet-table.patchi-info-table--vertical {
+  width: 100%;
+  max-width: 36rem;
   table-layout: fixed;
 }
 
-.days-view .sheet-table.patchi-info-table th,
-.days-view .sheet-table.patchi-info-table td {
+.days-view .sheet-table.patchi-info-table--vertical th,
+.days-view .sheet-table.patchi-info-table--vertical td {
   vertical-align: top;
-  text-align: center;
-  padding: 0.65rem 0.45rem;
-  font-size: 0.9rem;
+  text-align: left;
+  padding: 0.65rem 0.7rem;
+  font-size: 0.92rem;
   line-height: 1.4;
   word-break: break-word;
 }
 
-.days-view .sheet-table.patchi-info-table th.patchi-info-table__category,
-.days-view .sheet-table.patchi-info-table td.patchi-info-table__category {
-  width: 22%;
-  text-align: left;
-  white-space: normal;
+.days-view .sheet-table.patchi-info-table--vertical th.patchi-info-table__bird,
+.days-view .sheet-table.patchi-info-table--vertical td.patchi-info-table__bird {
+  width: 34%;
+  white-space: nowrap;
 }
 
-.days-view .sheet-table.patchi-info-table th:not(.patchi-info-table__category),
-.days-view .sheet-table.patchi-info-table td:not(.patchi-info-table__category) {
-  width: 15.6%;
+.days-view .sheet-table.patchi-info-table--vertical th.patchi-info-table__category,
+.days-view .sheet-table.patchi-info-table--vertical td:not(.patchi-info-table__bird) {
+  width: auto;
 }
 
 .patchi-info-table__lines {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.2rem;
 }
 
@@ -2480,8 +2480,8 @@ body {
     max-width: calc(50% - 0.625rem);
   }
 
-  .days-view .sheet-table.patchi-info-table {
-    width: 100%;
+  .days-view .sheet-table.patchi-info-table--vertical {
+    max-width: none;
   }
 }
 

@@ -68,7 +68,7 @@ test("Patchi Information has 10 submenus with the requested merged tables", () =
   assert.deepEqual(PATCHI_INFORMATION_GROUPS[9].categoryIds, ["thiruthalam-2", "thiruthalam-1"]);
 });
 
-test("every submenu table keeps five bird columns with values in மயில்→காகம் order", () => {
+test("every submenu table keeps five bird rows with values in மயில்→காகம் order", () => {
   assert.deepEqual([...PATCHI_INFORMATION_BIRDS], ["மயில்", "ஆந்தை", "கோழி", "வல்லூறு", "காகம்"]);
   for (const group of PATCHI_INFORMATION_GROUPS) {
     const categories = getPatchiInformationCategories(group.id);
