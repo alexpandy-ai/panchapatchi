@@ -133,14 +133,11 @@ function ThithiPakshaTable({
         <BilingualText text={title} />
       </h3>
       <div className="sheet-table-wrap">
-        <table className="sheet-table days-table days-table--two-col thithi-patchi-table">
+        <table className="sheet-table days-table thithi-patchi-table">
           <thead>
             <tr>
               <th>
                 <BilingualText text={UI.thithi} />
-              </th>
-              <th>
-                <BilingualText text={UI.athikaraPatchi} />
               </th>
             </tr>
           </thead>
@@ -191,9 +188,6 @@ function ThithiPakshaTable({
                       <span aria-hidden="true"> · </span>
                       <BilingualText text={getThithiPlanetDay(group.planet)} block={false} />
                     </span>
-                  </td>
-                  <td className={isGroupCurrent ? "thithi-patchi-table__cell--current" : undefined}>
-                    <PatchiCell bird={group.patchi} />
                   </td>
                 </tr>
               );
