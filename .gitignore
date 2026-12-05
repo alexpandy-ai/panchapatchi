@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Android / Capacitor build artifacts (sources under android/ are tracked)
+*.apk
+*.aab
+!release/*.apk
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

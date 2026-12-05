@@ -33,6 +33,26 @@ npm run build
 npm run preview
 ```
 
+## Android APK
+
+The Vite app is wrapped with [Capacitor](https://capacitorjs.com/) so it can run as a native Android package. Requires a local Android SDK (`ANDROID_HOME` or the default `%LOCALAPPDATA%\Android\Sdk`).
+
+```powershell
+npm run android:apk
+```
+
+That builds the web app, syncs it into `android/`, assembles a debug APK, and copies it to:
+
+`release/panchapatchi-debug.apk`
+
+Install on a connected device or emulator:
+
+```powershell
+adb install -r release\panchapatchi-debug.apk
+```
+
+Open the Android Studio project with `npm run android:open` if you need to change icons, signing, or produce a Play Store release AAB.
+
 ## Deploy
 
 Harvis (and similar static hosts) serve the Vite `dist/` output only:

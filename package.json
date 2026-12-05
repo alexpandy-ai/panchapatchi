@@ -9,9 +9,14 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "ship": "node scripts/post-task-deploy.mjs",
-    "test": "npx --yes tsx --test src/utils/nextMorningThithi.test.ts src/utils/kolkataCivil.test.ts src/thithiCalendar/calendar.test.ts src/thithiCalendar/dailyThithi.test.ts src/utils/thithiSchedule.test.ts src/utils/findPatchi.test.ts src/utils/homeSchedule.test.ts src/utils/patchiDetails.test.ts src/utils/morningSun.test.ts src/utils/placeClock.test.ts src/components/sheetPickerStyles.test.ts src/components/birdScheduleStyles.test.ts"
+    "test": "npx --yes tsx --test src/utils/nextMorningThithi.test.ts src/utils/kolkataCivil.test.ts src/thithiCalendar/calendar.test.ts src/thithiCalendar/dailyThithi.test.ts src/utils/thithiSchedule.test.ts src/utils/findPatchi.test.ts src/utils/homeSchedule.test.ts src/utils/patchiDetails.test.ts src/utils/morningSun.test.ts src/utils/placeClock.test.ts src/components/sheetPickerStyles.test.ts src/components/birdScheduleStyles.test.ts",
+    "cap:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "npm run cap:sync && node scripts/build-android-apk.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
     "astronomy-engine": "^2.1.19",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -19,6 +24,7 @@
     "tz-lookup": "^6.1.25"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.0",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
