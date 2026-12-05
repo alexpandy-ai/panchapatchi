@@ -377,27 +377,27 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
 export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   {
     id: "kiragam-thinai",
-    label: bi("கிரகம், பஞ்சபூதம், திணை மற்றும் நிலம்", "Planet, elements, tinai and land"),
+    label: bi("கிரகம்", "Planet"),
     tableIds: ["kiragam-panchabootham", "thinai-nilam"],
   },
   {
     id: "uruppu-niram",
-    label: bi("உறுப்பு, கடவுள், நிறம் மற்றும் சுவை", "Organ, deity, colour and taste"),
+    label: bi("உறுப்பு", "Organ"),
     tableIds: ["uruppu-kadavul", "niram-suvai"],
   },
   {
     id: "unavu-siddhar",
-    label: bi("உணவு, திசை, சித்தர் மற்றும் பாண்டவர்கள்", "Food, direction, siddhars and Pandavas"),
+    label: bi("உணவு", "Food"),
     tableIds: ["unavu-thisai", "siddhar-pandavar"],
   },
   {
     id: "deivam-thirumal",
-    label: bi("தெய்வங்கள், கோயில்கள் மற்றும் திருமால் வடிவங்கள்", "Deities, temples and Thirumal forms"),
+    label: bi("தெய்வம்", "Deity"),
     tableIds: ["deivam-kovil", "deivam-thirumal"],
   },
   {
     id: "devar-thiruthalam",
-    label: bi("தேவர்கள் மற்றும் திருத்தலங்கள்", "Devas and sacred places"),
+    label: bi("தேவர்", "Deva"),
     tableIds: ["devar-thiruthalam-1", "thiruthalam-2"],
   },
 ];

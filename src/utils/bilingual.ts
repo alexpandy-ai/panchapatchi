@@ -276,15 +276,16 @@ export const PATCHI_DAYS_TABLE = [
 
 /**
  * Patchi Information menu entries that open former Information-page tables
- * (rendered by DaysView with view=days).
+ * (rendered by DaysView with view=days). Menu/header labels stay one word;
+ * in-page card titles may still use the longer UI.* strings.
  */
 export const PATCHI_INFORMATION_LINKED_SECTIONS = [
-  { id: "patchiDays", label: UI.patchiDays },
-  { id: "thithiPatchi", label: UI.thithiPatchi },
-  { id: "natchathiraPatchi", label: UI.natchathiraPatchi },
-  { id: "patchiActivity", label: UI.patchiActivity },
-  { id: "patchiRelation", label: UI.patchiRelation },
-  { id: "vazhipattuThalangal", label: UI.vazhipattuThalangal },
+  { id: "patchiDays", label: bi("நாட்கள்", "Days") },
+  { id: "thithiPatchi", label: bi("திதி", "Thithi") },
+  { id: "natchathiraPatchi", label: bi("நட்சத்திரம்", "Star") },
+  { id: "patchiActivity", label: bi("செயல்", "Activity") },
+  { id: "patchiRelation", label: bi("உறவு", "Relation") },
+  { id: "vazhipattuThalangal", label: bi("தலம்", "Temple") },
 ] as const;
 
 export interface AppMenuItem {
