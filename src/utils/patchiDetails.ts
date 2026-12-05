@@ -62,7 +62,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thinai",
-    heading: bi("திணை / நில வகை", "Tinai / land type"),
+    heading: bi("திணை", "Thinai"),
     cells: [
       cell(bi("குறிஞ்சி", "Kurinji")),
       cell(bi("முல்லை", "Mullai")),
@@ -73,7 +73,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "nilasoozhal",
-    heading: bi("நிலச்சூழல்", "Landscape"),
+    heading: bi("நிலம்", "Nilam"),
     cells: [
       cell(bi("மலை", "Mountain")),
       cell(bi("காடு", "Forest")),
