@@ -6,7 +6,6 @@ export type InformationSection =
   | "patchiDays"
   | "thithiPatchi"
   | "natchathiraPatchi"
-  | "patchiDetails"
   | "patchiActivity"
   | "patchiRelation"
   | "vazhipattuThalangal";
@@ -29,6 +28,7 @@ const APP_VIEWS: AppView[] = [
   "thithiSchedule",
   "thithiDetails",
   "days",
+  "patchiDetails",
   "sunrise",
 ];
 
@@ -36,11 +36,15 @@ const INFORMATION_SECTIONS: InformationSection[] = [
   "patchiDays",
   "thithiPatchi",
   "natchathiraPatchi",
-  "patchiDetails",
   "patchiActivity",
   "patchiRelation",
   "vazhipattuThalangal",
 ];
+
+/** Old Information submenu link for Patchi Information. */
+function isLegacyPatchiDetailsSection(value: string | null | undefined): boolean {
+  return value === "patchiDetails";
+}
 
 const PAKSHA_IDS: PakshaId[] = ["valarpirai", "theipirai"];
 
@@ -74,16 +78,21 @@ function isPatchiSelection(value: string): value is PatchiSelection {
   return value === "all" || isPatchiName(value);
 }
 
-function parseParams(source: string): Partial<NavigationState> {
+function parseParams(source: string): Partial<NavigationState> & { legacyDaysSection?: string } {
   const params = new URLSearchParams(source);
-  const parsed: Partial<NavigationState> = {};
+  const parsed: Partial<NavigationState> & { legacyDaysSection?: string } = {};
 
   // A link to a view that no longer exists (e.g. the removed Day Scheduler) opens Home.
   const view = params.get("view");
   if (view) parsed.view = isAppView(view) ? view : DEFAULT_NAVIGATION.view;
 
   const daysSection = params.get("daysSection");
-  if (daysSection && isInformationSection(daysSection)) parsed.daysSection = daysSection;
+  if (daysSection && isInformationSection(daysSection)) {
+    parsed.daysSection = daysSection;
+  } else if (isLegacyPatchiDetailsSection(daysSection)) {
+    // Keep the old submenu value so normalize can promote it to view=patchiDetails.
+    parsed.legacyDaysSection = daysSection ?? undefined;
+  }
 
   const paksha = params.get("paksha");
   if (paksha && isPakshaId(paksha)) parsed.paksha = paksha;
@@ -130,11 +139,21 @@ function readStorageObject(): Partial<NavigationState> {
 }
 
 export function normalizeNavigationState(
-  partial: Partial<NavigationState>,
+  partial: Partial<NavigationState> & { legacyDaysSection?: string },
 ): NavigationState {
+  const rawDaysSection = partial.daysSection as string | undefined;
+  const legacyPatchiDetails =
+    partial.view === "patchiDetails" ||
+    isLegacyPatchiDetailsSection(partial.legacyDaysSection) ||
+    ((partial.view === "days" || !partial.view) && isLegacyPatchiDetailsSection(rawDaysSection));
+  const view = legacyPatchiDetails
+    ? "patchiDetails"
+    : partial.view && isAppView(partial.view)
+      ? partial.view
+      : DEFAULT_NAVIGATION.view;
+
   return {
-    view:
-      partial.view && isAppView(partial.view) ? partial.view : DEFAULT_NAVIGATION.view,
+    view,
     daysSection:
       partial.daysSection && isInformationSection(partial.daysSection)
         ? partial.daysSection

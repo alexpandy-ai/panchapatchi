@@ -10,7 +10,7 @@ import {
 import { BilingualText } from "./components/BilingualText";
 import { useNavigation } from "./context/NavigationContext";
 import { DateTimeCard } from "./components/DateTimeCard";
-import { DaysView } from "./components/DaysView";
+import { DaysView, PatchiDetailsSection } from "./components/DaysView";
 import { ThithiDetailsView } from "./components/ThithiDetailsView";
 import { ThithiScheduleView } from "./components/ThithiScheduleView";
 import { FindPatchiView, type FindPatchiQuery } from "./components/FindPatchiView";
@@ -67,6 +67,7 @@ export default function App() {
       {activeView !== "schedule" &&
         activeView !== "thithiSchedule" &&
         activeView !== "days" &&
+        activeView !== "patchiDetails" &&
         activeView !== "sunrise" && (
         <DateTimeCard
           value={selectedDateTime}
@@ -111,6 +112,8 @@ export default function App() {
         )}
 
         {activeView === "days" && <DaysView selectedDateTime={selectedDateTime} />}
+
+        {activeView === "patchiDetails" && <PatchiDetailsSection />}
 
         {activeView === "sunrise" && <SunriseView selectedDateTime={selectedDateTime} />}
       </main>

@@ -296,7 +296,7 @@ function PatchiInformationLines({
   );
 }
 
-function PatchiDetailsSection() {
+export function PatchiDetailsSection() {
   return (
     <div className="days-view__patchi-info">
       {PATCHI_INFORMATION_TABLES.map((table) => (
@@ -517,7 +517,6 @@ export function DaysView({ selectedDateTime }: { selectedDateTime: Date }) {
         <ThithiPatchiSection selectedDateTime={selectedDateTime} />
       )}
       {activeSection === "natchathiraPatchi" && <NatchathiraPatchiSection />}
-      {activeSection === "patchiDetails" && <PatchiDetailsSection />}
       {activeSection === "patchiActivity" && <PatchiActivitySection />}
       {activeSection === "patchiRelation" && <PatchiRelationSection />}
       {activeSection === "vazhipattuThalangal" && <VazhipattuThalangalSection />}

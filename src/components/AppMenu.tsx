@@ -13,6 +13,7 @@ export type AppView =
   | "thithiSchedule"
   | "thithiDetails"
   | "days"
+  | "patchiDetails"
   | "sunrise";
 
 interface AppMenuProps {

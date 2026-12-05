@@ -278,7 +278,6 @@ export const INFORMATION_PAGE_SECTIONS = [
   { id: "patchiDays", label: UI.patchiDays },
   { id: "thithiPatchi", label: UI.thithiPatchi },
   { id: "natchathiraPatchi", label: UI.natchathiraPatchi },
-  { id: "patchiDetails", label: UI.patchiDetails },
   { id: "patchiActivity", label: UI.patchiActivity },
   { id: "patchiRelation", label: UI.patchiRelation },
   { id: "vazhipattuThalangal", label: UI.vazhipattuThalangal },
@@ -316,6 +315,10 @@ export const MENU_ITEMS: AppMenuItem[] = [
       id: section.id,
       label: section.label,
     })),
+  },
+  {
+    id: "patchiDetails",
+    label: UI.patchiDetails,
   },
   {
     id: "status",
