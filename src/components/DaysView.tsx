@@ -310,30 +310,36 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
         <BilingualText text={table.label} />
       </h3>
       <div className="sheet-table-wrap patchi-info-table-wrap">
-        <table className="sheet-table days-table patchi-info-table">
+        <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
           <thead>
             <tr>
-              <th className="patchi-info-table__category">
-                <BilingualText text={UI.category} />
+              <th className="patchi-info-table__bird">
+                <BilingualText text={UI.patchi} />
               </th>
-              {PATCHI_INFORMATION_BIRDS.map((bird) => (
-                <th key={bird}>
-                  <PatchiCell bird={bird} />
+              {categories.map((category) => (
+                <th key={category.id} className="patchi-info-table__category">
+                  <BilingualText text={category.heading} />
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {categories.map((category) => (
-              <tr key={category.id}>
-                <th scope="row" className="patchi-info-table__category">
-                  <BilingualText text={category.heading} />
+            {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
+              <tr key={bird}>
+                <th scope="row" className="patchi-info-table__bird">
+                  <PatchiCell bird={bird} />
                 </th>
-                {category.cells.map((entry, index) => (
-                  <td key={`${category.id}-${PATCHI_INFORMATION_BIRDS[index]}`}>
-                    <PatchiInformationLines lines={entry.lines} needsReview={entry.needsReview} />
-                  </td>
-                ))}
+                {categories.map((category) => {
+                  const entry = category.cells[birdIndex];
+                  return (
+                    <td key={`${category.id}-${bird}`}>
+                      <PatchiInformationLines
+                        lines={entry.lines}
+                        needsReview={entry.needsReview}
+                      />
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
