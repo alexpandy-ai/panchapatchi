@@ -1,5 +1,19 @@
 import { bi, PATCHI_ORDER, type Bilingual } from "./bilingual";
 
+export interface PatchiNumberRow {
+  patchi: (typeof PATCHI_ORDER)[number];
+  number: number;
+}
+
+/** Patchi numbers only (from the old colour / number / direction sheet). */
+export const PATCHI_NUMBERS_TABLE: readonly PatchiNumberRow[] = [
+  { patchi: "கோழி", number: 1 },
+  { patchi: "வல்லூறு", number: 2 },
+  { patchi: "காகம்", number: 3 },
+  { patchi: "ஆந்தை", number: 4 },
+  { patchi: "மயில்", number: 5 },
+];
+
 export interface NatchathiraPatchiRow {
   number: number;
   natchathira: Bilingual;

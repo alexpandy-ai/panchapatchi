@@ -2608,6 +2608,43 @@ body {
   }
 }
 
+.days-view__natchathira-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.days-view__patchi-numbers-card {
+  max-width: 18rem;
+}
+
+.days-view .sheet-table.patchi-numbers-table {
+  width: 100%;
+  min-width: 0;
+  max-width: 18rem;
+  table-layout: fixed;
+}
+
+.days-view .sheet-table.patchi-numbers-table th,
+.days-view .sheet-table.patchi-numbers-table td {
+  text-align: left;
+  vertical-align: middle;
+  padding: 0.55rem 0.65rem;
+}
+
+.days-view .sheet-table.patchi-numbers-table .patchi-numbers-table__patchi {
+  width: 70%;
+  font-weight: 600;
+}
+
+.days-view .sheet-table.patchi-numbers-table .patchi-numbers-table__number {
+  width: 30%;
+  font-weight: 700;
+  text-align: center;
+}
+
 .days-view__natchathira-patchi-card {
   max-width: none;
 }

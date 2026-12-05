@@ -24,7 +24,7 @@ import {
   type PatchiInformationTableGroup,
 } from "../utils/patchiDetails";
 import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
-import { NATCHATHIRA_PATCHI_GRID } from "../utils/natchathiraPatchi";
+import { NATCHATHIRA_PATCHI_GRID, PATCHI_NUMBERS_TABLE } from "../utils/natchathiraPatchi";
 import {
   THITHI_PATCHI_BY_PAKSHA,
   getThithiPlanetDay,
@@ -197,53 +197,90 @@ function ThithiPakshaTable({
   );
 }
 
-function NatchathiraPatchiSection() {
+function PatchiNumbersTable() {
   return (
-    <section className="schedule-table-card days-view__natchathira-patchi-card">
+    <section className="schedule-table-card days-view__patchi-numbers-card">
       <h3 className="schedule-table-card__title">
-        <BilingualText text={UI.natchathiraPatchi} />
+        <BilingualText text={UI.number} />
       </h3>
       <div className="sheet-table-wrap">
-        <table className="sheet-table days-table natchathira-patchi-table">
+        <table className="sheet-table days-table patchi-numbers-table">
           <thead>
             <tr>
-              {Array.from({ length: 3 }, (_, index) => (
-                <th key={`left-${index}`}>
-                  <BilingualText text={UI.natchathira} />
-                </th>
-              ))}
               <th>
                 <BilingualText text={UI.patchi} />
               </th>
-              {Array.from({ length: 3 }, (_, index) => (
-                <th key={`right-${index}`}>
-                  <BilingualText text={UI.natchathira} />
-                </th>
-              ))}
+              <th>
+                <BilingualText text={UI.number} />
+              </th>
             </tr>
           </thead>
           <tbody>
-            {NATCHATHIRA_PATCHI_GRID.map((row) => (
+            {PATCHI_NUMBERS_TABLE.map((row) => (
               <tr key={row.patchi}>
-                {row.left.map((natchathira, index) => (
-                  <td key={`${row.patchi}-left-${index}`}>
-                    {natchathira ? <BilingualText text={natchathira} /> : null}
-                  </td>
-                ))}
-                <td className="natchathira-patchi-table__patchi">
+                <td className="patchi-numbers-table__patchi">
                   <PatchiCell bird={row.patchi} />
                 </td>
-                {row.right.map((natchathira, index) => (
-                  <td key={`${row.patchi}-right-${index}`}>
-                    {natchathira ? <BilingualText text={natchathira} /> : null}
-                  </td>
-                ))}
+                <td className="patchi-numbers-table__number">{row.number}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
     </section>
+  );
+}
+
+function NatchathiraPatchiSection() {
+  return (
+    <div className="days-view__natchathira-sections">
+      <PatchiNumbersTable />
+      <section className="schedule-table-card days-view__natchathira-patchi-card">
+        <h3 className="schedule-table-card__title">
+          <BilingualText text={UI.natchathiraPatchi} />
+        </h3>
+        <div className="sheet-table-wrap">
+          <table className="sheet-table days-table natchathira-patchi-table">
+            <thead>
+              <tr>
+                {Array.from({ length: 3 }, (_, index) => (
+                  <th key={`left-${index}`}>
+                    <BilingualText text={UI.natchathira} />
+                  </th>
+                ))}
+                <th>
+                  <BilingualText text={UI.patchi} />
+                </th>
+                {Array.from({ length: 3 }, (_, index) => (
+                  <th key={`right-${index}`}>
+                    <BilingualText text={UI.natchathira} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {NATCHATHIRA_PATCHI_GRID.map((row) => (
+                <tr key={row.patchi}>
+                  {row.left.map((natchathira, index) => (
+                    <td key={`${row.patchi}-left-${index}`}>
+                      {natchathira ? <BilingualText text={natchathira} /> : null}
+                    </td>
+                  ))}
+                  <td className="natchathira-patchi-table__patchi">
+                    <PatchiCell bird={row.patchi} />
+                  </td>
+                  {row.right.map((natchathira, index) => (
+                    <td key={`${row.patchi}-right-${index}`}>
+                      {natchathira ? <BilingualText text={natchathira} /> : null}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }
 
