@@ -277,11 +277,15 @@ export const PATCHI_DAYS_TABLE = [
 /** Same labels as the Information page chips, in the same order. */
 export const INFORMATION_PAGE_SECTIONS = [
   { id: "patchiDays", label: UI.patchiDays },
-  { id: "thithiPatchi", label: UI.thithiPatchi },
-  { id: "natchathiraPatchi", label: UI.natchathiraPatchi },
   { id: "patchiActivity", label: UI.patchiActivity },
   { id: "patchiRelation", label: UI.patchiRelation },
   { id: "vazhipattuThalangal", label: UI.vazhipattuThalangal },
+] as const;
+
+/** Extra Patchi Information menu entries that open Information-page tables. */
+export const PATCHI_INFORMATION_LINKED_SECTIONS = [
+  { id: "thithiPatchi", label: UI.thithiPatchi },
+  { id: "natchathiraPatchi", label: UI.natchathiraPatchi },
 ] as const;
 
 export interface AppMenuItem {

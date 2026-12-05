@@ -26,6 +26,7 @@ export default function App() {
   const {
     view: activeView,
     patchiDetailsSection,
+    daysSection,
     setView: setActiveView,
   } = useNavigation();
   const [selectedDateTime, setSelectedDateTime] = useState(() => new Date());
@@ -56,7 +57,7 @@ export default function App() {
               text={
                 activeView === "home"
                   ? UI.appTitle
-                  : viewTitle(activeView, patchiDetailsSection)
+                  : viewTitle(activeView, patchiDetailsSection, daysSection)
               }
             />
           </h1>

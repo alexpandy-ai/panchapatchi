@@ -3,18 +3,39 @@ import { BilingualText } from "./BilingualText";
 import { useLanguage, type AppLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
 import { useNavigation } from "../context/NavigationContext";
-import { MENU_ITEMS, pickBilingual, UI, type Bilingual, type AppMenuItem } from "../utils/bilingual";
+import {
+  MENU_ITEMS,
+  PATCHI_INFORMATION_LINKED_SECTIONS,
+  pickBilingual,
+  UI,
+  type Bilingual,
+  type AppMenuItem,
+} from "../utils/bilingual";
 import { PATCHI_INFORMATION_MENUS } from "../utils/patchiDetails";
 import type { InformationSection, PatchiInformationSection } from "../utils/navigationState";
+
+const PATCHI_INFORMATION_LINKED_IDS = new Set(
+  PATCHI_INFORMATION_LINKED_SECTIONS.map((section) => section.id),
+);
+
+function isPatchiInformationLinkedSection(id: string): id is InformationSection {
+  return PATCHI_INFORMATION_LINKED_IDS.has(id as (typeof PATCHI_INFORMATION_LINKED_SECTIONS)[number]["id"]);
+}
 
 const MENU_WITH_PATCHI_GROUPS: AppMenuItem[] = MENU_ITEMS.map((item) =>
   item.id === "patchiDetails"
     ? {
         ...item,
-        children: PATCHI_INFORMATION_MENUS.map((menu) => ({
-          id: menu.id,
-          label: menu.label,
-        })),
+        children: [
+          ...PATCHI_INFORMATION_MENUS.map((menu) => ({
+            id: menu.id,
+            label: menu.label,
+          })),
+          ...PATCHI_INFORMATION_LINKED_SECTIONS.map((section) => ({
+            id: section.id,
+            label: section.label,
+          })),
+        ],
       }
     : item,
 );
@@ -184,11 +205,15 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
       if (activeView === "thithiSchedule" || activeView === "thithiDetails") {
         next.thithiSchedule = true;
       }
-      if (activeView === "days") next.days = true;
+      if (activeView === "days" && isPatchiInformationLinkedSection(daysSection)) {
+        next.patchiDetails = true;
+      } else if (activeView === "days") {
+        next.days = true;
+      }
       if (activeView === "patchiDetails") next.patchiDetails = true;
       return next;
     });
-  }, [isOpen, activeView]);
+  }, [isOpen, activeView, daysSection]);
 
   function selectView(view: AppView) {
     onNavigate(view);
@@ -200,8 +225,13 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
       setView("days");
       setDaysSection(childId as InformationSection);
     } else if (parentId === "patchiDetails") {
-      setView("patchiDetails");
-      setPatchiDetailsSection(childId as PatchiInformationSection);
+      if (isPatchiInformationLinkedSection(childId)) {
+        setView("days");
+        setDaysSection(childId);
+      } else {
+        setView("patchiDetails");
+        setPatchiDetailsSection(childId as PatchiInformationSection);
+      }
     } else {
       onNavigate(childId as AppView);
     }
@@ -213,6 +243,9 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
       return activeView === "days" && daysSection === childId;
     }
     if (parentId === "patchiDetails") {
+      if (isPatchiInformationLinkedSection(childId)) {
+        return activeView === "days" && daysSection === childId;
+      }
       return activeView === "patchiDetails" && patchiDetailsSection === childId;
     }
     return activeView === childId;
@@ -357,10 +390,19 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
   );
 }
 
-export function viewTitle(view: AppView, patchiDetailsSection?: PatchiInformationSection): Bilingual {
+export function viewTitle(
+  view: AppView,
+  patchiDetailsSection?: PatchiInformationSection,
+  daysSection?: InformationSection,
+): Bilingual {
   if (view === "patchiDetails" && patchiDetailsSection) {
     const menu = PATCHI_INFORMATION_MENUS.find((entry) => entry.id === patchiDetailsSection);
     if (menu) return menu.label;
+  }
+
+  if (view === "days" && daysSection && isPatchiInformationLinkedSection(daysSection)) {
+    const linked = PATCHI_INFORMATION_LINKED_SECTIONS.find((entry) => entry.id === daysSection);
+    if (linked) return linked.label;
   }
 
   const parent = MENU_WITH_PATCHI_GROUPS.find((item) => item.id === view);
