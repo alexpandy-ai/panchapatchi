@@ -134,7 +134,7 @@ export const UI = {
   athikaraPatchi: bi("அதிகார பட்சி", "Athikara Patchi"),
   paduPatchi: bi("படு பட்சி", "Padu Patchi"),
   patchiRelation: bi("பட்சி உறவு", "Patchi Relation"),
-  patchiDetails: bi("நிறமும் திசையும்", "Colors and Direction"),
+  patchiDetails: bi("பட்சி தகவல்", "Patchi Information"),
   color: bi("நிறம்", "Color"),
   number: bi("எண்", "Number"),
   direction: bi("திசை", "Direction"),

@@ -17,7 +17,10 @@ import {
   UI,
   type Bilingual,
 } from "../utils/bilingual";
-import { PATCHI_DETAILS_TABLE } from "../utils/patchiDetails";
+import {
+  PATCHI_INFORMATION_BIRDS,
+  PATCHI_INFORMATION_TABLES,
+} from "../utils/patchiDetails";
 import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
 import { NATCHATHIRA_PATCHI_GRID } from "../utils/natchathiraPatchi";
 import {
@@ -269,102 +272,62 @@ function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
   );
 }
 
+function PatchiInformationLines({
+  lines,
+  needsReview,
+}: {
+  lines: readonly Bilingual[];
+  needsReview?: boolean;
+}) {
+  return (
+    <span className="patchi-info-table__lines">
+      {lines.map((line, index) => (
+        <span key={`${line.ta}-${index}`} className="patchi-info-table__line">
+          <BilingualText text={line} />
+          {needsReview && index === lines.length - 1 ? (
+            <span className="patchi-info-table__review" title="Transcription review">
+              {" "}
+              (?)
+            </span>
+          ) : null}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function PatchiDetailsSection() {
   return (
-    <div className="days-view__two-col-tables days-view__details-tables">
-      <section className="schedule-table-card days-view__details-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.color} />
-        </h3>
-        <div className="sheet-table-wrap">
-          <table className="sheet-table days-table days-table--two-col patchi-details-table">
-            <thead>
-              <tr>
-                <th>
-                  <BilingualText text={UI.patchi} />
-                </th>
-                <th>
-                  <BilingualText text={UI.color} />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {PATCHI_DETAILS_TABLE.map((row) => (
-                <tr key={`color-${row.patchi}`}>
-                  <td>
-                    <PatchiCell bird={row.patchi} />
-                  </td>
-                  <td>
-                    <BilingualText text={row.color} />
-                  </td>
+    <div className="days-view__patchi-info">
+      {PATCHI_INFORMATION_TABLES.map((table) => (
+        <section key={table.id} className="schedule-table-card days-view__patchi-info-card">
+          <h3 className="schedule-table-card__title">
+            <BilingualText text={table.heading} />
+          </h3>
+          <div className="sheet-table-wrap patchi-info-table-wrap">
+            <table className="sheet-table days-table patchi-info-table">
+              <thead>
+                <tr>
+                  {PATCHI_INFORMATION_BIRDS.map((bird) => (
+                    <th key={bird}>
+                      <PatchiCell bird={bird} />
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="schedule-table-card days-view__details-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.number} />
-        </h3>
-        <div className="sheet-table-wrap">
-          <table className="sheet-table days-table days-table--two-col patchi-details-table">
-            <thead>
-              <tr>
-                <th>
-                  <BilingualText text={UI.patchi} />
-                </th>
-                <th>
-                  <BilingualText text={UI.number} />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {PATCHI_DETAILS_TABLE.map((row) => (
-                <tr key={`number-${row.patchi}`}>
-                  <td>
-                    <PatchiCell bird={row.patchi} />
-                  </td>
-                  <td>{row.number}</td>
+              </thead>
+              <tbody>
+                <tr>
+                  {table.cells.map((entry, index) => (
+                    <td key={`${table.id}-${PATCHI_INFORMATION_BIRDS[index]}`}>
+                      <PatchiInformationLines lines={entry.lines} needsReview={entry.needsReview} />
+                    </td>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="schedule-table-card days-view__details-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.direction} />
-        </h3>
-        <div className="sheet-table-wrap">
-          <table className="sheet-table days-table days-table--two-col patchi-details-table">
-            <thead>
-              <tr>
-                <th>
-                  <BilingualText text={UI.patchi} />
-                </th>
-                <th>
-                  <BilingualText text={UI.direction} />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {PATCHI_DETAILS_TABLE.map((row) => (
-                <tr key={`direction-${row.patchi}`}>
-                  <td>
-                    <PatchiCell bird={row.patchi} />
-                  </td>
-                  <td>
-                    <BilingualText text={row.direction} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
