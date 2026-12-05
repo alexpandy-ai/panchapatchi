@@ -251,15 +251,15 @@ function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
   return (
     <div className="days-view__thithi-sections">
       <ThithiPakshaTable
-        title={PAKSHA_BI.theipirai}
-        pakshaId="theipirai"
-        groups={THITHI_PATCHI_BY_PAKSHA.theipirai}
-        selectedDateTime={selectedDateTime}
-      />
-      <ThithiPakshaTable
         title={PAKSHA_BI.valarpirai}
         pakshaId="valarpirai"
         groups={THITHI_PATCHI_BY_PAKSHA.valarpirai}
+        selectedDateTime={selectedDateTime}
+      />
+      <ThithiPakshaTable
+        title={PAKSHA_BI.theipirai}
+        pakshaId="theipirai"
+        groups={THITHI_PATCHI_BY_PAKSHA.theipirai}
         selectedDateTime={selectedDateTime}
       />
     </div>
