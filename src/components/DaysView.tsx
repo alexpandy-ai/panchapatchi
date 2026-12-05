@@ -19,11 +19,8 @@ import {
 } from "../utils/bilingual";
 import {
   PATCHI_INFORMATION_BIRDS,
-  PATCHI_INFORMATION_MENUS,
   getPatchiInformationCategoriesForTable,
-  getPatchiInformationMenu,
   getPatchiInformationTablesForSection,
-  type PatchiInformationSection,
   type PatchiInformationTableGroup,
 } from "../utils/patchiDetails";
 import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
@@ -327,7 +324,7 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
             {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
               <tr key={bird}>
                 <th scope="row" className="patchi-info-table__bird">
-                  <PatchiCell bird={bird} />
+                  <BilingualText text={patchiLabelBilingual(bird)} />
                 </th>
                 {categories.map((category) => {
                   const entry = category.cells[birdIndex];
@@ -350,40 +347,11 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
 }
 
 export function PatchiDetailsSection() {
-  const { patchiDetailsSection, setPatchiDetailsSection } = useNavigation();
-  const menu = getPatchiInformationMenu(patchiDetailsSection);
+  const { patchiDetailsSection } = useNavigation();
   const tables = getPatchiInformationTablesForSection(patchiDetailsSection);
 
   return (
     <div className="days-view__patchi-info">
-      <div className="days-view__submenu patchi-info-submenu sheet-picker" role="tablist">
-        {PATCHI_INFORMATION_MENUS.map((entry) => {
-          const active = entry.id === patchiDetailsSection;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={
-                active
-                  ? "sheet-picker__btn sheet-picker__btn--active patchi-info-submenu__btn"
-                  : "sheet-picker__btn patchi-info-submenu__btn"
-              }
-              onClick={() => setPatchiDetailsSection(entry.id as PatchiInformationSection)}
-            >
-              <span className="sheet-picker__label">
-                <BilingualText text={entry.label} />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <h2 className="patchi-info-menu-title">
-        <BilingualText text={menu.label} />
-      </h2>
-
       <div className="days-view__patchi-info-stack">
         {tables.map((table) => (
           <PatchiInformationTableCard key={table.id} table={table} />
