@@ -205,15 +205,12 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
       if (activeView === "thithiSchedule" || activeView === "thithiDetails") {
         next.thithiSchedule = true;
       }
-      if (activeView === "days" && isPatchiInformationLinkedSection(daysSection)) {
+      if (activeView === "days" || activeView === "patchiDetails") {
         next.patchiDetails = true;
-      } else if (activeView === "days") {
-        next.days = true;
       }
-      if (activeView === "patchiDetails") next.patchiDetails = true;
       return next;
     });
-  }, [isOpen, activeView, daysSection]);
+  }, [isOpen, activeView]);
 
   function selectView(view: AppView) {
     onNavigate(view);
@@ -221,10 +218,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
   }
 
   function selectChild(parentId: string, childId: string) {
-    if (parentId === "days") {
-      setView("days");
-      setDaysSection(childId as InformationSection);
-    } else if (parentId === "patchiDetails") {
+    if (parentId === "patchiDetails") {
       if (isPatchiInformationLinkedSection(childId)) {
         setView("days");
         setDaysSection(childId);
@@ -239,9 +233,6 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
   }
 
   function childIsActive(parentId: string, childId: string) {
-    if (parentId === "days") {
-      return activeView === "days" && daysSection === childId;
-    }
     if (parentId === "patchiDetails") {
       if (isPatchiInformationLinkedSection(childId)) {
         return activeView === "days" && daysSection === childId;
