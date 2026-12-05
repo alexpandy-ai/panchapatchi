@@ -305,24 +305,31 @@ function PatchiDetailsSection() {
             <BilingualText text={table.heading} />
           </h3>
           <div className="sheet-table-wrap patchi-info-table-wrap">
-            <table className="sheet-table days-table patchi-info-table">
+            <table className="sheet-table days-table days-table--two-col patchi-info-table">
               <thead>
                 <tr>
-                  {PATCHI_INFORMATION_BIRDS.map((bird) => (
-                    <th key={bird}>
-                      <PatchiCell bird={bird} />
-                    </th>
-                  ))}
+                  <th>
+                    <BilingualText text={UI.patchi} />
+                  </th>
+                  <th>
+                    <BilingualText text={table.heading} />
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  {table.cells.map((entry, index) => (
-                    <td key={`${table.id}-${PATCHI_INFORMATION_BIRDS[index]}`}>
-                      <PatchiInformationLines lines={entry.lines} needsReview={entry.needsReview} />
-                    </td>
-                  ))}
-                </tr>
+                {PATCHI_INFORMATION_BIRDS.map((bird, index) => {
+                  const entry = table.cells[index];
+                  return (
+                    <tr key={`${table.id}-${bird}`}>
+                      <td className="patchi-info-table__bird">
+                        <PatchiCell bird={bird} />
+                      </td>
+                      <td>
+                        <PatchiInformationLines lines={entry.lines} needsReview={entry.needsReview} />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

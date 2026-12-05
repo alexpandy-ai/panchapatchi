@@ -35,7 +35,7 @@ test("Patchi Information has 19 category tables in the requested order", () => {
   );
 });
 
-test("every Patchi Information table has five bird columns with at least one value each", () => {
+test("every Patchi Information table has five bird rows with at least one value each", () => {
   assert.deepEqual([...PATCHI_INFORMATION_BIRDS], ["மயில்", "ஆந்தை", "கோழி", "வல்லூறு", "காகம்"]);
   for (const table of PATCHI_INFORMATION_TABLES) {
     assert.equal(table.cells.length, 5, table.heading.ta);
