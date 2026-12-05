@@ -128,7 +128,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "paal",
-    heading: bi("பால் சார்ந்த உணவு", "Dairy food"),
+    heading: bi("உணவு", "Unavu"),
     cells: [
       cell(bi("நெய்", "Ghee")),
       cell(bi("வெண்ணெய்", "Butter")),
@@ -139,7 +139,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "thisai",
-    heading: bi("திசை / இடம்", "Direction / place"),
+    heading: bi("திசை", "Thisai"),
     cells: [
       cell(bi("வடக்கு", "North")),
       cell(bi("மேற்கு", "West")),
@@ -161,7 +161,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "siddhar",
-    heading: bi("சித்தர் / முனிவர்", "Siddhar / sage"),
+    heading: bi("பாண்டவர்கள்", "Pandavarkal"),
     cells: [
       cell(bi("தர்மர்", "Dharman")),
       cell(bi("பீமன்", "Bheeman")),
@@ -172,7 +172,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "pandavar",
-    heading: bi("பாண்டவர்", "Pandavas"),
+    heading: bi("தெய்வங்கள்", "Deivangal"),
     cells: [
       reviewCell(bi("கருப்புசாமி", "Karuppusami"), bi("கௌமாரி", "Kowmari")),
       cell(
@@ -343,12 +343,12 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "unavu-thisai",
-    label: bi("உணவு, திசை", "Food, direction"),
+    label: bi("உணவு, திசை", "Unavu, Thisai"),
     categoryIds: ["paal", "thisai"],
   },
   {
     id: "siddhar-pandavar",
-    label: bi("சித்தர், பாண்டவர்கள்", "Siddhars, Pandavas"),
+    label: bi("பாண்டவர்கள், தெய்வங்கள்", "Pandavarkal, Deivangal"),
     categoryIds: ["siddhar", "pandavar"],
   },
   {
@@ -387,7 +387,10 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "unavu-siddhar",
-    label: bi("உணவு, திசை · சித்தர், பாண்டவர்கள்", "Food, direction · Siddhars, Pandavas"),
+    label: bi(
+      "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
+      "Unavu, Thisai · Pandavarkal, Deivangal",
+    ),
     tableIds: ["unavu-thisai", "siddhar-pandavar"],
   },
   {
