@@ -27,6 +27,7 @@ import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
 import { NATCHATHIRA_PATCHI_GRID } from "../utils/natchathiraPatchi";
 import {
   THITHI_PATCHI_BY_PAKSHA,
+  getThithiPlanetDay,
   type ThithiPakshaGroup,
 } from "../utils/thithiPatchi";
 import { getCurrentThithiPosition, isCurrentThithiRow } from "../utils/thithi";
@@ -184,7 +185,7 @@ function ThithiPakshaTable({
                     </span>
                   </td>
                   <td className={["thithi-patchi-table__naal", cellClass].filter(Boolean).join(" ")}>
-                    <BilingualText text={group.athikaraDisplayDay} />
+                    <BilingualText text={getThithiPlanetDay(group.planet)} />
                   </td>
                 </tr>
               );
