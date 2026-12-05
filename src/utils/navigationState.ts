@@ -1,5 +1,6 @@
 import type { AppView } from "../components/AppMenu";
 import { PATCHI_ORDER } from "./bilingual";
+import type { PatchiInformationSection } from "./patchiDetails";
 import { getPakshaFromDate, type PakshaId } from "./paksha";
 
 export type InformationSection =
@@ -10,12 +11,15 @@ export type InformationSection =
   | "patchiRelation"
   | "vazhipattuThalangal";
 
+export type { PatchiInformationSection };
+
 export type PatchiName = (typeof PATCHI_ORDER)[number];
 export type PatchiSelection = PatchiName | "all";
 
 export interface NavigationState {
   view: AppView;
   daysSection: InformationSection;
+  patchiDetailsSection: PatchiInformationSection;
   paksha: PakshaId;
   patchi: PatchiSelection;
   myPatchi: PatchiSelection;
@@ -41,9 +45,26 @@ const INFORMATION_SECTIONS: InformationSection[] = [
   "vazhipattuThalangal",
 ];
 
+const PATCHI_INFORMATION_SECTIONS: PatchiInformationSection[] = [
+  "kiragam-panchabootham",
+  "thinai-nilasoozhal",
+  "unarvu-iyarkai",
+  "niram-suvai",
+  "paal-thisai",
+  "thinai-deivam-siddhar",
+  "pandavar-amman",
+  "thodarpu-thirumal",
+  "devar",
+  "thiruthalam",
+];
+
 /** Old Information submenu link for Patchi Information. */
 function isLegacyPatchiDetailsSection(value: string | null | undefined): boolean {
   return value === "patchiDetails";
+}
+
+function isPatchiInformationSection(value: string): value is PatchiInformationSection {
+  return PATCHI_INFORMATION_SECTIONS.includes(value as PatchiInformationSection);
 }
 
 const PAKSHA_IDS: PakshaId[] = ["valarpirai", "theipirai"];
@@ -53,6 +74,7 @@ const STORAGE_KEY = "pancha-patchi-navigation";
 export const DEFAULT_NAVIGATION: NavigationState = {
   view: "home",
   daysSection: "patchiDays",
+  patchiDetailsSection: "kiragam-panchabootham",
   paksha: "valarpirai",
   patchi: "all",
   myPatchi: PATCHI_ORDER[0],
@@ -92,6 +114,11 @@ function parseParams(source: string): Partial<NavigationState> & { legacyDaysSec
   } else if (isLegacyPatchiDetailsSection(daysSection)) {
     // Keep the old submenu value so normalize can promote it to view=patchiDetails.
     parsed.legacyDaysSection = daysSection ?? undefined;
+  }
+
+  const patchiDetailsSection = params.get("patchiDetailsSection");
+  if (patchiDetailsSection && isPatchiInformationSection(patchiDetailsSection)) {
+    parsed.patchiDetailsSection = patchiDetailsSection;
   }
 
   const paksha = params.get("paksha");
@@ -158,6 +185,10 @@ export function normalizeNavigationState(
       partial.daysSection && isInformationSection(partial.daysSection)
         ? partial.daysSection
         : DEFAULT_NAVIGATION.daysSection,
+    patchiDetailsSection:
+      partial.patchiDetailsSection && isPatchiInformationSection(partial.patchiDetailsSection)
+        ? partial.patchiDetailsSection
+        : DEFAULT_NAVIGATION.patchiDetailsSection,
     paksha:
       partial.paksha && isPakshaId(partial.paksha) ? partial.paksha : DEFAULT_NAVIGATION.paksha,
     patchi:
@@ -193,6 +224,10 @@ export function saveNavigationState(state: NavigationState): void {
 
   if (state.view === "days") {
     params.set("daysSection", state.daysSection);
+  }
+
+  if (state.view === "patchiDetails") {
+    params.set("patchiDetailsSection", state.patchiDetailsSection);
   }
 
   if (state.view === "schedule" || state.view === "thithiSchedule") {

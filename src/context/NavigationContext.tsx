@@ -14,6 +14,7 @@ import {
   saveNavigationState,
   type InformationSection,
   type NavigationState,
+  type PatchiInformationSection,
   type PatchiSelection,
 } from "../utils/navigationState";
 import type { PakshaId } from "../utils/paksha";
@@ -21,6 +22,7 @@ import type { PakshaId } from "../utils/paksha";
 export interface NavigationContextValue extends NavigationState {
   setView: (view: AppView) => void;
   setDaysSection: (daysSection: InformationSection) => void;
+  setPatchiDetailsSection: (patchiDetailsSection: PatchiInformationSection) => void;
   setPaksha: (paksha: PakshaId) => void;
   setPatchi: (patchi: PatchiSelection) => void;
   setMyPatchi: (myPatchi: PatchiSelection) => void;
@@ -61,6 +63,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       ...state,
       setView: (view) => updateState({ view }),
       setDaysSection: (daysSection) => updateState({ daysSection }),
+      setPatchiDetailsSection: (patchiDetailsSection) => updateState({ patchiDetailsSection }),
       setPaksha: (paksha) => updateState({ paksha }),
       setPatchi: (patchi) => updateState({ patchi }),
       setMyPatchi: (myPatchi) => updateState({ myPatchi }),

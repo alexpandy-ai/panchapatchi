@@ -3,8 +3,21 @@ import { BilingualText } from "./BilingualText";
 import { useLanguage, type AppLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
 import { useNavigation } from "../context/NavigationContext";
-import { MENU_ITEMS, pickBilingual, UI, type Bilingual } from "../utils/bilingual";
-import type { InformationSection } from "../utils/navigationState";
+import { MENU_ITEMS, pickBilingual, UI, type Bilingual, type AppMenuItem } from "../utils/bilingual";
+import { PATCHI_INFORMATION_GROUPS } from "../utils/patchiDetails";
+import type { InformationSection, PatchiInformationSection } from "../utils/navigationState";
+
+const MENU_WITH_PATCHI_GROUPS: AppMenuItem[] = MENU_ITEMS.map((item) =>
+  item.id === "patchiDetails"
+    ? {
+        ...item,
+        children: PATCHI_INFORMATION_GROUPS.map((group) => ({
+          id: group.id,
+          label: group.label,
+        })),
+      }
+    : item,
+);
 
 export type AppView =
   | "home"
@@ -139,7 +152,13 @@ export function LocationDetectButton() {
 }
 
 export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
-  const { daysSection, setView, setDaysSection } = useNavigation();
+  const {
+    daysSection,
+    patchiDetailsSection,
+    setView,
+    setDaysSection,
+    setPatchiDetailsSection,
+  } = useNavigation();
   const [isOpen, setIsOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
@@ -166,6 +185,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
         next.thithiSchedule = true;
       }
       if (activeView === "days") next.days = true;
+      if (activeView === "patchiDetails") next.patchiDetails = true;
       return next;
     });
   }, [isOpen, activeView]);
@@ -179,6 +199,9 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
     if (parentId === "days") {
       setView("days");
       setDaysSection(childId as InformationSection);
+    } else if (parentId === "patchiDetails") {
+      setView("patchiDetails");
+      setPatchiDetailsSection(childId as PatchiInformationSection);
     } else {
       onNavigate(childId as AppView);
     }
@@ -188,6 +211,9 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
   function childIsActive(parentId: string, childId: string) {
     if (parentId === "days") {
       return activeView === "days" && daysSection === childId;
+    }
+    if (parentId === "patchiDetails") {
+      return activeView === "patchiDetails" && patchiDetailsSection === childId;
     }
     return activeView === childId;
   }
@@ -230,7 +256,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
               </button>
             </div>
             <ul className="app-menu__list">
-              {MENU_ITEMS.map((item) => {
+              {MENU_WITH_PATCHI_GROUPS.map((item) => {
                 if (!item.children?.length) {
                   return (
                     <li key={item.id}>
@@ -331,11 +357,16 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
   );
 }
 
-export function viewTitle(view: AppView): Bilingual {
-  const parent = MENU_ITEMS.find((item) => item.id === view);
+export function viewTitle(view: AppView, patchiDetailsSection?: PatchiInformationSection): Bilingual {
+  if (view === "patchiDetails" && patchiDetailsSection) {
+    const group = PATCHI_INFORMATION_GROUPS.find((entry) => entry.id === patchiDetailsSection);
+    if (group) return group.label;
+  }
+
+  const parent = MENU_WITH_PATCHI_GROUPS.find((item) => item.id === view);
   if (parent) return parent.label;
 
-  for (const item of MENU_ITEMS) {
+  for (const item of MENU_WITH_PATCHI_GROUPS) {
     const child = item.children?.find((entry) => entry.id === view);
     if (child) return child.label;
   }

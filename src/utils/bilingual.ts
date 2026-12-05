@@ -135,6 +135,7 @@ export const UI = {
   paduPatchi: bi("படு பட்சி", "Padu Patchi"),
   patchiRelation: bi("பட்சி உறவு", "Patchi Relation"),
   patchiDetails: bi("பட்சி தகவல்", "Patchi Information"),
+  category: bi("வகை", "Category"),
   color: bi("நிறம்", "Color"),
   number: bi("எண்", "Number"),
   direction: bi("திசை", "Direction"),
@@ -319,6 +320,7 @@ export const MENU_ITEMS: AppMenuItem[] = [
   {
     id: "patchiDetails",
     label: UI.patchiDetails,
+    // Children come from PATCHI_INFORMATION_GROUPS in AppMenu.
   },
   {
     id: "status",

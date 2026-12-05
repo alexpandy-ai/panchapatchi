@@ -23,7 +23,11 @@ import { placeZoneLabel } from "./utils/placeClock";
 import "./index.css";
 
 export default function App() {
-  const { view: activeView, setView: setActiveView } = useNavigation();
+  const {
+    view: activeView,
+    patchiDetailsSection,
+    setView: setActiveView,
+  } = useNavigation();
   const [selectedDateTime, setSelectedDateTime] = useState(() => new Date());
   const [findPatchiQuery, setFindPatchiQuery] = useState<FindPatchiQuery | null>(null);
   const { coords } = useLocation();
@@ -49,7 +53,11 @@ export default function App() {
           </div>
           <h1>
             <BilingualText
-              text={activeView === "home" ? UI.appTitle : viewTitle(activeView)}
+              text={
+                activeView === "home"
+                  ? UI.appTitle
+                  : viewTitle(activeView, patchiDetailsSection)
+              }
             />
           </h1>
           <div className="header__nav">

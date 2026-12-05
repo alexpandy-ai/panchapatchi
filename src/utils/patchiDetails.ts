@@ -280,3 +280,98 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
     ],
   },
 ];
+
+export type PatchiInformationSection =
+  | "kiragam-panchabootham"
+  | "thinai-nilasoozhal"
+  | "unarvu-iyarkai"
+  | "niram-suvai"
+  | "paal-thisai"
+  | "thinai-deivam-siddhar"
+  | "pandavar-amman"
+  | "thodarpu-thirumal"
+  | "devar"
+  | "thiruthalam";
+
+export interface PatchiInformationGroup {
+  id: PatchiInformationSection;
+  label: Bilingual;
+  /** Category table ids from PATCHI_INFORMATION_TABLES, in display row order. */
+  categoryIds: readonly string[];
+}
+
+/**
+ * Menu groups for Patchi Information: mostly two categories per table; தேவர் alone;
+ * திருத்தலம் shows திருத்தலம் 2 then திருத்தலம் 1.
+ */
+export const PATCHI_INFORMATION_GROUPS: readonly PatchiInformationGroup[] = [
+  {
+    id: "kiragam-panchabootham",
+    label: bi("கிரகம் மற்றும் பஞ்சபூதம்", "Planet and five elements"),
+    categoryIds: ["kiragam", "panchabootham"],
+  },
+  {
+    id: "thinai-nilasoozhal",
+    label: bi("திணை மற்றும் நிலச்சூழல்", "Tinai and landscape"),
+    categoryIds: ["thinai", "nilasoozhal"],
+  },
+  {
+    id: "unarvu-iyarkai",
+    label: bi("உணர்வு உறுப்பு மற்றும் இயற்கைக் கூறு", "Sense organ and nature aspect"),
+    categoryIds: ["unarvu", "iyarkai"],
+  },
+  {
+    id: "niram-suvai",
+    label: bi("நிறம் மற்றும் சுவை", "Colour and taste"),
+    categoryIds: ["niram", "suvai"],
+  },
+  {
+    id: "paal-thisai",
+    label: bi("உணவு மற்றும் திசை", "Food and direction"),
+    categoryIds: ["paal", "thisai"],
+  },
+  {
+    id: "thinai-deivam-siddhar",
+    label: bi("திணைத் தெய்வம் மற்றும் சித்தர்கள்", "Tinai deity and siddhars"),
+    categoryIds: ["thinai-deivam", "siddhar"],
+  },
+  {
+    id: "pandavar-amman",
+    label: bi("பாண்டவர்கள் மற்றும் காவல் தெய்வங்கள்", "Pandavas and guardian deities"),
+    categoryIds: ["pandavar", "amman"],
+  },
+  {
+    id: "thodarpu-thirumal",
+    label: bi("தெய்வங்கள் மற்றும் திருமால் வடிவங்கள்", "Deities and Thirumal forms"),
+    categoryIds: ["thodarpu", "thirumal"],
+  },
+  {
+    id: "devar",
+    label: bi("தேவர்கள்", "Devas"),
+    categoryIds: ["devar"],
+  },
+  {
+    id: "thiruthalam",
+    label: bi("திருத்தலம்", "Sacred place"),
+    categoryIds: ["thiruthalam-2", "thiruthalam-1"],
+  },
+];
+
+export function getPatchiInformationGroup(
+  section: PatchiInformationSection,
+): PatchiInformationGroup {
+  return (
+    PATCHI_INFORMATION_GROUPS.find((group) => group.id === section) ?? PATCHI_INFORMATION_GROUPS[0]
+  );
+}
+
+export function getPatchiInformationCategories(
+  section: PatchiInformationSection,
+): readonly PatchiInformationTable[] {
+  const group = getPatchiInformationGroup(section);
+  return group.categoryIds.map((id) => {
+    const table = PATCHI_INFORMATION_TABLES.find((entry) => entry.id === id);
+    if (!table) throw new Error(`Missing Patchi Information category: ${id}`);
+    return table;
+  });
+}
