@@ -2559,23 +2559,53 @@ body {
   white-space: nowrap;
 }
 
+.days-view .sheet-table.thithi-patchi-table {
+  width: 100%;
+  min-width: 0;
+  max-width: 28rem;
+  table-layout: fixed;
+}
+
+.days-view .sheet-table.thithi-patchi-table th,
+.days-view .sheet-table.thithi-patchi-table td {
+  text-align: left;
+  vertical-align: middle;
+  padding: 0.55rem 0.65rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .thithi-patchi-table__thithi {
   font-size: 0.88rem;
   line-height: 1.35;
-  text-align: left;
-  vertical-align: middle;
+  width: 68%;
+}
+
+.thithi-patchi-table__naal {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  width: 32%;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .thithi-patchi-table__thithi-list {
   display: block;
 }
 
-.thithi-patchi-table__meta {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.78em;
-  color: var(--muted);
-  font-weight: 600;
+@media (max-width: 767px) {
+  .days-view .sheet-table.thithi-patchi-table {
+    max-width: 100%;
+  }
+
+  .days-view .sheet-table.thithi-patchi-table th,
+  .days-view .sheet-table.thithi-patchi-table td {
+    padding: 0.45rem 0.5rem;
+  }
+
+  .thithi-patchi-table__naal {
+    white-space: normal;
+  }
 }
 
 .days-view__natchathira-patchi-card {

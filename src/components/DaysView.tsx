@@ -27,7 +27,6 @@ import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
 import { NATCHATHIRA_PATCHI_GRID } from "../utils/natchathiraPatchi";
 import {
   THITHI_PATCHI_BY_PAKSHA,
-  getThithiPlanetDay,
   type ThithiPakshaGroup,
 } from "../utils/thithiPatchi";
 import { getCurrentThithiPosition, isCurrentThithiRow } from "../utils/thithi";
@@ -139,24 +138,24 @@ function ThithiPakshaTable({
               <th>
                 <BilingualText text={UI.thithi} />
               </th>
+              <th>
+                <BilingualText text={UI.naal} />
+              </th>
             </tr>
           </thead>
           <tbody>
             {groups.map((group, groupIndex) => {
               const isGroupCurrent = highlightPaksha && currentThithi.groupIndex === groupIndex;
+              const cellClass = isGroupCurrent
+                ? "thithi-patchi-table__cell--current"
+                : undefined;
 
               return (
                 <tr
                   key={`${pakshaId}-${group.thithis[0].en}`}
                   className={isGroupCurrent ? "thithi-patchi-table__row--current" : undefined}
                 >
-                  <td
-                    className={
-                      isGroupCurrent
-                        ? "thithi-patchi-table__thithi thithi-patchi-table__cell--current"
-                        : "thithi-patchi-table__thithi"
-                    }
-                  >
+                  <td className={["thithi-patchi-table__thithi", cellClass].filter(Boolean).join(" ")}>
                     <span className="thithi-patchi-table__thithi-list">
                       {group.thithis.map((thithi, thithiIndex) => {
                         const isCurrent =
@@ -183,11 +182,9 @@ function ThithiPakshaTable({
                         );
                       })}
                     </span>
-                    <span className="thithi-patchi-table__meta">
-                      <BilingualText text={group.planet} block={false} />
-                      <span aria-hidden="true"> · </span>
-                      <BilingualText text={getThithiPlanetDay(group.planet)} block={false} />
-                    </span>
+                  </td>
+                  <td className={["thithi-patchi-table__naal", cellClass].filter(Boolean).join(" ")}>
+                    <BilingualText text={group.athikaraDisplayDay} />
                   </td>
                 </tr>
               );
