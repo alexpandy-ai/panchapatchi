@@ -4,6 +4,7 @@ import { BilingualText } from "./BilingualText";
 
 import { JamamAntharaDialog } from "./JamamAntharaDialog";
 import { NaalDialog } from "./NaalDialog";
+import { RulingAntharaCard } from "./RulingAntharaCard";
 import { InlineEmojiLabel } from "./InlineEmojiLabel";
 import { PatchiFilterChips } from "./PatchiPickerBlock";
 import type { NaalActivitySelection } from "./JamamSegmentsPanel";
@@ -184,6 +185,9 @@ export function PatchiStatusView({
 
   /** Pending, unnamed sector, out of range or error: no thithi is assigned; Thithi Details shows the same state. */
   const homeThithiUnresolved = isHome && homeNightThithi === null;
+  const rulingThithiPending =
+    homeThithiUnresolved &&
+    (daily == null || daily.status === "locating" || daily.status === "pending");
   const homeUnresolvedLabel =
     daily?.status === "locating"
       ? LOCATION_DISPLAY.detecting
@@ -899,7 +903,12 @@ export function PatchiStatusView({
 
       </section>
 
-
+      {isHome ? (
+        <RulingAntharaCard
+          nightThithi={homeThithiUnresolved ? null : homeNightThithi}
+          pending={rulingThithiPending}
+        />
+      ) : null}
 
       {!(isHome && !showHomeJamamValue) && !homeThithiUnresolved && !currentJamamActivity && (
 

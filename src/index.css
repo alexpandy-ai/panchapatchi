@@ -3521,6 +3521,130 @@ body {
   }
 }
 
+/* Home: bird ruling in the current Antharam. The colour sits behind the bird;
+   the emoji keeps its own colours (no filter). */
+.ruling-anthara-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--bg);
+}
+
+.ruling-anthara-card__title {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ruling-anthara-card__body {
+  min-width: 0;
+}
+
+.ruling-anthara-card__bird {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.55rem;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.85rem;
+}
+
+.ruling-anthara-card__bird--plain {
+  background: var(--color-paper);
+  color: var(--ink);
+  border-style: dashed;
+  border-color: var(--color-line-strong);
+}
+
+.ruling-anthara-card__icon {
+  flex: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  filter: none;
+}
+
+.ruling-anthara-card__name {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ruling-anthara-card__name--missing-number {
+  flex-wrap: wrap;
+}
+
+.ruling-anthara-card__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ruling-anthara-card__number {
+  flex: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.ruling-anthara-card__number--missing {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ruling-anthara-card__status {
+  margin: 0.45rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.ruling-anthara-card__body > .ruling-anthara-card__status:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 767px) {
+  .ruling-anthara-card {
+    padding: 0.7rem 0.65rem;
+    border-radius: 0.65rem;
+  }
+
+  .ruling-anthara-card__title {
+    font-size: 0.95rem;
+  }
+
+  .ruling-anthara-card__bird {
+    padding: 0.55rem 0.7rem;
+  }
+
+  .ruling-anthara-card__icon {
+    font-size: 1.6rem;
+  }
+
+  .ruling-anthara-card__name,
+  .ruling-anthara-card__number {
+    font-size: 1.05rem;
+  }
+}
+
 /* —— Shared datetime form grid (Home + Find Patchi): explicit areas, no clip/overlap —— */
 .datetime-card--form-grid {
   max-width: 100%;

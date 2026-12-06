@@ -134,6 +134,8 @@ export const UI = {
   thozhil: bi("தொழில்", "Thozhil"),
   athikaraPatchi: bi("அதிகார பட்சி", "Athikara Patchi"),
   paduPatchi: bi("படு பட்சி", "Padu Patchi"),
+  rulingAntharaPatchi: bi("அரசுப் பட்சி", "Ruling Anthara Patchi"),
+  unavailable: bi("கிடைக்கவில்லை", "Unavailable"),
   patchiRelation: bi("பட்சி உறவு", "Patchi Relation"),
   patchiDetails: bi("பட்சி தகவல்", "Patchi Information"),
   category: bi("வகை", "Category"),

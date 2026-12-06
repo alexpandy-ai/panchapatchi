@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "ship": "node scripts/post-task-deploy.mjs",
-    "test": "npx --yes tsx --test src/utils/nextMorningThithi.test.ts src/utils/kolkataCivil.test.ts src/thithiCalendar/calendar.test.ts src/thithiCalendar/dailyThithi.test.ts src/utils/thithiSchedule.test.ts src/utils/findPatchi.test.ts src/utils/homeSchedule.test.ts src/utils/patchiDetails.test.ts src/utils/morningSun.test.ts src/utils/placeClock.test.ts src/components/sheetPickerStyles.test.ts src/components/birdScheduleStyles.test.ts",
+    "test": "npx --yes tsx --test src/utils/nextMorningThithi.test.ts src/utils/kolkataCivil.test.ts src/thithiCalendar/calendar.test.ts src/thithiCalendar/dailyThithi.test.ts src/utils/thithiSchedule.test.ts src/utils/findPatchi.test.ts src/utils/homeSchedule.test.ts src/utils/rulingAntharaPatchi.test.ts src/utils/patchiDetails.test.ts src/utils/morningSun.test.ts src/utils/placeClock.test.ts src/components/sheetPickerStyles.test.ts src/components/birdScheduleStyles.test.ts",
     "cap:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android",
     "android:apk": "npm run cap:sync && node scripts/build-android-apk.mjs"
