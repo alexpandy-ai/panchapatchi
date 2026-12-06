@@ -17,79 +17,46 @@ interface RulingAntharaCardProps {
   pending: boolean;
 }
 
-function RulingBirdValue({ model }: { model: Extract<RulingAntharaCardModel, { kind: "bird" }> }) {
-  const emoji = patchiEmoji(model.bird);
-  const painted = model.color?.status === "ready" ? model.color : null;
-  const style = painted
-    ? { backgroundColor: painted.background, color: painted.text }
-    : undefined;
-
-  return (
-    <>
-      <div
-        className={[
-          "ruling-anthara-card__bird",
-          painted ? "" : "ruling-anthara-card__bird--plain",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        style={style}
-      >
-        {emoji ? (
-          <span className="ruling-anthara-card__icon" aria-hidden="true">
-            {emoji}
-          </span>
-        ) : null}
-        <span
-          className={[
-            "ruling-anthara-card__name",
-            model.number == null ? "ruling-anthara-card__name--missing-number" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          <span className="ruling-anthara-card__label">
-            <BilingualText text={patchiLabelBilingual(model.bird)} />
-          </span>
-          <span
-            className={[
-              "ruling-anthara-card__number",
-              model.number == null ? "ruling-anthara-card__number--missing" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            {model.number != null ? model.number : <BilingualText text={UI.unavailable} />}
-          </span>
-        </span>
-      </div>
-      {painted ? null : (
-        <p className="ruling-anthara-card__status">
-          <BilingualText text={UI.color} block={false} />
-          {" · "}
-          <BilingualText text={UI.unavailable} block={false} />
-        </p>
-      )}
-    </>
-  );
-}
-
-function RulingCardBody({ model }: { model: RulingAntharaCardModel }) {
+function RulingBadgeFace({ model }: { model: RulingAntharaCardModel }) {
   switch (model.kind) {
     case "pending":
-      return (
-        <p className="ruling-anthara-card__status">
-          <BilingualText text={TD.computing} />
-        </p>
-      );
+      return <BilingualText text={TD.computing} />;
     case "unavailable":
+      return <BilingualText text={UI.unavailable} />;
+    case "bird": {
+      const emoji = patchiEmoji(model.bird);
       return (
-        <p className="ruling-anthara-card__status">
-          <BilingualText text={UI.unavailable} />
-        </p>
+        <>
+          {emoji ? (
+            <span className="ruling-anthara-badge__icon" aria-hidden="true">
+              {emoji}
+            </span>
+          ) : null}
+          <span className="ruling-anthara-badge__name">
+            <span className="ruling-anthara-badge__label">
+              <BilingualText text={patchiLabelBilingual(model.bird)} />
+            </span>
+            <span
+              className={[
+                "ruling-anthara-badge__number",
+                model.number == null ? "ruling-anthara-badge__number--missing" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {model.number != null ? model.number : <BilingualText text={UI.unavailable} />}
+            </span>
+          </span>
+          {model.color?.status === "ready" ? null : (
+            <span className="ruling-anthara-badge__color-missing">
+              <BilingualText text={UI.color} block={false} />
+              {" · "}
+              <BilingualText text={UI.unavailable} block={false} />
+            </span>
+          )}
+        </>
       );
-    case "bird":
-      return <RulingBirdValue model={model} />;
+    }
     default: {
       const unreachable: never = model;
       return unreachable;
@@ -98,11 +65,12 @@ function RulingCardBody({ model }: { model: RulingAntharaCardModel }) {
 }
 
 /**
- * Home card for the bird ruling in the current Antharam.
+ * Chip-sized live result for the bird ruling in the current Antharam.
+ * It sits in the home chip grid and is not one of the selectable bird chips.
  * The moment is the live clock; jamam boundaries use the configured place.
  * Pirai and Thithi are whatever Home is showing.
  */
-export function RulingAntharaCard({ nightThithi, pending }: RulingAntharaCardProps) {
+export function RulingAntharaBadge({ nightThithi, pending }: RulingAntharaCardProps) {
   const { coords } = useLocation();
   const lat = coords?.lat ?? null;
   const lng = coords?.lng ?? null;
@@ -134,19 +102,27 @@ export function RulingAntharaCard({ nightThithi, pending }: RulingAntharaCardPro
   }, [pending, nightThithi, lat, lng]);
 
   const model = rulingAntharaCardModel({ pending, nightThithi, moment, coords });
+  const painted = model.kind === "bird" && model.color?.status === "ready" ? model.color : null;
 
   return (
-    <section
-      className="ruling-anthara-card"
-      aria-labelledby="ruling-anthara-title"
+    <div
+      className={[
+        "ruling-anthara-badge",
+        painted ? "ruling-anthara-badge--painted" : "ruling-anthara-badge--plain",
+      ].join(" ")}
+      style={
+        painted
+          ? { backgroundColor: painted.background, color: painted.text }
+          : undefined
+      }
+      role="status"
+      aria-live="polite"
       aria-busy={model.kind === "pending"}
     >
-      <h2 id="ruling-anthara-title" className="ruling-anthara-card__title">
+      <span className="visually-hidden">
         <BilingualText text={UI.rulingAntharaPatchi} />
-      </h2>
-      <div className="ruling-anthara-card__body" aria-live="polite">
-        <RulingCardBody model={model} />
-      </div>
-    </section>
+      </span>
+      <RulingBadgeFace model={model} />
+    </div>
   );
 }

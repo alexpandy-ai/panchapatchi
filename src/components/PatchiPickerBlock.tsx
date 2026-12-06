@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { BilingualText } from "./BilingualText";
 
@@ -56,6 +56,11 @@ interface PatchiFilterChipsProps {
   mobileSplit?: boolean;
   /** Show bird name only (no emoji) in chip labels. */
   hideEmoji?: boolean;
+  /**
+   * Extra grid cell after the bird chips. Home uses this for the ruling badge,
+   * which is not a selectable chip.
+   */
+  trailing?: ReactNode;
 }
 
 function PatchiFilterChipButton({
@@ -90,6 +95,7 @@ export function PatchiFilterChips({
   ariaLabel,
   mobileSplit = false,
   hideEmoji = false,
+  trailing = null,
 }: PatchiFilterChipsProps) {
   const allChip = includeAll ? (
     <button
@@ -134,6 +140,7 @@ export function PatchiFilterChips({
             />
           ))}
           {allChip}
+          {trailing}
         </div>
       </div>
     );
@@ -155,6 +162,7 @@ export function PatchiFilterChips({
         />
       ))}
       {allChip}
+      {trailing}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { BilingualText } from "./BilingualText";
 
 import { JamamAntharaDialog } from "./JamamAntharaDialog";
 import { NaalDialog } from "./NaalDialog";
-import { RulingAntharaCard } from "./RulingAntharaCard";
+import { RulingAntharaBadge } from "./RulingAntharaCard";
 import { InlineEmojiLabel } from "./InlineEmojiLabel";
 import { PatchiFilterChips } from "./PatchiPickerBlock";
 import type { NaalActivitySelection } from "./JamamSegmentsPanel";
@@ -574,6 +574,12 @@ export function PatchiStatusView({
                 includeAll={false}
                 hideEmoji
                 ariaLabel={`${UI.myPatchi.ta} ${UI.myPatchi.en}`}
+                trailing={
+                  <RulingAntharaBadge
+                    nightThithi={homeThithiUnresolved ? null : homeNightThithi}
+                    pending={rulingThithiPending}
+                  />
+                }
               />
             </div>
 
@@ -902,13 +908,6 @@ export function PatchiStatusView({
         ) : null}
 
       </section>
-
-      {isHome ? (
-        <RulingAntharaCard
-          nightThithi={homeThithiUnresolved ? null : homeNightThithi}
-          pending={rulingThithiPending}
-        />
-      ) : null}
 
       {!(isHome && !showHomeJamamValue) && !homeThithiUnresolved && !currentJamamActivity && (
 
