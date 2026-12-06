@@ -48,7 +48,8 @@ export type AppView =
   | "thithiDetails"
   | "days"
   | "patchiDetails"
-  | "sunrise";
+  | "sunrise"
+  | "login";
 
 interface AppMenuProps {
   activeView: AppView;

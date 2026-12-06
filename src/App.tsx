@@ -15,6 +15,7 @@ import { ThithiDetailsView } from "./components/ThithiDetailsView";
 import { ThithiScheduleView } from "./components/ThithiScheduleView";
 import { FindPatchiView, type FindPatchiQuery } from "./components/FindPatchiView";
 import { PatchiStatusView } from "./components/PatchiStatusView";
+import { LoginView } from "./components/LoginView";
 import { SunriseView } from "./components/SunriseView";
 import { TimeTableView } from "./components/TimeTableView";
 import { useLocation } from "./context/LocationContext";
@@ -77,7 +78,8 @@ export default function App() {
         activeView !== "thithiSchedule" &&
         activeView !== "days" &&
         activeView !== "patchiDetails" &&
-        activeView !== "sunrise" && (
+        activeView !== "sunrise" &&
+        activeView !== "login" && (
         <DateTimeCard
           value={selectedDateTime}
           onChange={setSelectedDateTime}
@@ -93,7 +95,7 @@ export default function App() {
       )}
 
       <main className="content">
-        {zoneLabel ? (
+        {zoneLabel && activeView !== "login" ? (
           <p className="place-zone-note">
             <BilingualText text={placeZoneNote(zoneLabel)} />
           </p>
@@ -125,6 +127,8 @@ export default function App() {
         {activeView === "patchiDetails" && <PatchiDetailsSection />}
 
         {activeView === "sunrise" && <SunriseView selectedDateTime={selectedDateTime} />}
+
+        {activeView === "login" && <LoginView />}
       </main>
     </div>
   );

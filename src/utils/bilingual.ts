@@ -81,6 +81,27 @@ export const UI = {
   status: bi("நிலை", "Status"),
   home: bi("முகப்பு", "Home"),
   refreshPage: bi("புதுப்பி", "Refresh"),
+  signIn: bi("உள்நுழை", "Sign in"),
+  signOut: bi("வெளியேறு", "Sign out"),
+  goHome: bi("முகப்புக்குச் செல்", "Go to Home"),
+  email: bi("மின்னஞ்சல்", "Email"),
+  password: bi("கடவுச்சொல்", "Password"),
+  showPassword: bi("கடவுச்சொல்லைக் காட்டு", "Show password"),
+  hidePassword: bi("கடவுச்சொல்லை மறை", "Hide password"),
+  showPasswordShort: bi("காட்டு", "Show"),
+  hidePasswordShort: bi("மறை", "Hide"),
+  signInLead: bi(
+    "தொடர மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும்.",
+    "Enter your email and password to continue.",
+  ),
+  emailRequired: bi("மின்னஞ்சலை உள்ளிடவும்.", "Enter an email address."),
+  emailInvalid: bi("சரியான மின்னஞ்சலை உள்ளிடவும்.", "Enter a valid email address."),
+  passwordRequired: bi("கடவுச்சொல்லை உள்ளிடவும்.", "Enter a password."),
+  passwordShort: bi(
+    "கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.",
+    "Use at least 8 characters.",
+  ),
+  signedInAs: bi("நீங்கள் உள்நுழைந்துள்ளீர்கள்", "You are signed in"),
   dayTime: bi("பகல் நேரம்", "Day time"),
   nightTime: bi("இரவு நேரம்", "Night time"),
   today: bi("இன்று", "Today"),
@@ -298,6 +319,10 @@ export const MENU_ITEMS: AppMenuItem[] = [
   {
     id: "home",
     label: bi("முகப்பு", "Home"),
+  },
+  {
+    id: "login",
+    label: UI.signIn,
   },
   {
     id: "thithiSchedule",
