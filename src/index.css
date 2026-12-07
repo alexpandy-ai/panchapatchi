@@ -1944,6 +1944,10 @@ body {
 }
 
 .header h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   margin: 0;
   font-size: clamp(1.05rem, 2.4vw, 1.85rem);
   font-weight: 700;
@@ -1953,6 +1957,27 @@ body {
   min-width: 0;
   overflow-wrap: break-word;
   word-break: normal;
+}
+
+.header__app-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 0.55rem;
+}
+
+.header__app-icon img {
+  width: 132%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 1;
+}
+
+.header__title {
+  min-width: 0;
 }
 
 .header__toolbar>h1 {
@@ -4911,6 +4936,11 @@ th .bilingual .bi-en,
   .header__toolbar>h1 {
     font-size: clamp(0.92rem, 3.8vw, 1.15rem);
     line-height: 1.15;
+  }
+
+  .header__app-icon {
+    width: 2.35rem;
+    height: 2.35rem;
   }
 
   .datetime-card,
