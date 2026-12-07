@@ -54,14 +54,16 @@ export default function App() {
             <LocationDetectButton />
           </div>
           <h1>
-            <span className="header__app-icon" aria-hidden="true">
-              <img
-                src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
-                alt=""
-                width={180}
-                height={180}
-              />
-            </span>
+            {activeView === "home" ? (
+              <span className="header__app-icon" aria-hidden="true">
+                <img
+                  src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
+                  alt=""
+                  width={180}
+                  height={180}
+                />
+              </span>
+            ) : null}
             <BilingualText
               className="header__title"
               text={
