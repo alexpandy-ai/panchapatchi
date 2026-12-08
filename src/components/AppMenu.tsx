@@ -35,6 +35,10 @@ const MENU_WITH_PATCHI_GROUPS: AppMenuItem[] = MENU_ITEMS.map((item) =>
             id: section.id,
             label: section.label,
           })),
+          {
+            id: "activities",
+            label: UI.activitiesByTime,
+          },
         ],
       }
     : item,
@@ -49,7 +53,8 @@ export type AppView =
   | "days"
   | "patchiDetails"
   | "sunrise"
-  | "login";
+  | "login"
+  | "activities";
 
 interface AppMenuProps {
   activeView: AppView;
@@ -206,7 +211,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
       if (activeView === "thithiSchedule" || activeView === "thithiDetails") {
         next.thithiSchedule = true;
       }
-      if (activeView === "days" || activeView === "patchiDetails") {
+      if (activeView === "days" || activeView === "patchiDetails" || activeView === "activities") {
         next.patchiDetails = true;
       }
       return next;
@@ -220,7 +225,9 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
 
   function selectChild(parentId: string, childId: string) {
     if (parentId === "patchiDetails") {
-      if (isPatchiInformationLinkedSection(childId)) {
+      if (childId === "activities") {
+        setView("activities");
+      } else if (isPatchiInformationLinkedSection(childId)) {
         setView("days");
         setDaysSection(childId);
       } else {
@@ -235,6 +242,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
 
   function childIsActive(parentId: string, childId: string) {
     if (parentId === "patchiDetails") {
+      if (childId === "activities") return activeView === "activities";
       if (isPatchiInformationLinkedSection(childId)) {
         return activeView === "days" && daysSection === childId;
       }
@@ -387,6 +395,8 @@ export function viewTitle(
   patchiDetailsSection?: PatchiInformationSection,
   daysSection?: InformationSection,
 ): Bilingual {
+  if (view === "activities") return UI.traditionNotes;
+
   if (view === "patchiDetails" && patchiDetailsSection) {
     const menu = PATCHI_INFORMATION_MENUS.find((entry) => entry.id === patchiDetailsSection);
     if (menu) return menu.label;

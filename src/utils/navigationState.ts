@@ -35,6 +35,7 @@ const APP_VIEWS: AppView[] = [
   "patchiDetails",
   "sunrise",
   "login",
+  "activities",
 ];
 
 const INFORMATION_SECTIONS: InformationSection[] = [

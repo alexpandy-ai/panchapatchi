@@ -181,6 +181,21 @@ export const UI = {
   naalTime: bi("நேரம்", "Time"),
   patchiThozhilMatrix: bi("அனைத்து பட்சி — ஜாமம் தொழில்", "All patchi — jamam thozhil"),
   patchiColumn: bi("பட்சி", "Patchi"),
+  activitiesByTime: bi("செய்யத்தக்க காரியங்கள்", "Activities by Time"),
+  traditionNotes: bi("பஞ்சபட்சி மரபுக் குறிப்புகள்", "Panchapatchi tradition notes"),
+  happeningNow: bi("இப்போது", "Now"),
+  liveClock: bi("நேரடி", "Live"),
+  previewClock: bi("முன்னோட்டம்", "Preview"),
+  taskSearch: bi("பணியைத் தேடு", "Search tasks"),
+  taskSearchPlaceholder: bi("வங்கிக் கணக்கு தொடங்குதல்", "Bank account opening"),
+  assignedActivity: bi("ஒதுக்கப்பட்ட செயல்", "Assigned activity"),
+  nextAntharam: bi("அடுத்த அந்தரம்", "Next Antharam"),
+  noMatchingTask: bi("பொருந்தும் பணி இல்லை.", "No matching task."),
+  noNextAntharam: bi(
+    "இந்த அட்டவணையில் இந்தப் பட்சிக்கு அடுத்த அந்தரம் இல்லை.",
+    "No later Antharam for this bird in the schedule.",
+  ),
+  rulingBirdInAntharam: bi("இந்த அந்தரத்தின் அரசுப் பட்சி", "Ruling bird in this Antharam"),
 } as const;
 
 /** One-line note that every time shown is on the selected place's clock, e.g. `Europe/London · GMT+1`. */

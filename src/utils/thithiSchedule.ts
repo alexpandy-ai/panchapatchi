@@ -219,6 +219,55 @@ export type ThithiScheduleBirdNow =
       segmentIndex: number;
     };
 
+function openBirdJamamAnthara(input: {
+  pakshaId: PakshaId;
+  activityWeekday: number;
+  bird: ThithiScheduleBird;
+  jamamSlot: JamamSlot;
+  allJamamSlots: JamamSlot[];
+  coords: GeoCoords | null;
+  nightThithi?: ThithiPatchiEntry;
+  activityWeekdayOf: ActivityWeekdayResolver;
+}) {
+  const { yama, period } = yamaFromJamamIndex(input.jamamSlot.index);
+  const jamamActivity = thithiScheduleBirdActivity(
+    input.pakshaId,
+    input.activityWeekday,
+    yama,
+    period,
+    input.bird,
+  );
+  const antharaClick = buildJamamAntharaClick({
+    period,
+    pakshaId: input.pakshaId,
+    weekday: input.activityWeekday,
+    jamamInstant: input.jamamSlot.start,
+    coords: input.coords,
+    allJamamSlots: input.allJamamSlots,
+    nightThithi: input.nightThithi,
+    activityWeekdayOf: input.activityWeekdayOf,
+  });
+  const matrix = getPatchiAntharaMatrix(
+    input.jamamSlot.start,
+    input.jamamSlot.end,
+    antharaClick.getActivitySlots,
+    input.jamamSlot.index,
+    ALTERNATE_ANTHARA_SEGMENT_COUNT,
+    antharaClick.matrixOptions,
+  );
+  return { yama, period, jamamActivity, antharaClick, matrix };
+}
+
+function birdSegmentActivity(
+  matrix: PatchiAntharaMatrix,
+  bird: ThithiScheduleBird,
+  segmentIndex: number,
+): string | null {
+  const wanted = patchiBaseName(bird);
+  const raw = matrix.rows.find((row) => patchiBaseName(row.patchi) === wanted)?.activities[segmentIndex];
+  return raw && raw !== "—" ? raw : null;
+}
+
 /**
  * The clicked bird's active jamam and antharam on the Thithi Schedule for a Pirai / thithi,
  * using the sunrise-to-sunrise cycle containing `moment` (start-inclusive, end-exclusive).
@@ -229,54 +278,90 @@ export function thithiScheduleBirdNow(input: ThithiScheduleBirdNowInput): Thithi
   if (activityWeekday === null) return { status: "noScheduleRow" };
 
   const { jamamSlot, allJamamSlots } = thithiScheduleActiveJamam(moment, coords);
-  const { yama, period } = yamaFromJamamIndex(jamamSlot.index);
-  const jamamActivity = thithiScheduleBirdActivity(pakshaId, activityWeekday, yama, period, bird);
-
-  const antharaClick = buildJamamAntharaClick({
-    period,
+  const opened = openBirdJamamAnthara({
     pakshaId,
-    weekday: activityWeekday,
-    jamamInstant: jamamSlot.start,
-    coords,
+    activityWeekday,
+    bird,
+    jamamSlot,
     allJamamSlots,
+    coords,
     nightThithi,
     activityWeekdayOf,
   });
-  const matrix = getPatchiAntharaMatrix(
-    jamamSlot.start,
-    jamamSlot.end,
-    antharaClick.getActivitySlots,
-    jamamSlot.index,
-    ALTERNATE_ANTHARA_SEGMENT_COUNT,
-    antharaClick.matrixOptions,
-  );
   let segmentIndex = 0;
-  matrix.columns.forEach((column, index) => {
+  opened.matrix.columns.forEach((column, index) => {
     if (column.startTime.getTime() <= moment.getTime()) segmentIndex = index;
   });
-  const { start, end } = antharaSegmentWindow(matrix.columns, segmentIndex, jamamSlot.end);
-  const wanted = patchiBaseName(bird);
-  const raw = matrix.rows.find((row) => patchiBaseName(row.patchi) === wanted)?.activities[
-    segmentIndex
-  ];
+  const { start, end } = antharaSegmentWindow(opened.matrix.columns, segmentIndex, jamamSlot.end);
 
   return {
     status: "ok",
     activityWeekday,
     jamamSlot,
     allJamamSlots,
-    yama,
-    period,
-    jamamActivity,
+    yama: opened.yama,
+    period: opened.period,
+    jamamActivity: opened.jamamActivity,
     antharam: {
       index: segmentIndex + 1,
-      column: matrix.columns[segmentIndex],
+      column: opened.matrix.columns[segmentIndex],
       start,
       end,
-      activity: raw && raw !== "—" ? raw : null,
+      activity: birdSegmentActivity(opened.matrix, bird, segmentIndex),
     },
-    antharaClick,
-    matrix,
+    antharaClick: opened.antharaClick,
+    matrix: opened.matrix,
     segmentIndex,
   };
+}
+
+export interface ThithiScheduleAntharamSpan {
+  jamamIndex: number;
+  yama: number;
+  period: PeriodId;
+  /** 1-based antharam serial within the jamam. */
+  index: number;
+  start: Date;
+  end: Date;
+  activity: string | null;
+}
+
+/**
+ * Every Antharam in the sunrise-to-sunrise cycle that contains `moment`, for one bird.
+ * Each window is the same Jamam Antharam table Thithi Schedule → Schedule opens.
+ */
+export function thithiScheduleBirdAntharamSpans(
+  input: ThithiScheduleBirdNowInput,
+): { status: "noScheduleRow" } | { status: "ok"; spans: ThithiScheduleAntharamSpan[] } {
+  const { pakshaId, thithiNumber, bird, moment, coords, nightThithi, activityWeekdayOf } = input;
+  const activityWeekday = activityWeekdayOf(pakshaId, thithiNumber);
+  if (activityWeekday === null) return { status: "noScheduleRow" };
+
+  const { allJamamSlots } = thithiScheduleActiveJamam(moment, coords);
+  const spans: ThithiScheduleAntharamSpan[] = [];
+  for (const jamamSlot of allJamamSlots) {
+    const opened = openBirdJamamAnthara({
+      pakshaId,
+      activityWeekday,
+      bird,
+      jamamSlot,
+      allJamamSlots,
+      coords,
+      nightThithi,
+      activityWeekdayOf,
+    });
+    opened.matrix.columns.forEach((_column, segmentIndex) => {
+      const { start, end } = antharaSegmentWindow(opened.matrix.columns, segmentIndex, jamamSlot.end);
+      spans.push({
+        jamamIndex: jamamSlot.index,
+        yama: opened.yama,
+        period: opened.period,
+        index: segmentIndex + 1,
+        start,
+        end,
+        activity: birdSegmentActivity(opened.matrix, bird, segmentIndex),
+      });
+    });
+  }
+  return { status: "ok", spans };
 }

@@ -15,6 +15,7 @@ import { ThithiDetailsView } from "./components/ThithiDetailsView";
 import { ThithiScheduleView } from "./components/ThithiScheduleView";
 import { FindPatchiView, type FindPatchiQuery } from "./components/FindPatchiView";
 import { PatchiStatusView } from "./components/PatchiStatusView";
+import { ActivityTasksView } from "./components/ActivityTasksView";
 import { LoginView } from "./components/LoginView";
 import { SunriseView } from "./components/SunriseView";
 import { TimeTableView } from "./components/TimeTableView";
@@ -90,7 +91,8 @@ export default function App() {
         activeView !== "days" &&
         activeView !== "patchiDetails" &&
         activeView !== "sunrise" &&
-        activeView !== "login" && (
+        activeView !== "login" &&
+        activeView !== "activities" && (
         <DateTimeCard
           value={selectedDateTime}
           onChange={setSelectedDateTime}
@@ -140,6 +142,8 @@ export default function App() {
         {activeView === "sunrise" && <SunriseView selectedDateTime={selectedDateTime} />}
 
         {activeView === "login" && <LoginView />}
+
+        {activeView === "activities" && <ActivityTasksView />}
       </main>
     </div>
   );

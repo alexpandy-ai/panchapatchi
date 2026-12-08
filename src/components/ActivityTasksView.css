@@ -1,0 +1,260 @@
+.activity-tasks {
+  display: grid;
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.35rem;
+}
+
+.activity-tasks__kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.activity-tasks__controls,
+.activity-tasks__summary,
+.activity-tasks__search,
+.activity-tasks__hit,
+.activity-tasks__group {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--bg-card);
+}
+
+.activity-tasks__controls,
+.activity-tasks__summary,
+.activity-tasks__search {
+  padding: 0.8rem 0.85rem;
+}
+
+.activity-tasks .patchi-filter-chips {
+  padding: 0.35rem 0 0;
+  gap: 0.4rem;
+}
+
+.activity-tasks .patchi-submenu__btn {
+  flex: 1 1 7.2rem;
+  font-size: 0.95rem;
+}
+
+.activity-tasks__when {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.activity-tasks__field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.activity-tasks__field span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.activity-tasks__field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--touch-min);
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--color-field);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.activity-tasks__field input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.activity-tasks__now-btn {
+  min-height: var(--touch-min);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.activity-tasks__now-btn[aria-pressed="true"] {
+  background: var(--chip-active-bg);
+  border-color: var(--chip-active-border);
+  color: var(--chip-active-text);
+}
+
+.activity-tasks__mode,
+.activity-tasks__context,
+.activity-tasks__ruling,
+.activity-tasks__miss,
+.activity-tasks__empty {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.activity-tasks__bird,
+.activity-tasks__activity {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.activity-tasks__activity {
+  margin-top: 0.2rem;
+}
+
+.activity-tasks__window {
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.activity-tasks__search-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.activity-tasks__search input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--touch-min);
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--color-field);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.activity-tasks__search input:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.activity-tasks__hits {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.activity-tasks__hit {
+  padding: 0.75rem 0.85rem;
+}
+
+.activity-tasks__hit h3,
+.activity-tasks__group h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.activity-tasks__hit p {
+  margin: 0.35rem 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.activity-tasks__groups {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.activity-tasks__group {
+  padding: 0.8rem 0.9rem 0.9rem;
+}
+
+.activity-tasks__group--now {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.activity-tasks__group[data-tone="rule"] {
+  background: #dcefdc;
+}
+
+.activity-tasks__group[data-tone="eat"] {
+  background: #dbe9fb;
+}
+
+.activity-tasks__group[data-tone="walk"] {
+  background: #fdeec9;
+}
+
+.activity-tasks__group[data-tone="sleep"] {
+  background: #e9e0fa;
+}
+
+.activity-tasks__group[data-tone="die"] {
+  background: #fbdcd8;
+}
+
+.activity-tasks__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.activity-tasks__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.7rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--color-on-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.activity-tasks__list {
+  margin: 0.45rem 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.activity-tasks__list li {
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 720px) {
+  .activity-tasks__when {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .activity-tasks__groups {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .activity-tasks__group--now {
+    grid-column: 1 / -1;
+  }
+}
