@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BilingualText } from "./BilingualText";
 
@@ -11,6 +11,7 @@ import type { NaalActivitySelection } from "./JamamSegmentsPanel";
 
 import { useLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
+import { useHomeSelection } from "../context/HomeSelectionContext";
 import { useNavigation } from "../context/NavigationContext";
 
 import type { PakshaData } from "../types";
@@ -59,7 +60,7 @@ import {
 
 import { derivePatchiStatusFromSchedule } from "../utils/patchi";
 
-import { LOCATION_DISPLAY, type GeoCoords } from "../utils/location";
+import { LOCATION_DISPLAY } from "../utils/location";
 import type { PakshaId } from "../utils/paksha";
 import { placeWeekday } from "../utils/placeClock";
 import {
@@ -67,6 +68,7 @@ import {
   getThithiPatchiEntryForThithiNumber,
   logAntharaThithiDebug,
   resolveNextMorningThithiContext,
+  type ThithiPatchiEntry,
 } from "../utils/thithi";
 import { homeDayFacts, scheduleForHomeChip } from "../utils/homeSchedule";
 import { masterActivityWeekday } from "../utils/scheduleMaster";
@@ -82,18 +84,34 @@ import {
 import { useDailyThithi } from "../thithiCalendar/useDailyThithi";
 import "../thithiCalendar/thithiCalendar.css";
 
+export interface HomeReading {
+  bird: (typeof PATCHI_ORDER)[number] | null;
+  nightThithi: ThithiPatchiEntry | null;
+  antharamActivity: string | null;
+  antharamEnd: Date | null;
+}
+
 interface PatchiStatusViewProps {
   selectedDateTime: Date;
   /** Excel sheet data — required for Status; unused on Home. */
   data?: Record<PakshaId, PakshaData | null>;
   /** Home: compact thithi/athikara line and date-based paksha only. Status: full layout. */
   variant?: "home" | "status";
+  /**
+   * Activities by Time: keep Jamam and Antharam visible for the selected chip,
+   * or for அதிகார பட்சி when no chip is chosen.
+   */
+  showBirdSchedule?: boolean;
+  /** Reports the bird and Antharam the Home block is showing. */
+  onHomeReading?: (reading: HomeReading) => void;
 }
 
 export function PatchiStatusView({
   selectedDateTime,
   data,
   variant = "status",
+  showBirdSchedule = false,
+  onHomeReading,
 }: PatchiStatusViewProps) {
   const isHome = variant === "home";
 
@@ -107,10 +125,13 @@ export function PatchiStatusView({
     setMyPatchi: setMyPatchiSelection,
   } = useNavigation();
 
-  /** Home-only chip selection; null = none highlighted by default. */
-  const [homeChipSelection, setHomeChipSelection] = useState<(typeof PATCHI_ORDER)[number] | null>(
-    null,
-  );
+  /** Home chip and Pirai/Thithi override, shared with Activities by Time. */
+  const {
+    chip: homeChipSelection,
+    setChip: setHomeChipSelection,
+    thithiOverride: homeThithiOverride,
+    setThithiOverride: setHomeThithiOverride,
+  } = useHomeSelection();
 
   const [antharaDialogTarget, setAntharaDialogTarget] = useState<"current" | "next" | null>(
     null,
@@ -118,13 +139,6 @@ export function PatchiStatusView({
   const [homeNaalSelection, setHomeNaalSelection] = useState<NaalActivitySelection | null>(
     null,
   );
-
-  useEffect(() => {
-    if (isHome && homeChipSelection == null) {
-      setAntharaDialogTarget(null);
-      setHomeNaalSelection(null);
-    }
-  }, [homeChipSelection, isHome]);
 
   const weekday = placeWeekday(selectedDateTime, coords);
 
@@ -146,18 +160,8 @@ export function PatchiStatusView({
    * A submitted date, time or location (or a reload) restores the calculated values;
    * a language change keeps it.
    */
-  const [homeThithiOverride, setHomeThithiOverride] = useState<{
-    pakshaId: PakshaId;
-    thithiNumber: number;
-    dateTime: Date;
-    coords: GeoCoords | null;
-  } | null>(null);
   const activeThithiOverride =
-    homeThithiOverride &&
-    homeThithiOverride.dateTime === selectedDateTime &&
-    homeThithiOverride.coords === coords
-      ? homeThithiOverride
-      : null;
+    homeThithiOverride && homeThithiOverride.coords === coords ? homeThithiOverride : null;
 
   const selectHomePiraiThithi = (pakshaId: PakshaId, thithiNumber: number) => {
     if (
@@ -168,7 +172,7 @@ export function PatchiStatusView({
       setHomeThithiOverride(null);
       return;
     }
-    setHomeThithiOverride({ pakshaId, thithiNumber, dateTime: selectedDateTime, coords });
+    setHomeThithiOverride({ pakshaId, thithiNumber, coords });
   };
 
   /** Selected row when the user overrides; otherwise the shared calculated thithi. */
@@ -222,8 +226,19 @@ export function PatchiStatusView({
   /** Home: Jamam 1 morning Eat bird on the Schedule row. Status keeps the Thithi table bird. */
   const athikaraPatchi = homeFacts?.athikara ?? thithiPatchiEntry.patchi;
 
-  const homePatchi = homeChipSelection ?? athikaraPatchi;
-  const showHomeJamamValue = homeChipSelection != null;
+  const homeBird =
+    isHome && showBirdSchedule && !homeThithiUnresolved
+      ? (homeChipSelection ?? athikaraPatchi)
+      : homeChipSelection;
+  const homePatchi = homeBird ?? athikaraPatchi;
+  const showHomeJamamValue = homeBird != null && !homeThithiUnresolved;
+
+  useEffect(() => {
+    if (isHome && homeBird == null) {
+      setAntharaDialogTarget(null);
+      setHomeNaalSelection(null);
+    }
+  }, [homeBird, isHome]);
 
   const myPatchi = isHome
     ? homePatchi
@@ -279,16 +294,16 @@ export function PatchiStatusView({
 
   /** Home chip: the clicked bird on Thithi Schedule → Schedule for the Pirai / Thithi in the dropdowns. */
   const homeChipSchedule = useMemo(() => {
-    if (!isHome || !homeChipSelection || !homeNightThithi) return null;
+    if (!isHome || !homeBird || !homeNightThithi) return null;
     return scheduleForHomeChip({
       pakshaId: homeNightThithi.pakshaId,
       thithiNumber: homeNightThithi.thithiNumber,
-      bird: homeChipSelection,
+      bird: homeBird,
       moment: selectedDateTime,
       coords,
       nightThithi: homeNightThithi,
     });
-  }, [coords, homeChipSelection, homeNightThithi, isHome, selectedDateTime]);
+  }, [coords, homeBird, homeNightThithi, isHome, selectedDateTime]);
   const homeChipOk = homeChipSchedule?.status === "ok" ? homeChipSchedule : null;
   const homeJamamActivity = homeChipOk?.jamamActivity ?? null;
   const homeJamamMiss =
@@ -343,6 +358,21 @@ export function PatchiStatusView({
     const antharam = homeChipOk?.antharam;
     return antharam?.activity ? { ...antharam, activity: antharam.activity } : null;
   }, [homeChipOk]);
+
+  const onHomeReadingRef = useRef(onHomeReading);
+  onHomeReadingRef.current = onHomeReading;
+
+  useEffect(() => {
+    const publish = onHomeReadingRef.current;
+    if (!isHome || !publish) return;
+    const bird = homeThithiUnresolved ? null : homeBird;
+    publish({
+      bird,
+      nightThithi: homeThithiUnresolved ? null : homeNightThithi,
+      antharamActivity: homeAntharaCurrent?.activity ?? null,
+      antharamEnd: homeAntharaCurrent?.end ?? null,
+    });
+  }, [homeAntharaCurrent, homeBird, homeNightThithi, homeThithiUnresolved, isHome]);
   const homeAntharaMiss =
     homeChipOk && homeChipOk.jamamActivity && !homeAntharaCurrent
       ? THITHI_SCHEDULE_MISS.noAntharaActivity
@@ -350,13 +380,13 @@ export function PatchiStatusView({
 
   const antharaDialogProps = useMemo(() => {
     if (isHome) {
-      if (antharaDialogTarget !== "current" || !homeJamamSlot || !homeChipSelection) return null;
+      if (antharaDialogTarget !== "current" || !homeJamamSlot || !homeBird) return null;
       if (!homeGetActivitySlots) return null;
 
       return {
         jamamSlot: homeJamamSlot,
         getActivitySlots: homeGetActivitySlots,
-        highlightPatchi: homeChipSelection,
+        highlightPatchi: homeBird,
         highlightThozhil: homeJamamActivity ?? "—",
         highlightSegmentIndex: homeAntharaCurrent ? homeAntharaCurrent.index - 1 : 0,
         matrixOptions: homeAntharaMatrixOptions,
@@ -417,7 +447,7 @@ export function PatchiStatusView({
     homeGetActivitySlots,
     homeJamamActivity,
     homeJamamSlot,
-    homeChipSelection,
+    homeBird,
     isHome,
     jamam.period,
     myPatchi,
@@ -430,7 +460,7 @@ export function PatchiStatusView({
     : derived.myPatchiActivity;
 
   const openHomeNaalFromAntharam = () => {
-    if (!homeJamamSlot || !homeChipSelection || !homeAntharaCurrent || !homeGetActivitySlots) return;
+    if (!homeJamamSlot || !homeBird || !homeAntharaCurrent || !homeGetActivitySlots) return;
     if (pakshaId !== "valarpirai" && pakshaId !== "theipirai") return;
 
     const column: PatchiAntharaColumn = homeAntharaCurrent.column;
@@ -447,9 +477,9 @@ export function PatchiStatusView({
       segmentStart: homeAntharaCurrent.start,
       segmentEnd: homeAntharaCurrent.end,
       antharaSerial: homeAntharaCurrent.index,
-      patchi: homeChipSelection,
+      patchi: homeBird,
       activity,
-      birdRows: [{ patchi: homeChipSelection, activity }],
+      birdRows: [{ patchi: homeBird, activity }],
       period: naalAppend.period,
       repeatActivity: false,
       antharaJamamSerials: naalAppend.antharaJamamSerials,
@@ -462,11 +492,11 @@ export function PatchiStatusView({
       selection.appendedJamamSerials = naalAppend.appendedJamamSerials;
       selection.nightJamamByBird = [
         {
-          patchi: homeChipSelection,
+          patchi: homeBird,
           activities: naalAppend.nightYamaOrder.map((yama) => {
             const slots = homeGetActivitySlots(yama, "night");
             const match = slots.find(
-              (entry) => patchiBaseName(entry.bird) === homeChipSelection,
+              (entry) => patchiBaseName(entry.bird) === homeBird,
             );
             return match ? displayActivity(match.activity) : "—";
           }),
@@ -482,7 +512,7 @@ export function PatchiStatusView({
       selection.appendedJamamSerials = naalAppend.appendedJamamSerials;
       selection.nextDayMorningByBird = [
         {
-          patchi: homeChipSelection,
+          patchi: homeBird,
           activities: naalAppend.morningYamaOrder.map((yama) => {
             const slots = getAlternateJamamActivitySlotsForThithi(
               nextThithiMorning,
@@ -491,7 +521,7 @@ export function PatchiStatusView({
               masterActivityWeekday,
             );
             const match = slots.find(
-              (entry) => patchiBaseName(entry.bird) === homeChipSelection,
+              (entry) => patchiBaseName(entry.bird) === homeBird,
             );
             return match ? displayActivity(match.activity) : "—";
           }),
@@ -507,7 +537,7 @@ export function PatchiStatusView({
       selection.appendedJamamSerials = naalAppend.appendedJamamSerials;
       selection.nextDayNightByBird = [
         {
-          patchi: homeChipSelection,
+          patchi: homeBird,
           activities: naalAppend.nightYamaOrder.map((yama) => {
             const slots = getAlternateJamamActivitySlotsForThithi(
               nextThithiMorning,
@@ -516,7 +546,7 @@ export function PatchiStatusView({
               masterActivityWeekday,
             );
             const match = slots.find(
-              (entry) => patchiBaseName(entry.bird) === homeChipSelection,
+              (entry) => patchiBaseName(entry.bird) === homeBird,
             );
             return match ? displayActivity(match.activity) : "—";
           }),
@@ -563,7 +593,7 @@ export function PatchiStatusView({
           <div className="home-patchi">
             <div className="home-patchi__chips">
               <PatchiFilterChips
-                selected={homeChipSelection}
+                selected={showBirdSchedule ? homeBird : homeChipSelection}
                 onSelect={(patchi) => {
                   if (patchi === "all") {
                     setHomeChipSelection(null);
@@ -578,6 +608,7 @@ export function PatchiStatusView({
                   <RulingAntharaBadge
                     nightThithi={homeThithiUnresolved ? null : homeNightThithi}
                     pending={rulingThithiPending}
+                    moment={showBirdSchedule ? selectedDateTime : undefined}
                   />
                 }
               />
@@ -751,6 +782,7 @@ export function PatchiStatusView({
                         type="button"
                         className="thozhil-value-btn home-patchi__dropdown"
                         aria-expanded={homeNaalSelection !== null}
+                        data-home-antharam={displayActivity(homeAntharaCurrent.activity)}
                         onClick={openHomeNaalFromAntharam}
                       >
                         <BilingualText

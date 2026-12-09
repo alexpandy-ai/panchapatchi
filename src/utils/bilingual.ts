@@ -370,6 +370,10 @@ export const MENU_ITEMS: AppMenuItem[] = [
     id: "sunrise",
     label: bi("சூரியோதயம்", "Sunrise"),
   },
+  {
+    id: "activities",
+    label: UI.activitiesByTime,
+  },
 ];
 
 /** Sunrise page rows, keyed by `MorningSunId`. */

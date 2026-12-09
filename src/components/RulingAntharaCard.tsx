@@ -15,6 +15,11 @@ interface RulingAntharaCardProps {
   nightThithi: ThithiPatchiEntry | null;
   /** Thithi is still calculating. */
   pending: boolean;
+  /**
+   * When set, the badge uses this instant instead of the live clock.
+   * Activities by Time passes the shared Home time so preview stays fixed.
+   */
+  moment?: Date;
 }
 
 function RulingBadgeFace({ model }: { model: RulingAntharaCardModel }) {
@@ -70,13 +75,20 @@ function RulingBadgeFace({ model }: { model: RulingAntharaCardModel }) {
  * The moment is the live clock; jamam boundaries use the configured place.
  * Pirai and Thithi are whatever Home is showing.
  */
-export function RulingAntharaBadge({ nightThithi, pending }: RulingAntharaCardProps) {
+export function RulingAntharaBadge({
+  nightThithi,
+  pending,
+  moment: fixedMoment,
+}: RulingAntharaCardProps) {
   const { coords } = useLocation();
   const lat = coords?.lat ?? null;
   const lng = coords?.lng ?? null;
-  const [moment, setMoment] = useState(() => new Date());
+  const [liveMoment, setLiveMoment] = useState(() => new Date());
+  const followLive = fixedMoment == null;
+  const moment = fixedMoment ?? liveMoment;
 
   useEffect(() => {
+    if (!followLive) return;
     let cancelled = false;
     let timer = 0;
     const place = lat !== null && lng !== null ? { lat, lng } : null;
@@ -84,7 +96,7 @@ export function RulingAntharaBadge({ nightThithi, pending }: RulingAntharaCardPr
     const wake = () => {
       if (cancelled) return;
       const now = new Date();
-      setMoment(now);
+      setLiveMoment(now);
       const model = rulingAntharaCardModel({
         pending,
         nightThithi,
@@ -99,7 +111,7 @@ export function RulingAntharaBadge({ nightThithi, pending }: RulingAntharaCardPr
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [pending, nightThithi, lat, lng]);
+  }, [followLive, pending, nightThithi, lat, lng]);
 
   const model = rulingAntharaCardModel({ pending, nightThithi, moment, coords });
   const painted = model.kind === "bird" && model.color?.status === "ready" ? model.color : null;

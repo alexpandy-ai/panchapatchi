@@ -52,7 +52,7 @@ export interface AntharamMatch {
   current: boolean;
 }
 
-function asTaskActivity(raw: string | null): ActivityTaskGroup | null {
+export function taskGroupForActivity(raw: string | null): ActivityTaskGroup | null {
   if (!raw) return null;
   const full = displayActivity(raw);
   return ACTIVITY_TASK_ORDER.find((item) => item === full) ?? null;
@@ -94,7 +94,7 @@ export function activityGuidance(input: ActivityGuidanceInput): ActivityGuidance
     end: result.antharam.end,
     rulingBird: rulingBirdOf(result),
   };
-  const activity = asTaskActivity(result.antharam.activity);
+  const activity = taskGroupForActivity(result.antharam.activity);
   if (!activity) return { status: "noActivity", bird: input.bird, activity: null, ...window };
   return { status: "ready", bird: input.bird, activity, ...window };
 }
@@ -134,10 +134,10 @@ export function nextBirdAntharam(
   if (listed.status !== "ok") return null;
   const moment = input.moment.getTime();
   const span = listed.spans.find((item) => {
-    return asTaskActivity(item.activity) === activity && item.end.getTime() > moment;
+    return taskGroupForActivity(item.activity) === activity && item.end.getTime() > moment;
   });
   if (!span) return null;
-  const matched = asTaskActivity(span.activity);
+  const matched = taskGroupForActivity(span.activity);
   if (!matched) return null;
   return {
     jamamIndex: span.jamamIndex,

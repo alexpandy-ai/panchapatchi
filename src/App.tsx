@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AppMenu,
   HomeNavButton,
@@ -8,21 +8,34 @@ import {
   viewTitle,
 } from "./components/AppMenu";
 import { BilingualText } from "./components/BilingualText";
+import { useHomeSelection } from "./context/HomeSelectionContext";
 import { useNavigation } from "./context/NavigationContext";
 import { DateTimeCard } from "./components/DateTimeCard";
 import { DaysView, PatchiDetailsSection } from "./components/DaysView";
 import { ThithiDetailsView } from "./components/ThithiDetailsView";
 import { ThithiScheduleView } from "./components/ThithiScheduleView";
 import { FindPatchiView, type FindPatchiQuery } from "./components/FindPatchiView";
-import { PatchiStatusView } from "./components/PatchiStatusView";
+import { PatchiStatusView, type HomeReading } from "./components/PatchiStatusView";
 import { ActivityTasksView } from "./components/ActivityTasksView";
 import { LoginView } from "./components/LoginView";
 import { SunriseView } from "./components/SunriseView";
 import { TimeTableView } from "./components/TimeTableView";
 import { useLocation } from "./context/LocationContext";
+import { activityGuidanceWakeDelay } from "./utils/activityGuidance";
 import { placeZoneNote, UI } from "./utils/bilingual";
 import { placeZoneLabel } from "./utils/placeClock";
 import "./index.css";
+
+const PREVIEW_GAP_MS = 15_000;
+
+const DATETIME_CARD_HIDDEN = [
+  "schedule",
+  "thithiSchedule",
+  "days",
+  "patchiDetails",
+  "sunrise",
+  "login",
+] as const;
 
 export default function App() {
   const {
@@ -32,15 +45,58 @@ export default function App() {
     setView: setActiveView,
   } = useNavigation();
   const [selectedDateTime, setSelectedDateTime] = useState(() => new Date());
+  const [clockLive, setClockLive] = useState(true);
+  const [homeReading, setHomeReading] = useState<HomeReading | null>(null);
   const [findPatchiQuery, setFindPatchiQuery] = useState<FindPatchiQuery | null>(null);
+  const { setThithiOverride } = useHomeSelection();
   const { coords } = useLocation();
   const zoneLabel = placeZoneLabel(coords, selectedDateTime);
+  const homeChrome = activeView === "home" || activeView === "activities";
+
+  function publishHomeReading(next: HomeReading) {
+    setHomeReading((current) => {
+      if (
+        current &&
+        current.bird === next.bird &&
+        current.antharamActivity === next.antharamActivity &&
+        (current.antharamEnd?.getTime() ?? null) === (next.antharamEnd?.getTime() ?? null) &&
+        current.nightThithi?.pakshaId === next.nightThithi?.pakshaId &&
+        current.nightThithi?.thithiNumber === next.nightThithi?.thithiNumber
+      ) {
+        return current;
+      }
+      return next;
+    });
+  }
+
+  function applySelectedDateTime(next: Date) {
+    setThithiOverride(null);
+    setClockLive(Math.abs(next.getTime() - Date.now()) <= PREVIEW_GAP_MS);
+    setSelectedDateTime(next);
+  }
+
+  function returnToNow() {
+    setClockLive(true);
+    setSelectedDateTime(new Date());
+  }
+
+  useEffect(() => {
+    if (!clockLive || activeView !== "activities") return;
+    const now = new Date();
+    if (Math.abs(selectedDateTime.getTime() - now.getTime()) > 1000) {
+      setSelectedDateTime(now);
+      return;
+    }
+    const delay = activityGuidanceWakeDelay(homeReading?.antharamEnd ?? null, now);
+    const timer = window.setTimeout(() => setSelectedDateTime(new Date()), delay);
+    return () => window.clearTimeout(timer);
+  }, [activeView, clockLive, homeReading?.antharamEnd, selectedDateTime]);
 
   return (
     <div
       className={[
         "app",
-        activeView === "home" ? "app--home" : "",
+        homeChrome ? "app--home" : "",
         activeView === "status" ? "app--find-patchi" : "",
         activeView === "schedule" ? "app--patchi-schedule" : "",
         activeView === "thithiSchedule" ? "app--thithi-schedule" : "",
@@ -86,18 +142,12 @@ export default function App() {
         </div>
       </header>
 
-      {activeView !== "schedule" &&
-        activeView !== "thithiSchedule" &&
-        activeView !== "days" &&
-        activeView !== "patchiDetails" &&
-        activeView !== "sunrise" &&
-        activeView !== "login" &&
-        activeView !== "activities" && (
+      {!DATETIME_CARD_HIDDEN.some((view) => view === activeView) && (
         <DateTimeCard
           value={selectedDateTime}
-          onChange={setSelectedDateTime}
-          hideDateLabel={activeView === "home" || activeView === "thithiDetails" || activeView === "status"}
-          hideTimeLabel={activeView === "home" || activeView === "thithiDetails"}
+          onChange={applySelectedDateTime}
+          hideDateLabel={homeChrome || activeView === "thithiDetails" || activeView === "status"}
+          hideTimeLabel={homeChrome || activeView === "thithiDetails"}
           selectFieldLabels={activeView === "status"}
           onSubmit={
             activeView === "status"
@@ -114,8 +164,13 @@ export default function App() {
           </p>
         ) : null}
 
-        {activeView === "home" && (
-          <PatchiStatusView selectedDateTime={selectedDateTime} variant="home" />
+        {homeChrome && (
+          <PatchiStatusView
+            selectedDateTime={selectedDateTime}
+            variant="home"
+            showBirdSchedule={activeView === "activities"}
+            onHomeReading={activeView === "activities" ? publishHomeReading : undefined}
+          />
         )}
 
         {activeView === "status" && <FindPatchiView query={findPatchiQuery} />}
@@ -131,7 +186,7 @@ export default function App() {
         {activeView === "thithiDetails" && (
           <ThithiDetailsView
             selectedDateTime={selectedDateTime}
-            onDateTimeChange={setSelectedDateTime}
+            onDateTimeChange={applySelectedDateTime}
           />
         )}
 
@@ -143,7 +198,14 @@ export default function App() {
 
         {activeView === "login" && <LoginView />}
 
-        {activeView === "activities" && <ActivityTasksView />}
+        {activeView === "activities" && (
+          <ActivityTasksView
+            reading={homeReading}
+            moment={selectedDateTime}
+            live={clockLive}
+            onReturnToNow={returnToNow}
+          />
+        )}
       </main>
     </div>
   );

@@ -22,29 +22,23 @@ function isPatchiInformationLinkedSection(id: string): id is InformationSection 
   return PATCHI_INFORMATION_LINKED_IDS.has(id as (typeof PATCHI_INFORMATION_LINKED_SECTIONS)[number]["id"]);
 }
 
-const MENU_WITH_PATCHI_GROUPS: AppMenuItem[] = [
-  ...MENU_ITEMS.map((item) =>
-    item.id === "patchiDetails"
-      ? {
-          ...item,
-          children: [
-            ...PATCHI_INFORMATION_MENUS.map((menu) => ({
-              id: menu.id,
-              label: menu.label,
-            })),
-            ...PATCHI_INFORMATION_LINKED_SECTIONS.map((section) => ({
-              id: section.id,
-              label: section.label,
-            })),
-          ],
-        }
-      : item,
-  ),
-  {
-    id: "activities",
-    label: UI.activitiesByTime,
-  },
-];
+const MENU_WITH_PATCHI_GROUPS: AppMenuItem[] = MENU_ITEMS.map((item) =>
+  item.id === "patchiDetails"
+    ? {
+        ...item,
+        children: [
+          ...PATCHI_INFORMATION_MENUS.map((menu) => ({
+            id: menu.id,
+            label: menu.label,
+          })),
+          ...PATCHI_INFORMATION_LINKED_SECTIONS.map((section) => ({
+            id: section.id,
+            label: section.label,
+          })),
+        ],
+      }
+    : item,
+);
 
 export type AppView =
   | "home"
@@ -288,7 +282,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
               </button>
             </div>
             <ul className="app-menu__list">
-              {MENU_WITH_PATCHI_GROUPS.filter((item) => item.id !== "activities").map((item) => {
+              {MENU_WITH_PATCHI_GROUPS.map((item) => {
                 if (!item.children?.length) {
                   return (
                     <li key={item.id}>
@@ -382,24 +376,6 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
                 );
               })}
             </ul>
-            <ul className="app-menu__footer">
-              <li>
-                <button
-                  type="button"
-                  className={
-                    activeView === "activities"
-                      ? "app-menu__item app-menu__item--active"
-                      : "app-menu__item"
-                  }
-                  onClick={() => selectView("activities")}
-                  aria-current={activeView === "activities" ? "page" : undefined}
-                >
-                  <span className="app-menu__item-label">
-                    <BilingualText text={UI.activitiesByTime} />
-                  </span>
-                </button>
-              </li>
-            </ul>
           </nav>
         </>
       )}
@@ -412,8 +388,6 @@ export function viewTitle(
   patchiDetailsSection?: PatchiInformationSection,
   daysSection?: InformationSection,
 ): Bilingual {
-  if (view === "activities") return UI.traditionNotes;
-
   if (view === "patchiDetails" && patchiDetailsSection) {
     const menu = PATCHI_INFORMATION_MENUS.find((entry) => entry.id === patchiDetailsSection);
     if (menu) return menu.label;
