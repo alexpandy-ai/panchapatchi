@@ -57,6 +57,7 @@ export const ACTIVITY_TASKS: readonly ActivityTask[] = [
   task("walk-move", "நடை", "நகர்வு சார்ந்த பணிகள்", "Moving related works"),
   task("walk-transfer", "நடை", "இடமாற்றம் சார்ந்த பணிகள்", "Transferring related works"),
   task("walk-brokerage", "நடை", "தரகு", "Brokerage"),
+  task("walk-stock-broking", "நடை", "பங்கு தரகு", "Stock broking"),
   task("walk-trade", "நடை", "வாங்குதல் மற்றும் விற்றல்", "Buying and selling related works"),
   task("walk-lottery", "நடை", "லாட்டரி", "Lottery"),
   task("walk-touting", "நடை", "டவுட்டிங்", "Touting"),
