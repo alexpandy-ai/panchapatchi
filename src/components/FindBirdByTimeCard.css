@@ -297,58 +297,7 @@ select.find-bird-row__control {
   overflow-wrap: anywhere;
 }
 
-.find-bird-details {
-  min-width: 0;
-  margin-top: 0.25rem;
-  font-size: 0.85rem;
-  line-height: 1.35;
-}
-
-.find-bird-details summary {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  width: max-content;
-  max-width: 100%;
-  min-height: 1.75rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-}
-
-.find-bird-details summary::-webkit-details-marker {
-  display: none;
-}
-
-.find-bird-details__toggle {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-}
-
-.find-bird-details[open] .find-bird-details__toggle {
-  transform: rotate(225deg);
-}
-
-.find-bird-details p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.4rem;
-  margin: 0.15rem 0 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.find-bird-details__time {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-/* Phone lookup rows only. Title, subtitle, details, and the step field stay full size. */
+/* Phone lookup rows only. Title, subtitle, and the step field stay full size. */
 @container find-bird-card (max-width: 28rem) {
   .find-bird-row .find-bird-row__control,
   .find-bird-row .find-bird-row__go {

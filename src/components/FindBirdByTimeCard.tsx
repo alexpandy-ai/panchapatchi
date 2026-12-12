@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useLanguage, type AppLanguage } from "../context/LanguageContext";
+import { useLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
 import {
   activityBilingual,
@@ -27,8 +27,7 @@ import {
   type FindBirdInterval,
   type FindBirdLookupRow,
 } from "../utils/findBirdByTime";
-import { formatTime, formatTimeRange } from "../utils/jamam";
-import type { GeoCoords } from "../utils/location";
+import { formatTime } from "../utils/jamam";
 import { formatClock, placeDateKey, placeInputInstant } from "../utils/placeClock";
 import type { ThithiPatchiEntry } from "../utils/thithi";
 import { BilingualText } from "./BilingualText";
@@ -51,13 +50,6 @@ const EMPTY_INTERVAL: FindBirdInterval = {
   end: null,
   index: null,
 };
-
-function intervalLabel(kind: "jamam" | "antharam", index: number | null): Bilingual {
-  if (kind === "jamam") {
-    return index === null ? UI.jamam : { ta: `ஜாமம் ${index}`, en: `Jamam ${index}` };
-  }
-  return index === null ? UI.antharaJamam : { ta: `அந்தரம் ${index}`, en: `Antharam ${index}` };
-}
 
 function intervalBirdName(interval: FindBirdInterval): Bilingual {
   switch (interval.status) {
@@ -232,17 +224,7 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
           const current = isCurrentTimeRow(row, homeDateKey, now, coords);
           const jamamName = intervalBirdName(jamam);
           const antharamName = intervalBirdName(antharam);
-          const dateKey = rowDateKey(homeDateKey, row);
           const activityName = pickBilingual(activityBilingual(row.activity), language);
-          const detailsLabel = [
-            pickBilingual(intervalLabel("jamam", jamam.index), language),
-            intervalRange(jamam, coords, language),
-            pickBilingual(intervalLabel("antharam", antharam.index), language),
-            intervalRange(antharam, coords, language),
-            row.dayOffset !== 0 ? dateKey : "",
-          ]
-            .filter(Boolean)
-            .join(" ");
 
           return (
             <li key={row.id} className="find-bird-entry">
@@ -303,47 +285,10 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
                   <BilingualText text={intervalBirdName(nextAntharam.interval)} />
                 </p>
               ) : null}
-
-              <details className="find-bird-details">
-                <summary aria-label={detailsLabel}>
-                  <span className="find-bird-details__toggle" aria-hidden="true" />
-                  {row.dayOffset !== 0 ? <span className="find-bird-details__date">{dateKey}</span> : null}
-                </summary>
-                <IntervalLine kind="jamam" interval={jamam} coords={coords} />
-                <IntervalLine kind="antharam" interval={antharam} coords={coords} />
-              </details>
             </li>
           );
         })}
       </ol>
     </section>
-  );
-}
-
-function intervalRange(interval: FindBirdInterval, coords: GeoCoords | null, language: AppLanguage): string {
-  if (interval.start && interval.end) return formatTimeRange(interval.start, interval.end, coords);
-  return pickBilingual(UI.unavailable, language);
-}
-
-function IntervalLine({
-  kind,
-  interval,
-  coords,
-}: {
-  kind: "jamam" | "antharam";
-  interval: FindBirdInterval;
-  coords: GeoCoords | null;
-}) {
-  return (
-    <p>
-      <BilingualText text={intervalLabel(kind, interval.index)} />
-      {interval.start && interval.end ? (
-        <span className="find-bird-details__time">{formatTimeRange(interval.start, interval.end, coords)}</span>
-      ) : (
-        <span className="find-bird-details__time">
-          <BilingualText text={UI.unavailable} />
-        </span>
-      )}
-    </p>
   );
 }
