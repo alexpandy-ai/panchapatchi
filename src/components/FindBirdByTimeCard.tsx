@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useLanguage } from "../context/LanguageContext";
+import { useLanguage, type AppLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
 import {
   activityBilingual,
@@ -11,9 +11,11 @@ import {
 import {
   FIND_BIRD_ACTIVITIES,
   FIND_BIRD_MAX_STEP_MINUTES,
+  findBirdActivityLetter,
   findBirdByTime,
   findBirdRemainingLabel,
   findBirdStepLabel,
+  findBirdStepNumber,
   firstGrapheme,
   insertLookupRow,
   isCurrentTimeRow,
@@ -101,8 +103,9 @@ function BirdName({ name, caption }: { name: Bilingual; caption: string }) {
 }
 
 /**
- * Lookup rows under the Home block. Date, place, Pirai and Thithi stay on that block.
- * Each row owns its time and activity. The step is shared, and its button inserts a new row below.
+ * Lookup rows above the Home status on this page. Date, place, Pirai and Thithi still come
+ * from that shared selection. Each row owns its time and activity. The step is shared,
+ * and its button inserts a new row below.
  */
 export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdByTimeCardProps) {
   const { coords } = useLocation();
@@ -186,7 +189,7 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
         <BilingualText text={UI.findBirdByTime} />
       </h2>
       <p className="find-bird-card__note">
-        <BilingualText text={UI.findBirdUsesHome} />
+        <BilingualText text={UI.findBirdStepUnit} />
       </p>
 
       <div className="find-bird-line find-bird-head">
@@ -230,6 +233,16 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
           const jamamName = intervalBirdName(jamam);
           const antharamName = intervalBirdName(antharam);
           const dateKey = rowDateKey(homeDateKey, row);
+          const activityName = pickBilingual(activityBilingual(row.activity), language);
+          const detailsLabel = [
+            pickBilingual(intervalLabel("jamam", jamam.index), language),
+            intervalRange(jamam, coords, language),
+            pickBilingual(intervalLabel("antharam", antharam.index), language),
+            intervalRange(antharam, coords, language),
+            row.dayOffset !== 0 ? dateKey : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
 
           return (
             <li key={row.id} className="find-bird-entry">
@@ -251,16 +264,20 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
                 <select
                   className="find-bird-row__control"
                   value={row.activity}
-                  aria-label={`${activityCaption} ${row.time}`}
+                  aria-label={`${activityCaption} ${activityName} ${row.time}`}
+                  title={activityName}
                   onChange={(event) => {
                     if (isFindBirdActivity(event.target.value)) editRow(index, { activity: event.target.value });
                   }}
                 >
-                  {FIND_BIRD_ACTIVITIES.map((item) => (
-                    <option key={item} value={item}>
-                      {pickBilingual(activityBilingual(item), language)}
-                    </option>
-                  ))}
+                  {FIND_BIRD_ACTIVITIES.map((item) => {
+                    const name = pickBilingual(activityBilingual(item), language);
+                    return (
+                      <option key={item} value={item} aria-label={name} title={name}>
+                        {findBirdActivityLetter(item)}
+                      </option>
+                    );
+                  })}
                 </select>
                 <BirdName name={jamamName} caption={jamamCaption} />
                 <BirdName name={antharamName} caption={antharamCaption} />
@@ -271,7 +288,7 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
                   aria-label={`${pickBilingual(stepLabel, language)} ${row.time}`}
                   onClick={() => incrementRow(index)}
                 >
-                  <BilingualText text={stepLabel} />
+                  {findBirdStepNumber(stepMinutes)}
                 </button>
               </div>
 
@@ -288,9 +305,9 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
               ) : null}
 
               <details className="find-bird-details">
-                <summary>
-                  <BilingualText text={UI.findBirdIntervals} />
-                  {row.dayOffset !== 0 ? <span>{` · ${dateKey}`}</span> : null}
+                <summary aria-label={detailsLabel}>
+                  <span className="find-bird-details__toggle" aria-hidden="true" />
+                  {row.dayOffset !== 0 ? <span className="find-bird-details__date">{dateKey}</span> : null}
                 </summary>
                 <IntervalLine kind="jamam" interval={jamam} coords={coords} />
                 <IntervalLine kind="antharam" interval={antharam} coords={coords} />
@@ -301,6 +318,11 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
       </ol>
     </section>
   );
+}
+
+function intervalRange(interval: FindBirdInterval, coords: GeoCoords | null, language: AppLanguage): string {
+  if (interval.start && interval.end) return formatTimeRange(interval.start, interval.end, coords);
+  return pickBilingual(UI.unavailable, language);
 }
 
 function IntervalLine({

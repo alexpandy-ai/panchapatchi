@@ -7,7 +7,9 @@ import {
   FIND_BIRD_NEXT_WINDOW_MS,
   findBirdByTime,
   findBirdRemainingLabel,
+  findBirdActivityLetter,
   findBirdStepLabel,
+  findBirdStepNumber,
   firstGrapheme,
   insertLookupRow,
   isCurrentTimeRow,
@@ -79,6 +81,15 @@ test("clock and step fields reject incomplete values", () => {
   assert.equal(parseStepMinutes(""), null);
   assert.equal(findBirdStepLabel(30).ta, "+30 நிமிடம்");
   assert.equal(findBirdStepLabel(null).en, "+ min");
+  assert.equal(findBirdStepNumber(30), "+30");
+  assert.equal(findBirdStepNumber(null), "+");
+  assert.deepEqual(FIND_BIRD_ACTIVITIES.map((activity) => findBirdActivityLetter(activity)), [
+    "ஊ",
+    "ந",
+    "அ",
+    "து",
+    "சா",
+  ]);
   assert.equal(findBirdRemainingLabel(90_100).ta, "1 நிமிடம் 31 வினாடி");
   assert.equal(findBirdRemainingLabel(60_000).en, "1 min");
   assert.equal(findBirdRemainingLabel(45_000).en, "45 sec");

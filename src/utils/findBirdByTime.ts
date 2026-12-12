@@ -17,7 +17,8 @@ import {
  *
  * Home content on this page is the Home route's own block: the shared date, time and place
  * card, plus the Home status (bird chips, Pirai, Thithi, Athikara and Padu). The lookup
- * uses that date, place, Pirai and Thithi. Each lookup is its own row: time, activity,
+ * uses that date, place, Pirai and Thithi. On this page the lookup card sits above the
+ * Home status; the Home route itself is unchanged. Each lookup is its own row: time, activity,
  * Jamam bird, Antharam bird, then the step button. The first row starts at the current
  * place-local time on the Home date. Activities by Time is not part of this page, and the
  * Home route stays as its own menu item.
@@ -121,9 +122,21 @@ export function parseStepMinutes(value: string): number | null {
   return step;
 }
 
+/** Visible increment control. The minute unit is the card subtitle, not this label. */
+export function findBirdStepNumber(minutes: number | null): string {
+  if (minutes === null) return "+";
+  return `+${minutes}`;
+}
+
+/** Accessible name for the increment control, including the minute unit. */
 export function findBirdStepLabel(minutes: number | null): Bilingual {
   if (minutes === null) return bi("+ நிமிடம்", "+ min");
   return bi(`+${minutes} நிமிடம்`, `+${minutes} min`);
+}
+
+/** First Tamil letter shown for an activity. The option value stays the full activity. */
+export function findBirdActivityLetter(activity: FindBirdActivity): string {
+  return firstGrapheme(activity);
 }
 
 /** Remaining time until the next Antharam, rounded up to the next second. */

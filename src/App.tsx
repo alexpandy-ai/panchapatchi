@@ -166,6 +166,13 @@ export default function App() {
           </p>
         ) : null}
 
+        {activeView === "findBirdByTime" && (
+          <FindBirdByTimeCard
+            selectedDateTime={selectedDateTime}
+            nightThithi={homeReading?.nightThithi ?? null}
+          />
+        )}
+
         {homeChrome && (
           <PatchiStatusView
             selectedDateTime={selectedDateTime}
@@ -176,13 +183,6 @@ export default function App() {
                 ? publishHomeReading
                 : undefined
             }
-          />
-        )}
-
-        {activeView === "findBirdByTime" && (
-          <FindBirdByTimeCard
-            selectedDateTime={selectedDateTime}
-            nightThithi={homeReading?.nightThithi ?? null}
           />
         )}
 
