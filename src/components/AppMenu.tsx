@@ -50,7 +50,8 @@ export type AppView =
   | "patchiDetails"
   | "sunrise"
   | "login"
-  | "activities";
+  | "activities"
+  | "findBirdByTime";
 
 interface AppMenuProps {
   activeView: AppView;

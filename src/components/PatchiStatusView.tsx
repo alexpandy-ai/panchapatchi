@@ -361,6 +361,7 @@ export function PatchiStatusView({
 
   const onHomeReadingRef = useRef(onHomeReading);
   onHomeReadingRef.current = onHomeReading;
+  const wantsHomeReading = onHomeReading != null;
 
   useEffect(() => {
     const publish = onHomeReadingRef.current;
@@ -372,7 +373,7 @@ export function PatchiStatusView({
       antharamActivity: homeAntharaCurrent?.activity ?? null,
       antharamEnd: homeAntharaCurrent?.end ?? null,
     });
-  }, [homeAntharaCurrent, homeBird, homeNightThithi, homeThithiUnresolved, isHome]);
+  }, [homeAntharaCurrent, homeBird, homeNightThithi, homeThithiUnresolved, isHome, wantsHomeReading]);
   const homeAntharaMiss =
     homeChipOk && homeChipOk.jamamActivity && !homeAntharaCurrent
       ? THITHI_SCHEDULE_MISS.noAntharaActivity

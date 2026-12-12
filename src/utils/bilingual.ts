@@ -196,6 +196,14 @@ export const UI = {
     "No later Antharam for this bird in the schedule.",
   ),
   rulingBirdInAntharam: bi("இந்த அந்தரத்தின் அரசுப் பட்சி", "Ruling bird in this Antharam"),
+  findBirdByTime: bi("நேரப்படி பட்சி", "Find Bird by Time"),
+  findBirdUsesHome: bi(
+    "தேதி, இடம், பிறை, திதி — மேலே உள்ள தேர்வு.",
+    "Date, place, Pirai and Thithi come from the selections above.",
+  ),
+  findBirdStep: bi("படி", "Step"),
+  findBirdStarts: bi("தொடக்கம்", "Starts"),
+  findBirdRemaining: bi("மீதம்", "Remaining"),
 } as const;
 
 /** One-line note that every time shown is on the selected place's clock, e.g. `Europe/London · GMT+1`. */
@@ -334,6 +342,10 @@ export const MENU_ITEMS: AppMenuItem[] = [
   {
     id: "home",
     label: bi("முகப்பு", "Home"),
+  },
+  {
+    id: "findBirdByTime",
+    label: UI.findBirdByTime,
   },
   {
     id: "login",

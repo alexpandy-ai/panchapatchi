@@ -36,6 +36,7 @@ const APP_VIEWS: AppView[] = [
   "sunrise",
   "login",
   "activities",
+  "findBirdByTime",
 ];
 
 const INFORMATION_SECTIONS: InformationSection[] = [

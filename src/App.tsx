@@ -17,6 +17,7 @@ import { ThithiScheduleView } from "./components/ThithiScheduleView";
 import { FindPatchiView, type FindPatchiQuery } from "./components/FindPatchiView";
 import { PatchiStatusView, type HomeReading } from "./components/PatchiStatusView";
 import { ActivityTasksView } from "./components/ActivityTasksView";
+import { FindBirdByTimeCard } from "./components/FindBirdByTimeCard";
 import { LoginView } from "./components/LoginView";
 import { SunriseView } from "./components/SunriseView";
 import { TimeTableView } from "./components/TimeTableView";
@@ -51,7 +52,8 @@ export default function App() {
   const { setThithiOverride } = useHomeSelection();
   const { coords } = useLocation();
   const zoneLabel = placeZoneLabel(coords, selectedDateTime);
-  const homeChrome = activeView === "home" || activeView === "activities";
+  const homeChrome =
+    activeView === "home" || activeView === "activities" || activeView === "findBirdByTime";
 
   function publishHomeReading(next: HomeReading) {
     setHomeReading((current) => {
@@ -169,7 +171,19 @@ export default function App() {
             selectedDateTime={selectedDateTime}
             variant="home"
             showBirdSchedule={activeView === "activities"}
-            onHomeReading={activeView === "activities" ? publishHomeReading : undefined}
+            onHomeReading={
+              activeView === "activities" || activeView === "findBirdByTime"
+                ? publishHomeReading
+                : undefined
+            }
+          />
+        )}
+
+        {activeView === "findBirdByTime" && (
+          <FindBirdByTimeCard
+            selectedDateTime={selectedDateTime}
+            nightThithi={homeReading?.nightThithi ?? null}
+            onLookupDateChange={applySelectedDateTime}
           />
         )}
 
