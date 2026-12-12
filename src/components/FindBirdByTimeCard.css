@@ -348,6 +348,24 @@ select.find-bird-row__control {
   font-weight: 700;
 }
 
+/* Phone lookup rows only. Title, subtitle, details, and the step field stay full size. */
+@container find-bird-card (max-width: 28rem) {
+  .find-bird-row .find-bird-row__control,
+  .find-bird-row .find-bird-row__go {
+    font-size: 0.875rem;
+  }
+
+  .find-bird-row .find-bird-row__control[type="time"]::-webkit-datetime-edit,
+  .find-bird-row .find-bird-row__control[type="time"]::-webkit-datetime-edit-fields-wrapper,
+  .find-bird-row .find-bird-row__control[type="time"]::-webkit-date-and-time-value {
+    font-size: 0.875rem;
+  }
+
+  .find-bird-row .find-bird-row__bird {
+    font-size: 0.75rem;
+  }
+}
+
 @media (min-width: 480px) {
   .find-bird-card {
     padding: 0.9rem;
