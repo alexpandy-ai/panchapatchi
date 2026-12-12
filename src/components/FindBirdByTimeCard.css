@@ -1,9 +1,10 @@
 .find-bird-card {
+  container: find-bird-card / inline-size;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   margin-top: 1rem;
-  padding: 0.9rem;
+  padding: 0.65rem 0.3rem;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   background: var(--bg);
@@ -19,33 +20,128 @@
 }
 
 .find-bird-card__note {
-  margin: 0.25rem 0 0.85rem;
+  margin: 0.25rem 0 0.75rem;
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.find-bird-card__controls {
+.find-bird-line {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns:
+    minmax(0, 3rem)
+    minmax(0, 5.4rem)
+    minmax(2.25rem, 1fr)
+    minmax(2.25rem, 1fr)
+    minmax(0, 3.4rem);
+  column-gap: 0.1rem;
+  align-items: center;
   min-width: 0;
 }
 
-.find-bird-card__field {
-  display: grid;
-  gap: 0.3rem;
-  min-width: 0;
+.find-bird-head {
+  margin-bottom: 0.35rem;
 }
 
-.find-bird-card__field > span {
+.find-bird-head__label {
+  container-type: inline-size;
+  min-width: 0;
+  overflow: hidden;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
-.find-bird-card__control {
+.find-bird-head__label--jamam,
+.find-bird-head__label--antharam {
+  text-align: center;
+}
+
+.find-bird-head__short {
+  display: none;
+}
+
+@container (max-width: 3.5rem) {
+  .find-bird-head__label--time .find-bird-head__full {
+    display: none;
+  }
+
+  .find-bird-head__label--time .find-bird-head__short {
+    display: inline;
+  }
+}
+
+@container (max-width: 5.1rem) {
+  .find-bird-head__label--activity .find-bird-head__full {
+    display: none;
+  }
+
+  .find-bird-head__label--activity .find-bird-head__short {
+    display: inline;
+  }
+}
+
+@container (max-width: 3.9rem) {
+  .find-bird-head__label--jamam .find-bird-head__full {
+    display: none;
+  }
+
+  .find-bird-head__label--jamam .find-bird-head__short {
+    display: inline;
+  }
+}
+
+@container (max-width: 4.9rem) {
+  .find-bird-head__label--antharam .find-bird-head__full {
+    display: none;
+  }
+
+  .find-bird-head__label--antharam .find-bird-head__short {
+    display: inline;
+  }
+}
+
+.find-bird-step {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.find-bird-step > span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.find-bird-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.find-bird-entry {
+  min-width: 0;
+}
+
+.find-bird-row {
+  position: relative;
+  padding-block: 0.12rem;
+  border-radius: 0.6rem;
+}
+
+.find-bird-row--now {
+  background: var(--color-highlight-soft);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.find-bird-row__control {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -53,143 +149,177 @@
   box-sizing: border-box;
   min-height: var(--touch-min);
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.2rem 0.15rem;
   font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.2;
   color: var(--ink);
   background: var(--white);
   border: 1px solid var(--color-line-strong);
-  border-radius: 0.75rem;
+  border-radius: 0.55rem;
 }
 
-.find-bird-card__control:focus {
+.find-bird-row__control[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  overflow: hidden;
+}
+
+.find-bird-row__control[type="time"]::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+  text-align: start;
+}
+
+.find-bird-row__control[type="time"]::-webkit-datetime-edit,
+.find-bird-row__control[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+.find-bird-row__control[type="time"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+select.find-bird-row__control {
+  padding-right: 0.15rem;
+}
+
+.find-bird-row__control:focus {
   outline: 2px solid var(--accent-soft);
   border-color: var(--accent);
 }
 
-.find-bird-card__step {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.6rem;
-  min-width: 0;
+.find-bird-step__input {
+  text-align: center;
+  padding-inline: 0.15rem;
 }
 
-.find-bird-card__step .find-bird-card__field {
-  flex: 1 1 7rem;
-}
-
-.find-bird-card__go {
-  flex: 1 1 9rem;
-  align-self: end;
+.find-bird-row__bird {
+  container: find-bird-name / inline-size;
+  display: block;
   min-width: 0;
-  min-height: var(--touch-min);
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  font-family: inherit;
-  font-size: 1rem;
+  overflow: hidden;
+  text-align: center;
+  font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.3;
-  color: var(--color-on-dark);
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  border-radius: 0.75rem;
-  cursor: pointer;
-  white-space: normal;
+  line-height: 1.2;
+}
+
+.find-bird-name__full,
+.find-bird-name__short {
   overflow-wrap: anywhere;
 }
 
-.find-bird-card__go:hover {
+.find-bird-name__short {
+  display: none;
+  white-space: nowrap;
+}
+
+@container find-bird-name (max-width: 6.5rem) {
+  .find-bird-name__full {
+    display: none;
+  }
+
+  .find-bird-name__short {
+    display: inline;
+  }
+}
+
+.find-bird-row__go {
+  min-width: 0;
+  min-height: var(--touch-min);
+  margin: 0;
+  padding: 0.3rem 0.25rem;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-on-dark);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 0.55rem;
+  cursor: pointer;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.find-bird-row__go:hover {
   background: var(--accent-strong);
 }
 
-.find-bird-card__go:focus-visible {
+.find-bird-row__go:focus-visible {
   outline: 2px solid var(--accent-soft);
   outline-offset: 2px;
 }
 
-.find-bird-card__go:disabled {
+.find-bird-row__go:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.find-bird-card__results {
-  display: grid;
-  gap: 0.65rem;
-  min-width: 0;
-  margin-top: 0.9rem;
-}
-
-.find-bird-card__result {
-  min-width: 0;
-  padding: 0.75rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--white);
-}
-
-.find-bird-card__result--next {
+.find-bird-next {
+  margin: 0.3rem 0 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--gold);
+  border-radius: 0.55rem;
   background: var(--color-highlight-soft);
-  border-color: var(--gold);
-}
-
-.find-bird-card__result-label {
-  margin: 0 0 0.35rem;
-  color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.3;
-}
-
-.find-bird-card__bird,
-.find-bird-card__range {
-  margin: 0;
-  min-width: 0;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.find-bird-card__bird {
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.find-bird-card__range {
-  margin-top: 0.2rem;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.find-bird-card__facts {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
+.find-bird-details {
   min-width: 0;
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
 
-.find-bird-card__fact {
+.find-bird-details summary {
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.find-bird-details p {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.5rem;
-  min-width: 0;
-}
-
-.find-bird-card__fact dt,
-.find-bird-card__fact dd {
-  margin: 0;
+  gap: 0.15rem 0.4rem;
+  margin: 0.15rem 0 0;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.find-bird-card__fact dt {
-  color: var(--muted);
-  font-size: 0.78rem;
+.find-bird-details__time {
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
-.find-bird-card__fact dd {
-  font-weight: 700;
+@media (min-width: 480px) {
+  .find-bird-card {
+    padding: 0.9rem;
+  }
+}
+
+@container find-bird-card (min-width: 40rem) {
+  .find-bird-line {
+    grid-template-columns:
+      minmax(4.5rem, 6.5rem)
+      minmax(5.5rem, 7.5rem)
+      minmax(6.6rem, 1fr)
+      minmax(6.6rem, 1fr)
+      minmax(5.5rem, 7rem);
+    column-gap: 0.45rem;
+  }
+
+  .find-bird-row__go {
+    font-size: 0.95rem;
+  }
 }

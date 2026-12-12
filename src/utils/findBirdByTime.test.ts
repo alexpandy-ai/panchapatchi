@@ -8,11 +8,16 @@ import {
   findBirdByTime,
   findBirdRemainingLabel,
   findBirdStepLabel,
+  firstGrapheme,
+  insertLookupRow,
+  isCurrentTimeRow,
   parseClockInput,
   parseStepMinutes,
+  replaceLookupRow,
   type FindBirdActivity,
   type FindBirdByTimeResult,
   type FindBirdInterval,
+  type FindBirdLookupRow,
 } from "./findBirdByTime.ts";
 import type { GeoCoords } from "./location.ts";
 import type { PakshaId } from "./paksha.ts";
@@ -280,4 +285,69 @@ test("repeated increments use the entered time and roll the date after midnight"
     advanceLookupClock({ dateKey: "2026-12-12", time: "23:10", stepMinutes: 0, coords: CHENNAI }),
     null,
   );
+});
+
+test("narrow bird names keep the first Tamil letter", () => {
+  assert.equal(firstGrapheme("வல்லூறு"), "வ");
+  assert.equal(firstGrapheme("கோழி"), "கோ");
+  assert.equal(firstGrapheme("ஆந்தை"), "ஆ");
+  assert.equal(firstGrapheme("காகம்"), "கா");
+  assert.equal(firstGrapheme("மயில்"), "ம");
+  assert.equal(firstGrapheme("Vulture"), "V");
+});
+
+test("repeated increments insert separate rows and an edit stays on that row", () => {
+  const home = "2026-12-12";
+  const start: FindBirdLookupRow[] = [{ time: "23:10", activity: "துயில்", dayOffset: 0 }];
+  const first = insertLookupRow(start, 0, home, 30, CHENNAI);
+  assert.ok(first);
+  assert.deepEqual(start, [{ time: "23:10", activity: "துயில்", dayOffset: 0 }]);
+  assert.deepEqual(first, [
+    { time: "23:10", activity: "துயில்", dayOffset: 0 },
+    { time: "23:40", activity: "துயில்", dayOffset: 0 },
+  ]);
+
+  const second = insertLookupRow(first!, 1, home, 30, CHENNAI);
+  assert.deepEqual(second, [
+    { time: "23:10", activity: "துயில்", dayOffset: 0 },
+    { time: "23:40", activity: "துயில்", dayOffset: 0 },
+    { time: "00:10", activity: "துயில்", dayOffset: 1 },
+  ]);
+
+  const again = insertLookupRow(second!, 0, home, 45, CHENNAI);
+  assert.equal(again?.[1].time, "23:55");
+  assert.equal(again?.[1].activity, "துயில்");
+  assert.deepEqual(again?.[0], second![0]);
+  assert.deepEqual(again?.[2], second![1]);
+  assert.deepEqual(again?.[3], second![2]);
+
+  const edited = replaceLookupRow(second!, 2, { activity: "நடை", time: "00:25" });
+  assert.deepEqual(edited[2], { time: "00:25", activity: "நடை", dayOffset: 1 });
+  assert.deepEqual(edited[0], second![0]);
+  assert.deepEqual(edited[1], second![1]);
+  assert.equal(second![2].activity, "துயில்");
+  assert.equal(second![2].time, "00:10");
+
+  const early = ready(
+    lookup("theipirai", 3, edited[0].activity, placeInputInstant(home, edited[0].time, CHENNAI), CHENNAI),
+  );
+  const changed = ready(
+    lookup(
+      "theipirai",
+      3,
+      edited[2].activity,
+      placeInputInstant("2026-12-13", edited[2].time, CHENNAI),
+      CHENNAI,
+    ),
+  );
+  bird(early.jamam);
+  bird(early.antharam);
+  bird(changed.jamam);
+  bird(changed.antharam);
+
+  const now = placeInputInstant(home, "23:10", CHENNAI);
+  assert.equal(isCurrentTimeRow(edited[0], home, now, CHENNAI), true);
+  assert.equal(isCurrentTimeRow(edited[1], home, now, CHENNAI), false);
+  assert.equal(isCurrentTimeRow({ time: "23:10", dayOffset: 1 }, "2026-12-11", now, CHENNAI), true);
+  assert.equal(isCurrentTimeRow({ time: "bad", dayOffset: 0 }, home, now, CHENNAI), false);
 });

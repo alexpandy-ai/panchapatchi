@@ -3,41 +3,52 @@ import { useLanguage } from "../context/LanguageContext";
 import { useLocation } from "../context/LocationContext";
 import {
   activityBilingual,
-  patchiEmoji,
   patchiLabelBilingual,
   pickBilingual,
   UI,
   type Bilingual,
 } from "../utils/bilingual";
 import {
-  advanceLookupClock,
   FIND_BIRD_ACTIVITIES,
   FIND_BIRD_MAX_STEP_MINUTES,
   findBirdByTime,
   findBirdRemainingLabel,
   findBirdStepLabel,
+  firstGrapheme,
+  insertLookupRow,
+  isCurrentTimeRow,
   isFindBirdActivity,
   parseClockInput,
   parseStepMinutes,
-  type FindBirdActivity,
+  replaceLookupRow,
+  rowDateKey,
   type FindBirdInterval,
+  type FindBirdLookupRow,
 } from "../utils/findBirdByTime";
 import { formatTime, formatTimeRange } from "../utils/jamam";
 import type { GeoCoords } from "../utils/location";
-import { formatClock, placeDateKey, placeInputInstant, withPlaceDate } from "../utils/placeClock";
+import { formatClock, placeDateKey, placeInputInstant } from "../utils/placeClock";
 import type { ThithiPatchiEntry } from "../utils/thithi";
 import { BilingualText } from "./BilingualText";
-import { InlineEmojiLabel } from "./InlineEmojiLabel";
 import "./FindBirdByTimeCard.css";
 
 interface FindBirdByTimeCardProps {
-  /** Home's selected instant. Its place-local date is the lookup date. */
+  /** Home's selected instant. Its place-local date is day offset 0 for every row. */
   selectedDateTime: Date;
   /** Pirai / Thithi currently shown on the Home block. Null while unresolved. */
   nightThithi: ThithiPatchiEntry | null;
-  /** Called when the step crosses midnight, with the Home instant moved onto the new date. */
-  onLookupDateChange: (next: Date) => void;
 }
+
+interface LookupRowModel extends FindBirdLookupRow {
+  id: number;
+}
+
+const EMPTY_INTERVAL: FindBirdInterval = {
+  status: "unavailable",
+  start: null,
+  end: null,
+  index: null,
+};
 
 function intervalLabel(kind: "jamam" | "antharam", index: number | null): Bilingual {
   if (kind === "jamam") {
@@ -46,17 +57,12 @@ function intervalLabel(kind: "jamam" | "antharam", index: number | null): Biling
   return index === null ? UI.antharaJamam : { ta: `அந்தரம் ${index}`, en: `Antharam ${index}` };
 }
 
-function BirdFace({ interval }: { interval: FindBirdInterval }) {
+function intervalBirdName(interval: FindBirdInterval): Bilingual {
   switch (interval.status) {
     case "bird":
-      return (
-        <InlineEmojiLabel
-          text={patchiLabelBilingual(interval.bird)}
-          emoji={patchiEmoji(interval.bird)}
-        />
-      );
+      return patchiLabelBilingual(interval.bird);
     case "unavailable":
-      return <BilingualText text={UI.unavailable} />;
+      return UI.unavailable;
     default: {
       const unreachable: never = interval;
       return unreachable;
@@ -64,90 +70,115 @@ function BirdFace({ interval }: { interval: FindBirdInterval }) {
   }
 }
 
-function IntervalResult({
-  label,
-  interval,
-  coords,
-}: {
-  label: Bilingual;
-  interval: FindBirdInterval;
-  coords: GeoCoords | null;
-}) {
+function ColumnLabel({ text, tone }: { text: Bilingual; tone: "time" | "activity" | "jamam" | "antharam" }) {
+  const { language } = useLanguage();
+  const full = pickBilingual(text, language);
   return (
-    <article className="find-bird-card__result">
-      <h3 className="find-bird-card__result-label">
-        <BilingualText text={label} />
-      </h3>
-      <p className="find-bird-card__bird">
-        <BirdFace interval={interval} />
-      </p>
-      {interval.start && interval.end ? (
-        <p className="find-bird-card__range">{formatTimeRange(interval.start, interval.end, coords)}</p>
-      ) : null}
-    </article>
+    <span className={`find-bird-head__label find-bird-head__label--${tone}`} aria-label={full} title={full}>
+      <span className="find-bird-head__full" aria-hidden="true">
+        {full}
+      </span>
+      <span className="find-bird-head__short" aria-hidden="true">
+        {firstGrapheme(full)}
+      </span>
+    </span>
+  );
+}
+
+function BirdName({ name, caption }: { name: Bilingual; caption: string }) {
+  const { language } = useLanguage();
+  const full = pickBilingual(name, language);
+  return (
+    <span className="find-bird-row__bird" aria-label={`${caption} ${full}`} title={full}>
+      <span className="find-bird-name__full" aria-hidden="true">
+        {full}
+      </span>
+      <span className="find-bird-name__short" aria-hidden="true">
+        {firstGrapheme(name.ta)}
+      </span>
+    </span>
   );
 }
 
 /**
- * Lookup card under the Home block. Date, place, Pirai and Thithi stay on that block.
- * This card owns the lookup time, the activity and the step.
+ * Lookup rows under the Home block. Date, place, Pirai and Thithi stay on that block.
+ * Each row owns its time and activity. The step is shared, and its button inserts a new row below.
  */
-export function FindBirdByTimeCard({
-  selectedDateTime,
-  nightThithi,
-  onLookupDateChange,
-}: FindBirdByTimeCardProps) {
+export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdByTimeCardProps) {
   const { coords } = useLocation();
   const { language } = useLanguage();
-  const timeId = useId();
-  const activityId = useId();
   const stepId = useId();
-  const timeEdited = useRef(false);
-  const [timeInput, setTimeInput] = useState(() => formatClock(new Date(), coords));
-  const [activity, setActivity] = useState<FindBirdActivity>("ஊண்");
+  const listId = useId();
+  const idRef = useRef(1);
+  const pristine = useRef(true);
+  const [now, setNow] = useState(() => new Date());
   const [stepInput, setStepInput] = useState("30");
+  const [rows, setRows] = useState<LookupRowModel[]>(() => [
+    { id: 1, time: formatClock(new Date(), null), activity: "ஊண்", dayOffset: 0 },
+  ]);
 
   useEffect(() => {
-    if (timeEdited.current) return;
-    setTimeInput(formatClock(new Date(), coords));
+    const tick = () => {
+      const nextNow = new Date();
+      setNow(nextNow);
+      if (!pristine.current) return;
+      const time = formatClock(nextNow, coords);
+      setRows((current) => {
+        if (current.length !== 1 || current[0].dayOffset !== 0 || current[0].time === time) return current;
+        return [{ ...current[0], time }];
+      });
+    };
+    tick();
+    const timer = window.setInterval(tick, 5_000);
+    return () => window.clearInterval(timer);
   }, [coords]);
 
-  const dateKey = placeDateKey(selectedDateTime, coords);
-  const parsedTime = parseClockInput(timeInput);
+  const homeDateKey = placeDateKey(selectedDateTime, coords);
   const stepMinutes = parseStepMinutes(stepInput);
+  const stepLabel = findBirdStepLabel(stepMinutes);
+  const timeCaption = pickBilingual(UI.time, language);
+  const activityCaption = pickBilingual(UI.thozhil, language);
+  const jamamCaption = pickBilingual(UI.jamam, language);
+  const antharamCaption = pickBilingual(UI.antharaJamam, language);
 
-  const result = useMemo(() => {
-    if (!parsedTime || !nightThithi) return null;
-    return findBirdByTime({
-      pakshaId: nightThithi.pakshaId,
-      thithiNumber: nightThithi.thithiNumber,
-      activity,
-      moment: placeInputInstant(dateKey, parsedTime, coords),
-      coords,
-      nightThithi,
+  const lookups = useMemo(() => {
+    return rows.map((row) => {
+      const time = parseClockInput(row.time);
+      if (!time || !nightThithi) return null;
+      return findBirdByTime({
+        pakshaId: nightThithi.pakshaId,
+        thithiNumber: nightThithi.thithiNumber,
+        activity: row.activity,
+        moment: placeInputInstant(rowDateKey(homeDateKey, row), time, coords),
+        coords,
+        nightThithi,
+      });
     });
-  }, [activity, coords, dateKey, nightThithi, parsedTime]);
+  }, [coords, homeDateKey, nightThithi, rows]);
 
-  function increment() {
-    if (!parsedTime || stepMinutes === null) return;
-    const next = advanceLookupClock({
-      dateKey,
-      time: parsedTime,
-      stepMinutes,
-      coords,
+  function editRow(index: number, patch: Partial<Pick<FindBirdLookupRow, "time" | "activity">>) {
+    pristine.current = false;
+    setRows((current) => {
+      const next = replaceLookupRow(current, index, patch);
+      return next.map((row, rowIndex) => ({ ...row, id: current[rowIndex].id }));
     });
-    if (!next) return;
-    timeEdited.current = true;
-    setTimeInput(next.time);
-    if (next.dateKey !== dateKey) {
-      onLookupDateChange(withPlaceDate(selectedDateTime, next.dateKey, coords));
-    }
   }
 
-  const jamam = result?.jamam ?? { status: "unavailable" as const, start: null, end: null, index: null };
-  const antharam =
-    result?.antharam ?? { status: "unavailable" as const, start: null, end: null, index: null };
-  const nextAntharam = result?.schedule === "ready" ? result.nextAntharam : null;
+  function incrementRow(index: number) {
+    if (stepMinutes === null) return;
+    pristine.current = false;
+    setRows((current) => {
+      const next = insertLookupRow(current, index, homeDateKey, stepMinutes, coords);
+      if (!next) return current;
+      const id = idRef.current + 1;
+      idRef.current = id;
+      return next.map((row, rowIndex) => {
+        if (rowIndex === index + 1) return { ...row, id };
+        const previous = rowIndex < index + 1 ? current[rowIndex] : current[rowIndex - 1];
+        return { ...row, id: previous.id };
+      });
+    });
+  }
 
   return (
     <section className="find-bird-card" aria-labelledby="find-bird-card-title">
@@ -158,119 +189,139 @@ export function FindBirdByTimeCard({
         <BilingualText text={UI.findBirdUsesHome} />
       </p>
 
-      <div className="find-bird-card__controls">
-        <label className="find-bird-card__field" htmlFor={timeId}>
+      <div className="find-bird-line find-bird-head">
+        <ColumnLabel text={UI.time} tone="time" />
+        <ColumnLabel text={UI.thozhil} tone="activity" />
+        <ColumnLabel text={UI.jamam} tone="jamam" />
+        <ColumnLabel text={UI.antharaJamam} tone="antharam" />
+        <label className="find-bird-step" htmlFor={stepId}>
           <span>
-            <BilingualText text={UI.time} />
+            <BilingualText text={UI.findBirdStep} />
           </span>
           <input
-            id={timeId}
-            className="find-bird-card__control"
-            type="time"
-            step={60}
-            value={timeInput}
-            aria-invalid={parsedTime === null || undefined}
-            onChange={(event) => {
-              timeEdited.current = true;
-              setTimeInput(parseClockInput(event.target.value) ?? event.target.value);
+            id={stepId}
+            className="find-bird-row__control find-bird-step__input"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={FIND_BIRD_MAX_STEP_MINUTES}
+            step={1}
+            value={stepInput}
+            aria-invalid={stepMinutes === null || undefined}
+            onChange={(event) => setStepInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                incrementRow(rows.length - 1);
+              }
             }}
           />
         </label>
-
-        <label className="find-bird-card__field" htmlFor={activityId}>
-          <span>
-            <BilingualText text={UI.thozhil} />
-          </span>
-          <select
-            id={activityId}
-            className="find-bird-card__control"
-            value={activity}
-            onChange={(event) => {
-              if (isFindBirdActivity(event.target.value)) setActivity(event.target.value);
-            }}
-          >
-            {FIND_BIRD_ACTIVITIES.map((item) => (
-              <option key={item} value={item}>
-                {pickBilingual(activityBilingual(item), language)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div className="find-bird-card__step">
-          <label className="find-bird-card__field" htmlFor={stepId}>
-            <span>
-              <BilingualText text={UI.findBirdStep} />
-            </span>
-            <input
-              id={stepId}
-              className="find-bird-card__control"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={FIND_BIRD_MAX_STEP_MINUTES}
-              step={1}
-              value={stepInput}
-              aria-invalid={stepMinutes === null || undefined}
-              onChange={(event) => setStepInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  increment();
-                }
-              }}
-            />
-          </label>
-          <button
-            type="button"
-            className="find-bird-card__go"
-            disabled={parsedTime === null || stepMinutes === null}
-            onClick={increment}
-          >
-            <BilingualText text={findBirdStepLabel(stepMinutes)} />
-          </button>
-        </div>
       </div>
 
-      <div className="find-bird-card__results" aria-live="polite">
-        <IntervalResult label={intervalLabel("jamam", jamam.index)} interval={jamam} coords={coords} />
-        <IntervalResult
-          label={intervalLabel("antharam", antharam.index)}
-          interval={antharam}
-          coords={coords}
-        />
-        {nextAntharam ? (
-          <article className="find-bird-card__result find-bird-card__result--next">
-            <h3 className="find-bird-card__result-label">
-              <BilingualText text={UI.nextAntharam} />
-            </h3>
-            <dl className="find-bird-card__facts">
-              <div className="find-bird-card__fact">
-                <dt>
-                  <BilingualText text={UI.findBirdStarts} />
-                </dt>
-                <dd>{formatTime(nextAntharam.start, coords)}</dd>
+      <ol id={listId} className="find-bird-list" aria-live="polite">
+        {rows.map((row, index) => {
+          const result = lookups[index];
+          const jamam = result?.jamam ?? EMPTY_INTERVAL;
+          const antharam = result?.antharam ?? EMPTY_INTERVAL;
+          const nextAntharam = result?.schedule === "ready" ? result.nextAntharam : null;
+          const parsedTime = parseClockInput(row.time);
+          const current = isCurrentTimeRow(row, homeDateKey, now, coords);
+          const jamamName = intervalBirdName(jamam);
+          const antharamName = intervalBirdName(antharam);
+          const dateKey = rowDateKey(homeDateKey, row);
+
+          return (
+            <li key={row.id} className="find-bird-entry">
+              <div
+                className={current ? "find-bird-line find-bird-row find-bird-row--now" : "find-bird-line find-bird-row"}
+                aria-current={current ? "time" : undefined}
+              >
+                <input
+                  className="find-bird-row__control"
+                  type="time"
+                  step={60}
+                  value={parsedTime ?? row.time}
+                  aria-label={`${timeCaption} ${row.time}`}
+                  aria-invalid={parsedTime === null || undefined}
+                  onChange={(event) => {
+                    editRow(index, { time: parseClockInput(event.target.value) ?? event.target.value });
+                  }}
+                />
+                <select
+                  className="find-bird-row__control"
+                  value={row.activity}
+                  aria-label={`${activityCaption} ${row.time}`}
+                  onChange={(event) => {
+                    if (isFindBirdActivity(event.target.value)) editRow(index, { activity: event.target.value });
+                  }}
+                >
+                  {FIND_BIRD_ACTIVITIES.map((item) => (
+                    <option key={item} value={item}>
+                      {pickBilingual(activityBilingual(item), language)}
+                    </option>
+                  ))}
+                </select>
+                <BirdName name={jamamName} caption={jamamCaption} />
+                <BirdName name={antharamName} caption={antharamCaption} />
+                <button
+                  type="button"
+                  className="find-bird-row__go"
+                  disabled={parsedTime === null || stepMinutes === null}
+                  aria-label={`${pickBilingual(stepLabel, language)} ${row.time}`}
+                  onClick={() => incrementRow(index)}
+                >
+                  <BilingualText text={stepLabel} />
+                </button>
               </div>
-              <div className="find-bird-card__fact">
-                <dt>
-                  <BilingualText text={UI.findBirdRemaining} />
-                </dt>
-                <dd>
+
+              {nextAntharam ? (
+                <p className="find-bird-next">
+                  <BilingualText text={UI.nextAntharam} />
+                  <span aria-hidden="true"> · </span>
+                  <span>{formatTime(nextAntharam.start, coords)}</span>
+                  <span aria-hidden="true"> · </span>
                   <BilingualText text={findBirdRemainingLabel(nextAntharam.remainingMs)} />
-                </dd>
-              </div>
-              <div className="find-bird-card__fact">
-                <dt>
-                  <BilingualText text={UI.patchi} />
-                </dt>
-                <dd>
-                  <BirdFace interval={nextAntharam.interval} />
-                </dd>
-              </div>
-            </dl>
-          </article>
-        ) : null}
-      </div>
+                  <span aria-hidden="true"> · </span>
+                  <BilingualText text={intervalBirdName(nextAntharam.interval)} />
+                </p>
+              ) : null}
+
+              <details className="find-bird-details">
+                <summary>
+                  <BilingualText text={UI.findBirdIntervals} />
+                  {row.dayOffset !== 0 ? <span>{` · ${dateKey}`}</span> : null}
+                </summary>
+                <IntervalLine kind="jamam" interval={jamam} coords={coords} />
+                <IntervalLine kind="antharam" interval={antharam} coords={coords} />
+              </details>
+            </li>
+          );
+        })}
+      </ol>
     </section>
+  );
+}
+
+function IntervalLine({
+  kind,
+  interval,
+  coords,
+}: {
+  kind: "jamam" | "antharam";
+  interval: FindBirdInterval;
+  coords: GeoCoords | null;
+}) {
+  return (
+    <p>
+      <BilingualText text={intervalLabel(kind, interval.index)} />
+      {interval.start && interval.end ? (
+        <span className="find-bird-details__time">{formatTimeRange(interval.start, interval.end, coords)}</span>
+      ) : (
+        <span className="find-bird-details__time">
+          <BilingualText text={UI.unavailable} />
+        </span>
+      )}
+    </p>
   );
 }

@@ -183,7 +183,6 @@ export default function App() {
           <FindBirdByTimeCard
             selectedDateTime={selectedDateTime}
             nightThithi={homeReading?.nightThithi ?? null}
-            onLookupDateChange={applySelectedDateTime}
           />
         )}
 

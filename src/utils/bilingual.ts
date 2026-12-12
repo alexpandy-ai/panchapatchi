@@ -204,6 +204,7 @@ export const UI = {
   findBirdStep: bi("படி", "Step"),
   findBirdStarts: bi("தொடக்கம்", "Starts"),
   findBirdRemaining: bi("மீதம்", "Remaining"),
+  findBirdIntervals: bi("இடைவெளி", "Intervals"),
 } as const;
 
 /** One-line note that every time shown is on the selected place's clock, e.g. `Europe/London · GMT+1`. */

@@ -3,7 +3,7 @@ import { bi, PATCHI_ORDER, type Bilingual } from "./bilingual";
 import type { PeriodId } from "./jamam";
 import type { GeoCoords } from "./location";
 import type { PakshaId } from "./paksha";
-import { placeInputInstant, placeInputValues } from "./placeClock";
+import { formatClock, placeDateKey, placeInputInstant, placeInputValues } from "./placeClock";
 import { masterActivityWeekday } from "./scheduleMaster";
 import type { ThithiPatchiEntry } from "./thithi";
 import {
@@ -17,9 +17,10 @@ import {
  *
  * Home content on this page is the Home route's own block: the shared date, time and place
  * card, plus the Home status (bird chips, Pirai, Thithi, Athikara and Padu). The lookup
- * uses that date, place, Pirai and Thithi. The card's clock is separate and starts at the
- * current place-local time. Activities by Time is not part of this page, and the Home route
- * stays as its own menu item.
+ * uses that date, place, Pirai and Thithi. Each lookup is its own row: time, activity,
+ * Jamam bird, Antharam bird, then the step button. The first row starts at the current
+ * place-local time on the Home date. Activities by Time is not part of this page, and the
+ * Home route stays as its own menu item.
  *
  * Unavailable means no bird is shown. That happens when Pirai / Thithi is missing, the All
  * table has no row, or the active Jamam or Antharam does not have exactly one bird doing the
@@ -142,7 +143,8 @@ export interface LookupClock {
 
 /**
  * Move the entered clock forward by `stepMinutes` on the place's wall clock.
- * Crossing midnight changes `dateKey`; the caller advances the Home date from that.
+ * Crossing midnight changes `dateKey`. The card keeps that date on the new row and leaves
+ * the Home date alone, so earlier rows stay on their own day.
  */
 export function advanceLookupClock(
   clock: LookupClock & { stepMinutes: number; coords: GeoCoords | null },
@@ -153,6 +155,109 @@ export function advanceLookupClock(
   const next = new Date(instant.getTime() + clock.stepMinutes * 60_000);
   const values = placeInputValues(next, clock.coords);
   return { dateKey: values.date, time: values.time };
+}
+
+/** One lookup row. `dayOffset` is civil days after the Home date. */
+export interface FindBirdLookupRow {
+  time: string;
+  activity: FindBirdActivity;
+  dayOffset: number;
+}
+
+const DAY_MS = 86_400_000;
+
+/** Civil date `days` after `dateKey`. Negative days step backward. */
+export function shiftDateKey(dateKey: string, days: number): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
+  if (!match || !Number.isInteger(days)) return dateKey;
+  const utc = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days));
+  const year = utc.getUTCFullYear();
+  const month = String(utc.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(utc.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/** Whole civil days from `fromKey` to `toKey`. */
+export function daysBetweenDateKeys(fromKey: string, toKey: string): number {
+  const from = Date.parse(`${fromKey}T00:00:00Z`);
+  const to = Date.parse(`${toKey}T00:00:00Z`);
+  if (Number.isNaN(from) || Number.isNaN(to)) return 0;
+  return Math.round((to - from) / DAY_MS);
+}
+
+export function rowDateKey(homeDateKey: string, row: Pick<FindBirdLookupRow, "dayOffset">): string {
+  return shiftDateKey(homeDateKey, row.dayOffset);
+}
+
+/** First user-perceived letter, so a Tamil vowel sign stays with its consonant. */
+export function firstGrapheme(value: string): string {
+  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+    const segmenter = new Intl.Segmenter("ta", { granularity: "grapheme" });
+    for (const part of segmenter.segment(value)) return part.segment;
+  }
+  return [...value][0] ?? "";
+}
+
+/**
+ * True when this row's place-local date and minute are the current ones.
+ * That is the row highlighted in the list.
+ */
+export function isCurrentTimeRow(
+  row: Pick<FindBirdLookupRow, "time" | "dayOffset">,
+  homeDateKey: string,
+  now: Date,
+  coords: GeoCoords | null,
+): boolean {
+  const time = parseClockInput(row.time);
+  if (!time) return false;
+  return rowDateKey(homeDateKey, row) === placeDateKey(now, coords) && time === formatClock(now, coords);
+}
+
+/**
+ * The row inserted under `source`: same activity, clock moved by `stepMinutes`.
+ * A step past midnight increases `dayOffset` and does not change `source`.
+ */
+export function lookupRowAfterStep(
+  source: FindBirdLookupRow,
+  homeDateKey: string,
+  stepMinutes: number,
+  coords: GeoCoords | null,
+): FindBirdLookupRow | null {
+  const dateKey = rowDateKey(homeDateKey, source);
+  const next = advanceLookupClock({ dateKey, time: source.time, stepMinutes, coords });
+  if (!next) return null;
+  return {
+    time: next.time,
+    activity: source.activity,
+    dayOffset: source.dayOffset + daysBetweenDateKeys(dateKey, next.dateKey),
+  };
+}
+
+/**
+ * Insert the stepped row directly under `index`. Earlier rows are copied as they are.
+ * Returns null when the source time or the step cannot be applied.
+ */
+export function insertLookupRow(
+  rows: readonly FindBirdLookupRow[],
+  index: number,
+  homeDateKey: string,
+  stepMinutes: number,
+  coords: GeoCoords | null,
+): FindBirdLookupRow[] | null {
+  const source = rows[index];
+  if (!source) return null;
+  const created = lookupRowAfterStep(source, homeDateKey, stepMinutes, coords);
+  if (!created) return null;
+  return [...rows.slice(0, index + 1), created, ...rows.slice(index + 1)];
+}
+
+/** Replace time or activity on one row. Every other row is a new copy of the same values. */
+export function replaceLookupRow(
+  rows: readonly FindBirdLookupRow[],
+  index: number,
+  patch: Partial<Pick<FindBirdLookupRow, "time" | "activity">>,
+): FindBirdLookupRow[] {
+  return rows.map((row, rowIndex) => (rowIndex === index ? { ...row, ...patch } : { ...row }));
 }
 
 function sameActivity(raw: string | null | undefined, activity: string): boolean {
