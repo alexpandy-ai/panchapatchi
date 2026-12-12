@@ -15,6 +15,7 @@ import {
   isCurrentTimeRow,
   parseClockInput,
   parseStepMinutes,
+  railwayTimeDraft,
   replaceLookupRow,
   type FindBirdActivity,
   type FindBirdByTimeResult,
@@ -71,8 +72,17 @@ test("the card offers the five activities in display order", () => {
 test("clock and step fields reject incomplete values", () => {
   assert.equal(parseClockInput("09:05"), "09:05");
   assert.equal(parseClockInput("09:05:30"), "09:05");
+  assert.equal(parseClockInput("13:30"), "13:30");
+  assert.equal(parseClockInput("00:00"), "00:00");
   assert.equal(parseClockInput("24:00"), null);
   assert.equal(parseClockInput("9:05"), null);
+  assert.equal(railwayTimeDraft("13:30"), "13:30");
+  assert.equal(railwayTimeDraft("1330"), "13:30");
+  assert.equal(railwayTimeDraft("00:00"), "00:00");
+  assert.equal(railwayTimeDraft("0000"), "00:00");
+  assert.equal(railwayTimeDraft("13:3"), "13:3");
+  assert.equal(railwayTimeDraft("9"), "9");
+  assert.equal(railwayTimeDraft("25:99"), "25:99");
   assert.equal(parseStepMinutes("30"), 30);
   assert.equal(parseStepMinutes("1"), 1);
   assert.equal(parseStepMinutes("1440"), 1440);

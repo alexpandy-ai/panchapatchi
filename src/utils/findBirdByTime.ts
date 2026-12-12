@@ -104,7 +104,7 @@ export function isFindBirdActivity(value: string): value is FindBirdActivity {
   return (FIND_BIRD_ACTIVITIES as readonly string[]).includes(value);
 }
 
-/** `HH:MM` from a time field, or null when the text is not a clock time. */
+/** `HH:mm` from a time field, or null when the text is not a 24-hour clock time. */
 export function parseClockInput(value: string): string | null {
   const match = CLOCK_INPUT.exec(value.trim());
   if (!match) return null;
@@ -112,6 +112,21 @@ export function parseClockInput(value: string): string | null {
   const minutes = Number(match[2]);
   if (hours > 23 || minutes > 59) return null;
   return `${match[1]}:${match[2]}`;
+}
+
+/**
+ * Text typed into a lookup time, kept as railway `HH:mm`.
+ * Four digits gain a colon. A finished valid time is zero-padded 24-hour, so `1330` becomes `13:30` and midnight stays `00:00`.
+ */
+export function railwayTimeDraft(value: string): string {
+  const trimmed = value.trim();
+  const parsed = parseClockInput(trimmed);
+  if (parsed) return parsed;
+  if (/^\d{0,2}$/.test(trimmed) || /^\d{2}:\d{0,2}$/.test(trimmed)) return trimmed;
+  const digits = trimmed.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  const draft = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+  return parseClockInput(draft) ?? draft;
 }
 
 /** Whole minutes from 1 through one day, or null. */

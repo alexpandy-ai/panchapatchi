@@ -22,6 +22,7 @@ import {
   isFindBirdActivity,
   parseClockInput,
   parseStepMinutes,
+  railwayTimeDraft,
   replaceLookupRow,
   rowDateKey,
   type FindBirdInterval,
@@ -233,14 +234,20 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
                 aria-current={current ? "time" : undefined}
               >
                 <input
-                  className="find-bird-row__control"
-                  type="time"
-                  step={60}
-                  value={parsedTime ?? row.time}
+                  className="find-bird-row__control find-bird-row__time"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={5}
+                  placeholder="HH:mm"
+                  pattern="(?:[01]\d|2[0-3]):[0-5]\d"
+                  value={railwayTimeDraft(row.time)}
                   aria-label={`${timeCaption} ${row.time}`}
                   aria-invalid={parsedTime === null || undefined}
                   onChange={(event) => {
-                    editRow(index, { time: parseClockInput(event.target.value) ?? event.target.value });
+                    editRow(index, { time: railwayTimeDraft(event.target.value) });
                   }}
                 />
                 <select
