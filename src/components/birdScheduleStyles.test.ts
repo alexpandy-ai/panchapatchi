@@ -64,10 +64,15 @@ test("the all-birds tables reuse the bird table shell and colours instead of the
   const bird = source("BirdScheduleTables.tsx");
   const shared = source("BirdScheduleShared.tsx");
 
-  for (const name of ["ScheduleLayout", "SchedulePeriodBlock", "ScheduleJamamHeaderCell", "ScheduleGroupHeadingRow"]) {
+  for (const name of ["ScheduleLayout", "SchedulePeriodBlock", "ScheduleJamamHeaderCell"]) {
     assert.match(all, new RegExp(`\\b${name}\\b`), `all-birds tables use ${name}`);
     assert.match(bird, new RegExp(`\\b${name}\\b`), `bird tables use ${name}`);
   }
+  assert.match(all, /\bScheduleGroupHeadingRow\b/);
+  assert.doesNotMatch(bird, /\bScheduleGroupHeadingRow\b/);
+  assert.match(bird, /<br\s*\/>/);
+  assert.match(bird, /bird-schedule__thithi-name/);
+  assert.match(css, /\.bird-schedule__thithi-name\s*\{[^}]*white-space:\s*nowrap/);
   assert.match(all, /birdScheduleCellClass/);
   assert.match(bird, /birdScheduleCellClass/);
   assert.match(source("DaySchedulerTable.tsx"), /<AllBirdsScheduleTables\b/);

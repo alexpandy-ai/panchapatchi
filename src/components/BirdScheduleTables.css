@@ -143,6 +143,32 @@
   border-top: 0;
 }
 
+/* Individual bird chips: the Thithi names share the activity row. The All chip does not use these. */
+.bird-schedule__thithi-col {
+  width: 32%;
+}
+
+.bird-schedule__thithi-head {
+  padding: 0.4rem 0.15rem;
+  background: var(--bird-head-bg);
+}
+
+.bird-schedule__thithi {
+  padding: 0.35rem 0.2rem;
+  background: var(--bird-group-bg);
+  border-top: 1px solid var(--bird-line);
+  font-size: clamp(0.68rem, 0.62rem + 0.28vw, 0.86rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--accent);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.bird-schedule__thithi-name {
+  white-space: nowrap;
+}
+
 .bird-schedule__cell {
   padding: 0;
   border-top: 1px solid var(--bird-line);

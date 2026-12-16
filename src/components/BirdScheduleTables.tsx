@@ -1,6 +1,5 @@
 import { BilingualText } from "./BilingualText";
 import {
-  ScheduleGroupHeadingRow,
   ScheduleJamamHeaderCell,
   ScheduleLayout,
   SchedulePeriodBlock,
@@ -35,7 +34,8 @@ interface BirdScheduleTablesProps {
 
 /**
  * Thithi Schedule → Schedule → one bird: full-width Day and Night tables.
- * Rows are the All chip sections, so the thithi order and each bird's activities follow that master table.
+ * Each Thithi group is the first cell of its row; the five Jamam activities sit beside it.
+ * The All chip keeps its own full-width headings. The activity data is the same list.
  */
 export function BirdScheduleTables({
   jamamColumns,
@@ -85,8 +85,15 @@ function BirdSchedulePeriodTable({
   return (
     <SchedulePeriodBlock period={period}>
       <table className="bird-schedule__table">
+        <colgroup>
+          <col className="bird-schedule__thithi-col" />
+          {jamamColumns.map((column) => (
+            <col key={column.yama} />
+          ))}
+        </colgroup>
         <thead>
           <tr>
+            <th scope="col" className="bird-schedule__thithi-head" />
             {jamamColumns.map((column) => (
               <ScheduleJamamHeaderCell key={column.yama} column={column} period={period} />
             ))}
@@ -126,42 +133,49 @@ function BirdScheduleGroup({
   const { activityWeekday, headings } = section;
 
   return (
-    <>
-      <ScheduleGroupHeadingRow headings={headings} colSpan={jamamColumns.length} />
-      <tr>
-        {jamamColumns.map((column) => {
-          const activity = thithiScheduleBirdActivity(pakshaId, activityWeekday, column.yama, period, bird);
-          const tone = activity ? activityTone(activity) : null;
-          const isSelected = activity
-            ? isAlternateAntharaCellSelected(antharaSelection, activityWeekday, column.yama, period, bird, activity)
-            : false;
+    <tr>
+      <th scope="row" className="bird-schedule__thithi">
+        {headings.map((heading, index) => (
+          <span key={`${heading.ta}-${heading.en}`}>
+            {index > 0 ? <br /> : null}
+            <span className="bird-schedule__thithi-name">
+              <BilingualText text={heading} />
+            </span>
+          </span>
+        ))}
+      </th>
+      {jamamColumns.map((column) => {
+        const activity = thithiScheduleBirdActivity(pakshaId, activityWeekday, column.yama, period, bird);
+        const tone = activity ? activityTone(activity) : null;
+        const isSelected = activity
+          ? isAlternateAntharaCellSelected(antharaSelection, activityWeekday, column.yama, period, bird, activity)
+          : false;
 
-          return (
-            <td key={column.yama} className={birdScheduleCellClass(tone, isSelected)}>
-              {activity ? (
-                <button
-                  type="button"
-                  className="bird-schedule__btn"
-                  aria-expanded={isSelected}
-                  onClick={() =>
-                    onOpenAnthara({
-                      weekday: activityWeekday,
-                      yama: column.yama,
-                      period,
-                      patchi: bird,
-                      thozhil: activity,
-                    })
-                  }
-                >
-                  <BilingualText text={displayActivityBi(activity)} />
-                </button>
-              ) : (
-                <span className="bird-schedule__empty">—</span>
-              )}
-            </td>
-          );
-        })}
-      </tr>
-    </>
+        return (
+          <td key={column.yama} className={birdScheduleCellClass(tone, isSelected)}>
+            {activity ? (
+              <button
+                type="button"
+                className="bird-schedule__btn"
+                aria-expanded={isSelected}
+                onClick={() =>
+                  onOpenAnthara({
+                    weekday: activityWeekday,
+                    yama: column.yama,
+                    period,
+                    patchi: bird,
+                    thozhil: activity,
+                  })
+                }
+              >
+                <BilingualText text={displayActivityBi(activity)} />
+              </button>
+            ) : (
+              <span className="bird-schedule__empty">—</span>
+            )}
+          </td>
+        );
+      })}
+    </tr>
   );
 }
