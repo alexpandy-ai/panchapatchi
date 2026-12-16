@@ -72,7 +72,15 @@ test("the all-birds tables reuse the bird table shell and colours instead of the
   assert.doesNotMatch(bird, /\bScheduleGroupHeadingRow\b/);
   assert.match(bird, /<br\s*\/>/);
   assert.match(bird, /bird-schedule__thithi-name/);
+  assert.match(bird, /UI\.thithi/);
+  assert.match(bird, /bird-schedule__activity-upright/);
+  assert.doesNotMatch(all, /bird-schedule__activity-upright/);
   assert.match(css, /\.bird-schedule__thithi-name\s*\{[^}]*white-space:\s*nowrap/);
+  assert.match(css, /\.bird-schedule__thithi-col\s*\{[^}]*width:\s*[\d.]+rem/);
+  assert.doesNotMatch(css, /\.bird-schedule__thithi-col\s*\{[^}]*width:\s*32%/);
+  assert.match(css, /\.bird-schedule__activity-upright\s*\{[^}]*rotate\(90deg\)/);
+  assert.match(css, /\.bird-schedule__activity-upright\s*\{[^}]*white-space:\s*nowrap/);
+  assert.doesNotMatch(css, /\.bird-schedule__jamam[^{]*\{[^}]*transform:/);
   assert.match(all, /birdScheduleCellClass/);
   assert.match(bird, /birdScheduleCellClass/);
   assert.match(source("DaySchedulerTable.tsx"), /<AllBirdsScheduleTables\b/);

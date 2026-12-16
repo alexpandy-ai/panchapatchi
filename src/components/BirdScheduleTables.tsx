@@ -14,7 +14,7 @@ import {
 import { displayActivityBi } from "../utils/activityLabel";
 import { activityTone } from "../utils/activityTone";
 import { alternatePakshaSupportsNight } from "../utils/alternateCalculation";
-import { patchiBilingual } from "../utils/bilingual";
+import { patchiBilingual, UI } from "../utils/bilingual";
 import type { DaySchedulerJamamColumn } from "../utils/daySchedulerJamam";
 import type { PeriodId } from "../utils/jamam";
 import type { PakshaId } from "../utils/paksha";
@@ -84,7 +84,7 @@ function BirdSchedulePeriodTable({
 
   return (
     <SchedulePeriodBlock period={period}>
-      <table className="bird-schedule__table">
+      <table className="bird-schedule__table bird-schedule__table--bird">
         <colgroup>
           <col className="bird-schedule__thithi-col" />
           {jamamColumns.map((column) => (
@@ -93,7 +93,9 @@ function BirdSchedulePeriodTable({
         </colgroup>
         <thead>
           <tr>
-            <th scope="col" className="bird-schedule__thithi-head" />
+            <th scope="col" className="bird-schedule__thithi-head">
+              <BilingualText text={UI.thithi} />
+            </th>
             {jamamColumns.map((column) => (
               <ScheduleJamamHeaderCell key={column.yama} column={column} period={period} />
             ))}
@@ -168,7 +170,9 @@ function BirdScheduleGroup({
                   })
                 }
               >
-                <BilingualText text={displayActivityBi(activity)} />
+                <span className="bird-schedule__activity-upright">
+                  <BilingualText text={displayActivityBi(activity)} />
+                </span>
               </button>
             ) : (
               <span className="bird-schedule__empty">—</span>

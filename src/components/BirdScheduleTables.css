@@ -143,23 +143,27 @@
   border-top: 0;
 }
 
-/* Individual bird chips: the Thithi names share the activity row. The All chip does not use these. */
+/* Individual bird chips: a narrow Thithi column, then upright activity words. The All chip does not use these. */
 .bird-schedule__thithi-col {
-  width: 32%;
+  width: 6.2rem;
 }
 
 .bird-schedule__thithi-head {
-  padding: 0.4rem 0.15rem;
+  padding: 0.2rem 0.04rem;
   background: var(--bird-head-bg);
+  font-size: clamp(0.68rem, 0.62rem + 0.24vw, 0.82rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--accent);
 }
 
 .bird-schedule__thithi {
-  padding: 0.35rem 0.2rem;
+  padding: 0.1rem 0.04rem;
   background: var(--bird-group-bg);
   border-top: 1px solid var(--bird-line);
   font-size: clamp(0.68rem, 0.62rem + 0.28vw, 0.86rem);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.25;
   color: var(--accent);
   overflow-wrap: normal;
   word-break: normal;
@@ -167,6 +171,22 @@
 
 .bird-schedule__thithi-name {
   white-space: nowrap;
+}
+
+/* Rotate the whole activity word. writing-mode would split Tamil vowel marks. */
+.bird-schedule__table--bird .bird-schedule__btn {
+  position: relative;
+  min-height: 5.4rem;
+  padding: 0.15rem 0;
+}
+
+.bird-schedule__activity-upright {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  white-space: nowrap;
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .bird-schedule__cell {
