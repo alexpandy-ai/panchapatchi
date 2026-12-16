@@ -129,6 +129,12 @@ test("mobile Day/Night tabs are hidden on desktop and show only the selected sch
   assert.match(mobile, /\[data-mobile-period="night"\][^{]*\.bird-schedule__period--day/);
   assert.match(mobile, /display:\s*none/);
   assert.match(source("BirdScheduleShared.tsx"), /bird-schedule__period-tabs/);
+  assert.match(source("BirdScheduleShared.tsx"), /bird-schedule__period-icon/);
+  assert.match(source("BirdScheduleShared.tsx"), /☀️/);
+  assert.match(source("BirdScheduleShared.tsx"), /🌙/);
+  assert.doesNotMatch(source("BirdScheduleShared.tsx"), /bird-schedule__period-title/);
+  assert.doesNotMatch(source("BirdScheduleShared.tsx"), /Day schedule/);
+  assert.doesNotMatch(css, /\.bird-schedule__period-title/);
   assert.match(source("DaySchedulerTable.tsx"), /schedulePeriodSelection\(/);
   for (const name of ["AllBirdsScheduleTables.tsx", "BirdScheduleTables.tsx"]) {
     assert.match(source(name), /mobilePeriod=/);
