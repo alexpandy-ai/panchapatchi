@@ -123,24 +123,19 @@
 }
 
 .find-bird-step {
-  display: grid;
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   justify-self: end;
   align-self: start;
-  justify-items: center;
-  gap: 0.12rem;
-  min-width: 0;
   margin: 0;
 }
 
-.find-bird-step > span {
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1.15;
+.find-bird-head__label--step {
+  justify-self: end;
+  width: 3.5rem;
+  max-width: 3.5rem;
+  overflow: visible;
   text-align: center;
-  white-space: nowrap;
 }
 
 .find-bird-list {

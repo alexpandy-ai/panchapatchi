@@ -185,7 +185,7 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
         <p className="find-bird-card__note">
           <BilingualText text={UI.findBirdStepUnit} />
         </p>
-        <label className="find-bird-step" htmlFor={stepId}>
+        <div className="find-bird-step">
           <input
             id={stepId}
             className="find-bird-row__control find-bird-step__input"
@@ -204,10 +204,7 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
               }
             }}
           />
-          <span>
-            <BilingualText text={UI.findBirdStep} />
-          </span>
-        </label>
+        </div>
       </div>
 
       <div className="find-bird-line find-bird-head">
@@ -215,6 +212,9 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
         <ColumnLabel text={UI.thozhil} tone="activity" />
         <ColumnLabel text={UI.jamam} tone="jamam" />
         <ColumnLabel text={UI.antharaJamam} tone="antharam" />
+        <label className="find-bird-head__label find-bird-head__label--step" htmlFor={stepId}>
+          <BilingualText text={UI.findBirdStep} />
+        </label>
       </div>
 
       <ol id={listId} className="find-bird-list" aria-live="polite">
