@@ -116,7 +116,7 @@ export default function App() {
             {activeView === "home" ? (
               <span className="header__app-icon" aria-hidden="true">
                 <img
-                  src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
+                  src={`${import.meta.env.BASE_URL}header-birds.png`}
                   alt=""
                   width={180}
                   height={180}
