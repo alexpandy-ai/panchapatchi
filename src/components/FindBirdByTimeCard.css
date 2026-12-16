@@ -11,7 +11,17 @@
   overflow-x: clip;
 }
 
+.find-bird-card__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.5rem;
+  align-items: start;
+  margin-bottom: 0.4rem;
+}
+
 .find-bird-card__title {
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
   color: var(--burgundy);
   font-size: 1.05rem;
@@ -20,7 +30,9 @@
 }
 
 .find-bird-card__note {
-  margin: 0.25rem 0 0.75rem;
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0.2rem 0 0;
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.4;
@@ -112,8 +124,14 @@
 
 .find-bird-step {
   display: grid;
-  gap: 0.15rem;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  align-self: start;
+  justify-items: center;
+  gap: 0.12rem;
   min-width: 0;
+  margin: 0;
 }
 
 .find-bird-step > span {
@@ -121,7 +139,8 @@
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1.15;
-  text-align: start;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .find-bird-list {
@@ -200,6 +219,7 @@ select.find-bird-row__control {
 }
 
 .find-bird-step__input {
+  width: 3.5rem;
   text-align: center;
   padding-inline: 0.1rem;
   -moz-appearance: textfield;

@@ -178,18 +178,13 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
 
   return (
     <section className="find-bird-card" aria-labelledby="find-bird-card-title">
-      <h2 id="find-bird-card-title" className="find-bird-card__title">
-        <BilingualText text={UI.findBirdByTime} />
-      </h2>
-      <p className="find-bird-card__note">
-        <BilingualText text={UI.findBirdStepUnit} />
-      </p>
-
-      <div className="find-bird-line find-bird-head">
-        <ColumnLabel text={UI.time} tone="time" />
-        <ColumnLabel text={UI.thozhil} tone="activity" />
-        <ColumnLabel text={UI.jamam} tone="jamam" />
-        <ColumnLabel text={UI.antharaJamam} tone="antharam" />
+      <div className="find-bird-card__header">
+        <h2 id="find-bird-card-title" className="find-bird-card__title">
+          <BilingualText text={UI.findBirdByTime} />
+        </h2>
+        <p className="find-bird-card__note">
+          <BilingualText text={UI.findBirdStepUnit} />
+        </p>
         <label className="find-bird-step" htmlFor={stepId}>
           <input
             id={stepId}
@@ -213,6 +208,13 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
             <BilingualText text={UI.findBirdStep} />
           </span>
         </label>
+      </div>
+
+      <div className="find-bird-line find-bird-head">
+        <ColumnLabel text={UI.time} tone="time" />
+        <ColumnLabel text={UI.thozhil} tone="activity" />
+        <ColumnLabel text={UI.jamam} tone="jamam" />
+        <ColumnLabel text={UI.antharaJamam} tone="antharam" />
       </div>
 
       <ol id={listId} className="find-bird-list" aria-live="polite">
