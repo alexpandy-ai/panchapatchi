@@ -167,6 +167,14 @@
   border-radius: 0.55rem;
 }
 
+/* The row controls keep a 44px target. A line box that fills the border box
+   centers the text, so the spare space is split above and below. */
+.find-bird-row .find-bird-row__control {
+  height: var(--touch-min);
+  padding-block: 0;
+  line-height: calc(var(--touch-min) - 2px);
+}
+
 .find-bird-row__time {
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -206,8 +214,13 @@ select.find-bird-row__control {
 
 .find-bird-row__bird {
   container: find-bird-name / inline-size;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
   min-width: 0;
+  min-height: var(--touch-min);
+  padding-block: 0.15rem;
   overflow: hidden;
   text-align: center;
   font-size: 0.85rem;
@@ -236,16 +249,20 @@ select.find-bird-row__control {
 }
 
 .find-bird-row__go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-width: 0;
+  height: var(--touch-min);
   min-height: var(--touch-min);
   margin: 0;
-  padding: 0.2rem 0.1rem;
+  padding: 0 0.1rem;
   font-family: inherit;
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--color-on-dark);
   background: var(--accent);
   border: 1px solid var(--accent);
