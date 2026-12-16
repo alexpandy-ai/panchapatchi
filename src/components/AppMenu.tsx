@@ -270,9 +270,20 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
           />
           <nav id="app-menu-panel" className="app-menu__panel" aria-label={`${UI.appMenu.ta} ${UI.appMenu.en}`}>
             <div className="app-menu__panel-head">
-              <p className="app-menu__panel-title">
-                <BilingualText text={UI.menu} />
-              </p>
+              <button
+                type="button"
+                className={
+                  activeView === "login"
+                    ? "app-menu__item app-menu__item--active app-menu__panel-login"
+                    : "app-menu__item app-menu__panel-login"
+                }
+                onClick={() => selectView("login")}
+                aria-current={activeView === "login" ? "page" : undefined}
+              >
+                <span className="app-menu__item-label">
+                  <BilingualText text={UI.signIn} />
+                </span>
+              </button>
               <button
                 type="button"
                 className="app-menu__close"
@@ -283,7 +294,7 @@ export function AppMenu({ activeView, onNavigate }: AppMenuProps) {
               </button>
             </div>
             <ul className="app-menu__list">
-              {MENU_WITH_PATCHI_GROUPS.map((item) => {
+              {MENU_WITH_PATCHI_GROUPS.filter((item) => item.id !== "login").map((item) => {
                 if (!item.children?.length) {
                   return (
                     <li key={item.id}>
