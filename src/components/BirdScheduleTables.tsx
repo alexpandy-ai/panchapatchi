@@ -15,7 +15,7 @@ import {
 import { displayActivityBi, tamilAksharas } from "../utils/activityLabel";
 import { activityTone } from "../utils/activityTone";
 import { alternatePakshaSupportsNight } from "../utils/alternateCalculation";
-import { patchiBilingual, pickBilingual, UI, type Bilingual } from "../utils/bilingual";
+import { pickBilingual, UI, type Bilingual } from "../utils/bilingual";
 import type { DaySchedulerJamamColumn } from "../utils/daySchedulerJamam";
 import type { PeriodId } from "../utils/jamam";
 import type { PakshaId } from "../utils/paksha";
@@ -54,7 +54,6 @@ export function BirdScheduleTables({
 
   return (
     <ScheduleLayout
-      title={patchiBilingual(bird)}
       mobilePeriod={bothPeriods ? mobilePeriod : undefined}
       onMobilePeriod={bothPeriods ? onMobilePeriod : undefined}
     >

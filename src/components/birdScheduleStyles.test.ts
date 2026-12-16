@@ -73,6 +73,8 @@ test("the all-birds tables reuse the bird table shell and colours instead of the
   assert.match(bird, /<br\s*\/>/);
   assert.match(bird, /bird-schedule__thithi-name/);
   assert.match(bird, /UI\.thithi/);
+  assert.doesNotMatch(bird, /title=/);
+  assert.doesNotMatch(bird, /patchiBilingual/);
   assert.match(bird, /bird-schedule__activity-stack/);
   assert.match(bird, /tamilAksharas/);
   assert.doesNotMatch(all, /bird-schedule__activity-stack/);
