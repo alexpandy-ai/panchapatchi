@@ -17,6 +17,9 @@
   --color-rust-deep: #6e2e26;
   --color-on-dark: #f6f1e6;
   --color-on-dark-muted: #e6dece;
+  /* Title bar only. Cards and page panels do not use these. */
+  --header-bar: #FDE68A;
+  --header-ink: #14532D;
   --color-highlight: #f2e2c1;
   --color-highlight-soft: #f7eedb;
   --color-selected: #e7f0e6;
@@ -5979,24 +5982,26 @@ h3,
 .header,
 .app--home .header,
 .app--find-patchi .header {
-  background: var(--color-green);
-  border-bottom-color: var(--color-green);
-  box-shadow: 0 calc(-1 * var(--page-pad-x)) 0 var(--page-pad-x) var(--color-green);
+  background: var(--header-bar);
+  border-bottom-color: var(--header-bar);
+  box-shadow: 0 calc(-1 * var(--page-pad-x)) 0 var(--page-pad-x) var(--header-bar);
 }
 
 .header h1,
 .header h1 .bi-ta,
+.header h1 .bi-en,
 .app--home .header h1,
 .app--home .header h1 .bi-ta,
+.app--home .header h1 .bi-en,
 .app--find-patchi .header h1,
-.app--find-patchi .header h1 .bi-ta {
-  color: var(--color-on-dark);
+.app--find-patchi .header h1 .bi-ta,
+.app--find-patchi .header h1 .bi-en {
+  color: var(--header-ink);
 }
 
 .header h1 .bi-en,
 .app--home .header h1 .bi-en,
 .app--find-patchi .header h1 .bi-en {
-  color: var(--color-on-dark-muted);
   font-weight: 600;
 }
 
@@ -6330,6 +6335,19 @@ input:focus-visible,
 
 .header .header-location-btn:hover {
   border-color: currentColor;
+}
+
+/* Title-bar icons stay deep forest green on Home and every other page, including hover and the active Home button. */
+.header .app-menu__toggle,
+.header .app-menu__toggle:hover,
+.header .app-menu__toggle[aria-expanded="true"],
+.app--home .header .app-menu__toggle,
+.app--home .header .app-menu__toggle:hover,
+.app--home .header .app-menu__toggle[aria-expanded="true"],
+.app--find-patchi .header .app-menu__toggle,
+.app--find-patchi .header .app-menu__toggle:hover,
+.app--find-patchi .header .app-menu__toggle[aria-expanded="true"] {
+  color: var(--header-ink);
 }
 
 /*
