@@ -335,6 +335,56 @@
   }
 }
 
+/* Narrow screens: Day / Night tabs replace scrolling from one full schedule to the other.
+   Desktop keeps both tables; the tabs stay out of that layout. */
+.bird-schedule__period-tabs {
+  display: none;
+}
+
+.bird-schedule__period-tab {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  min-height: var(--touch-min);
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--chip-border);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bird-schedule__period-tab:not(.bird-schedule__period-tab--active):hover {
+  border-color: var(--chip-hover-border);
+  background: var(--chip-hover-bg);
+  color: var(--chip-hover-text);
+}
+
+.bird-schedule__period-tab--active {
+  border-color: var(--chip-active-border);
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
+}
+
+.bird-schedule__period-tab:focus-visible {
+  outline: 2px solid var(--chip-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .bird-schedule__period-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+  }
+
+  .bird-schedule[data-mobile-period="day"] .bird-schedule__period--night,
+  .bird-schedule[data-mobile-period="night"] .bird-schedule__period--day {
+    display: none;
+  }
+}
+
 /* 320px phones: a Tamil bird name is about 45px wide, so give the five Jamam columns every pixel we can. */
 @media (max-width: 359px) {
   .bird-schedule__activity-col {

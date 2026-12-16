@@ -4,6 +4,7 @@ import test from "node:test";
 import { PANCHA_ACTIVITY_TA } from "../utils/bilingual.ts";
 import { ACTIVITY_TONES, activityTone } from "../utils/activityTone.ts";
 import { ALTERNATE_NIGHT_ACTIVITY_TA } from "../utils/alternateCalculation.ts";
+import { getJamamState, schedulePeriodForJamam, schedulePeriodSelection } from "../utils/jamam.ts";
 import { birdScheduleCellClass } from "./birdScheduleClasses.ts";
 
 const css = readFileSync(new URL("./BirdScheduleTables.css", import.meta.url), "utf8").replace(
@@ -86,6 +87,36 @@ test("the all-birds tables reuse the bird table shell and colours instead of the
   const allVariant = css.slice(css.indexOf(".bird-schedule--all"));
   assert.doesNotMatch(allVariant, /--bird-tone-/);
   assert.doesNotMatch(allVariant, /\.bird-schedule__cell--(rule|eat|walk|sleep|die)\s*\{/);
+});
+
+test("jamam 5 opens Day and jamam 6 opens Night, and a tap is kept when the jamam changes", () => {
+  const duringJamam5 = new Date(2026, 11, 16, 16, 0, 0);
+  const atJamam6 = new Date(2026, 11, 16, 18, 0, 0);
+  assert.equal(getJamamState(duringJamam5, null).jamamIndex, 5);
+  assert.equal(getJamamState(duringJamam5, null).period, "day");
+  assert.equal(getJamamState(atJamam6, null).jamamIndex, 6);
+  assert.equal(getJamamState(atJamam6, null).period, "night");
+  assert.equal(schedulePeriodForJamam(5), "day");
+  assert.equal(schedulePeriodForJamam(6), "night");
+  assert.equal(schedulePeriodSelection(5, null), "day");
+  assert.equal(schedulePeriodSelection(6, null), "night");
+  assert.equal(schedulePeriodSelection(6, "day"), "day");
+  assert.equal(schedulePeriodSelection(5, "night"), "night");
+});
+
+test("mobile Day/Night tabs are hidden on desktop and show only the selected schedule on a phone", () => {
+  assert.match(css, /\.bird-schedule__period-tabs\s*\{[^}]*display:\s*none/);
+  const mobile = css.slice(css.indexOf("@media (max-width: 767px)"));
+  assert.match(mobile, /\.bird-schedule__period-tabs\s*\{[^}]*display:\s*grid/);
+  assert.match(mobile, /\[data-mobile-period="day"\][^{]*\.bird-schedule__period--night/);
+  assert.match(mobile, /\[data-mobile-period="night"\][^{]*\.bird-schedule__period--day/);
+  assert.match(mobile, /display:\s*none/);
+  assert.match(source("BirdScheduleShared.tsx"), /bird-schedule__period-tabs/);
+  assert.match(source("DaySchedulerTable.tsx"), /schedulePeriodSelection\(/);
+  for (const name of ["AllBirdsScheduleTables.tsx", "BirdScheduleTables.tsx"]) {
+    assert.match(source(name), /mobilePeriod=/);
+    assert.match(source(name), /onMobilePeriod=/);
+  }
 });
 
 test("the all-birds tables are fluid: full width, rem/percent column sizes, tighter text on the narrowest phones", () => {

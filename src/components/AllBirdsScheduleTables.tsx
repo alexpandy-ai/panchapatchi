@@ -36,6 +36,9 @@ interface AllBirdsScheduleTablesProps {
   pakshaId: PakshaId;
   antharaSelection: AlternateAntharaSelection | null;
   onOpenAnthara: (selection: AlternateAntharaSelection) => void;
+  /** Narrow screens show one period. Ignored once the viewport is wide enough for both tables. */
+  mobilePeriod: PeriodId;
+  onMobilePeriod: (period: PeriodId) => void;
 }
 
 /** Row order of each period: the activity whose bird fills each row. */
@@ -54,16 +57,24 @@ export function AllBirdsScheduleTables({
   pakshaId,
   antharaSelection,
   onOpenAnthara,
+  mobilePeriod,
+  onMobilePeriod,
 }: AllBirdsScheduleTablesProps) {
   const rootRef = useRef<HTMLElement>(null);
   const sections = buildThithiScheduleAllChipSections(pakshaId, jamamColumns);
   const periods: readonly PeriodId[] = alternatePakshaSupportsNight(pakshaId)
     ? ["day", "night"]
     : ["day"];
-  useStickyTableHeads(rootRef, `${pakshaId}:${periods.join(",")}`);
+  const bothPeriods = periods.length > 1;
+  useStickyTableHeads(rootRef, `${pakshaId}:${periods.join(",")}:${bothPeriods ? mobilePeriod : ""}`);
 
   return (
-    <ScheduleLayout modifier="bird-schedule--all" rootRef={rootRef}>
+    <ScheduleLayout
+      modifier="bird-schedule--all"
+      rootRef={rootRef}
+      mobilePeriod={bothPeriods ? mobilePeriod : undefined}
+      onMobilePeriod={bothPeriods ? onMobilePeriod : undefined}
+    >
       {periods.map((period) => (
         <SchedulePeriodBlock key={period} period={period}>
           <table className="bird-schedule__table">
@@ -110,7 +121,7 @@ function AllBirdsGroup({
   period,
   antharaSelection,
   onOpenAnthara,
-}: AllBirdsScheduleTablesProps & {
+}: Omit<AllBirdsScheduleTablesProps, "mobilePeriod" | "onMobilePeriod"> & {
   section: ThithiScheduleAllChipSection;
   period: PeriodId;
 }) {

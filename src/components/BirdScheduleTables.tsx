@@ -28,6 +28,9 @@ interface BirdScheduleTablesProps {
   bird: AlternatePatchiName;
   antharaSelection: AlternateAntharaSelection | null;
   onOpenAnthara: (selection: AlternateAntharaSelection) => void;
+  /** Narrow screens show one period. Ignored once the viewport is wide enough for both tables. */
+  mobilePeriod: PeriodId;
+  onMobilePeriod: (period: PeriodId) => void;
 }
 
 /**
@@ -40,13 +43,20 @@ export function BirdScheduleTables({
   bird,
   antharaSelection,
   onOpenAnthara,
+  mobilePeriod,
+  onMobilePeriod,
 }: BirdScheduleTablesProps) {
   const periods: readonly PeriodId[] = alternatePakshaSupportsNight(pakshaId)
     ? ["day", "night"]
     : ["day"];
+  const bothPeriods = periods.length > 1;
 
   return (
-    <ScheduleLayout title={patchiBilingual(bird)}>
+    <ScheduleLayout
+      title={patchiBilingual(bird)}
+      mobilePeriod={bothPeriods ? mobilePeriod : undefined}
+      onMobilePeriod={bothPeriods ? onMobilePeriod : undefined}
+    >
       {periods.map((period) => (
         <BirdSchedulePeriodTable
           key={period}
@@ -69,7 +79,7 @@ function BirdSchedulePeriodTable({
   bird,
   antharaSelection,
   onOpenAnthara,
-}: BirdScheduleTablesProps & { period: PeriodId }) {
+}: Omit<BirdScheduleTablesProps, "mobilePeriod" | "onMobilePeriod"> & { period: PeriodId }) {
   const rows = buildThithiScheduleAllChipSections(pakshaId, jamamColumns);
 
   return (
@@ -109,7 +119,7 @@ function BirdScheduleGroup({
   bird,
   antharaSelection,
   onOpenAnthara,
-}: BirdScheduleTablesProps & {
+}: Omit<BirdScheduleTablesProps, "mobilePeriod" | "onMobilePeriod"> & {
   period: PeriodId;
   section: ReturnType<typeof buildThithiScheduleAllChipSections>[number];
 }) {

@@ -13,8 +13,12 @@ import { useLocation } from "../context/LocationContext";
 import { useNavigation } from "../context/NavigationContext";
 import "./DaySchedulerTable.css";
 
-import type { PeriodId } from "../utils/jamam";
-import { jamamIndexForYama } from "../utils/jamam";
+import {
+  getJamamState,
+  jamamIndexForYama,
+  schedulePeriodSelection,
+  type PeriodId,
+} from "../utils/jamam";
 import { buildJamamAntharaClick } from "../utils/anthara";
 import { masterActivityWeekday } from "../utils/scheduleMaster";
 import {
@@ -274,6 +278,12 @@ function AlternatePakshaScheduleView({
   const [antharaSelection, setAntharaSelection] = useState<AlternateAntharaSelection | null>(
     null,
   );
+  /** Stays null until a Day/Night tap, so a later jamam tick cannot put the other schedule back. */
+  const [chosenPeriod, setChosenPeriod] = useState<PeriodId | null>(null);
+  const mobilePeriod = schedulePeriodSelection(
+    getJamamState(selectedDateTime ?? new Date(), coords).jamamIndex,
+    chosenPeriod,
+  );
 
   const allJamamSlots = useMemo(
     () => daySchedulerJamamSlots(jamamColumns),
@@ -355,6 +365,8 @@ function AlternatePakshaScheduleView({
           pakshaId={pakshaId}
           antharaSelection={antharaSelection}
           onOpenAnthara={setAntharaSelection}
+          mobilePeriod={mobilePeriod}
+          onMobilePeriod={setChosenPeriod}
         />
       ) : (
         <BirdScheduleTables
@@ -363,6 +375,8 @@ function AlternatePakshaScheduleView({
           bird={selectedPatchi}
           antharaSelection={antharaSelection}
           onOpenAnthara={setAntharaSelection}
+          mobilePeriod={mobilePeriod}
+          onMobilePeriod={setChosenPeriod}
         />
       )}
       {antharaClick && antharaSelection && jamamSlot ? (

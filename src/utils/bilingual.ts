@@ -196,7 +196,7 @@ export const UI = {
     "No later Antharam for this bird in the schedule.",
   ),
   rulingBirdInAntharam: bi("இந்த அந்தரத்தின் அரசுப் பட்சி", "Ruling bird in this Antharam"),
-  findBirdByTime: bi("நேரப்படி பட்சி", "Find Bird by Time"),
+  findBirdByTime: bi("நேரப் பட்சி", "Find Bird by Time"),
   findBirdStepUnit: bi("நேர இடைவெளி: நிமிடங்களில்", "Time interval: in minutes."),
   findBirdStep: bi("படி", "Step"),
   findBirdStarts: bi("தொடக்கம்", "Starts"),

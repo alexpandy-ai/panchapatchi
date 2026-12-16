@@ -1,16 +1,18 @@
 import type { ReactNode, RefObject } from "react";
 
 import { BilingualText } from "./BilingualText";
+import { useLanguage } from "../context/LanguageContext";
 import {
   bi,
   jamamBilingual,
   patchiEmoji,
   patchiLabelBilingual,
+  PERIOD_BI,
+  pickBilingual,
   type Bilingual,
 } from "../utils/bilingual";
 import type { DaySchedulerJamamColumn } from "../utils/daySchedulerJamam";
-import { jamamIndexForYama } from "../utils/jamam";
-import type { PeriodId } from "../utils/jamam";
+import { jamamIndexForYama, type PeriodId } from "../utils/jamam";
 import "./BirdScheduleTables.css";
 
 /**
@@ -23,28 +25,79 @@ const PERIOD_TITLE: Record<PeriodId, { icon: string; label: Bilingual }> = {
   night: { icon: "🌙", label: bi("இரவு அட்டவணை", "Night schedule") },
 };
 
+const SCHEDULE_PERIODS = ["day", "night"] as const satisfies readonly PeriodId[];
+
 /** The page block: optional centred title, then the Day and Night tables (side by side when wide enough). */
 export function ScheduleLayout({
   title,
   modifier,
   rootRef,
   children,
+  mobilePeriod,
+  onMobilePeriod,
 }: {
   title?: Bilingual;
   /** Extra class on the root; "bird-schedule--all" switches on the multi-bird table variant. */
   modifier?: string;
   rootRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
+  /** On a narrow screen, show only this period. Desktop still renders both children. */
+  mobilePeriod?: PeriodId;
+  onMobilePeriod?: (period: PeriodId) => void;
 }) {
+  const showPeriodTabs = mobilePeriod !== undefined && onMobilePeriod !== undefined;
+
   return (
-    <section ref={rootRef} className={modifier ? `bird-schedule ${modifier}` : "bird-schedule"}>
+    <section
+      ref={rootRef}
+      className={modifier ? `bird-schedule ${modifier}` : "bird-schedule"}
+      data-mobile-period={showPeriodTabs ? mobilePeriod : undefined}
+    >
       {title ? (
         <h4 className="bird-schedule__title">
           <BilingualText text={title} />
         </h4>
       ) : null}
+      {showPeriodTabs ? (
+        <SchedulePeriodTabs period={mobilePeriod} onSelect={onMobilePeriod} />
+      ) : null}
       <div className="bird-schedule__periods">{children}</div>
     </section>
+  );
+}
+
+/** Day / Night switch shown on narrow screens only (see BirdScheduleTables.css). */
+function SchedulePeriodTabs({
+  period,
+  onSelect,
+}: {
+  period: PeriodId;
+  onSelect: (period: PeriodId) => void;
+}) {
+  const { language } = useLanguage();
+  const label = `${pickBilingual(PERIOD_BI.day, language)} / ${pickBilingual(PERIOD_BI.night, language)}`;
+
+  return (
+    <div className="bird-schedule__period-tabs" role="tablist" aria-label={label}>
+      {SCHEDULE_PERIODS.map((id) => {
+        const selected = period === id;
+        const className = selected
+          ? "bird-schedule__period-tab bird-schedule__period-tab--active"
+          : "bird-schedule__period-tab";
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className={className}
+            aria-selected={selected}
+            onClick={() => onSelect(id)}
+          >
+            <BilingualText text={PERIOD_BI[id]} />
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

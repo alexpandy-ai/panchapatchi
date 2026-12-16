@@ -34,6 +34,19 @@ export function yamaFromJamamIndex(jamamIndex: number): { yama: number; period: 
   return { yama: jamamIndex - NIGHT_JAMAM_OFFSET, period: "night" };
 }
 
+/** Day for jamam 1–5; Night for jamam 6 or later. Same split as `getJamamState`. */
+export function schedulePeriodForJamam(jamamIndex: number): PeriodId {
+  return yamaFromJamamIndex(jamamIndex).period;
+}
+
+/**
+ * Day/Night tab while a schedule screen is open.
+ * `chosen` stays in effect after a tap; until then the tab follows the current jamam.
+ */
+export function schedulePeriodSelection(currentJamamIndex: number, chosen: PeriodId | null): PeriodId {
+  return chosen ?? schedulePeriodForJamam(currentJamamIndex);
+}
+
 /** Next continuous jamam index (1–10); after jamam 10 wraps to jamam 6. */
 export function getNextJamamIndex(currentIndex: number): number {
   if (currentIndex >= FULL_JAMAM_COUNT) return NIGHT_JAMAM_OFFSET + 1;
