@@ -17,6 +17,8 @@ import {
   countryOptionLabel,
   formatCoord,
   isValidCoords,
+  LOCATION_DISPLAY,
+  locationBoxText,
   parseCoordInput,
   resolveCountryInput,
   type GeoCoords,
@@ -107,7 +109,10 @@ export function DateTimeCard({
     WEEKDAY_EN[previewWeekdayIndex] ?? "",
   );
 
-  const [locationInput, setLocationInput] = useState(() => pickBilingual(locationDisplay, "ta"));
+  const [locationInput, setLocationInput] = useState(() => {
+    const text = locationBoxText(locationDisplay);
+    return text ? pickBilingual(text, "ta") : "";
+  });
   const [placeSuggestions, setPlaceSuggestions] = useState<PlaceSuggestion[]>([]);
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const [isSearchingPlaces, setIsSearchingPlaces] = useState(false);
@@ -174,7 +179,8 @@ export function DateTimeCard({
 
     if (draftDirtyRef.current) return;
 
-    setLocationInput(pickBilingual(locationDisplay, language));
+    const text = locationBoxText(locationDisplay);
+    setLocationInput(text ? pickBilingual(text, language) : "");
 
   }, [locationDisplay, language]);
 
@@ -517,7 +523,7 @@ export function DateTimeCard({
 
               onKeyDown={handleLocationKeyDown}
 
-              placeholder={pickBilingual(locationLabel, language)}
+              placeholder={pickBilingual(LOCATION_DISPLAY.placeholder, language)}
 
               aria-label={pickBilingual(locationLabel, language)}
 

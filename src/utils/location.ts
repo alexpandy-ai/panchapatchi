@@ -16,6 +16,8 @@ export type LocationSource = "geolocation" | "manual" | "fallback";
 export const LOCATION_DISPLAY = {
   detecting: bi("இடம் கண்டறிகிறது…", "Detecting location…"),
   fallback: bi("6:00 மணி இயல்பு", "6:00 AM default"),
+  /** Empty Location box. The 6:00 fallback stays in the timings, not in this field. */
+  placeholder: bi("இடத்தைத் தேர்ந்தெடுக்கவும்", "Select location"),
 } as const;
 
 function toRadians(degrees: number): number {
@@ -98,6 +100,14 @@ export function locationDisplayLabel(
     return countryBilingual(findNearestCountry(activeCoords));
   }
   return LOCATION_DISPLAY.fallback;
+}
+
+/** Name for the Location box. The 6:00 fallback is not a place, so the box stays empty. */
+export function locationBoxText(display: Bilingual): Bilingual | null {
+  if (display.ta === LOCATION_DISPLAY.fallback.ta && display.en === LOCATION_DISPLAY.fallback.en) {
+    return null;
+  }
+  return display;
 }
 
 export function formatCoord(value: number): string {
