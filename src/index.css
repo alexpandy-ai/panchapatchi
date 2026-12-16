@@ -1969,25 +1969,48 @@ body {
   word-break: normal;
 }
 
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.4rem;
+  background: transparent;
+}
+
 .header__app-icon {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: block;
   width: 3rem;
   height: 3rem;
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 0.55rem;
+  background: transparent;
 }
 
 .header__app-icon img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
   width: 132%;
   height: auto;
   max-width: none;
   aspect-ratio: 1;
+  transform: translate(-50%, -50%);
 }
 
 .header__title {
   min-width: 0;
+}
+
+@media (min-width: 426px) {
+  .header__brand .header__title {
+    white-space: nowrap;
+  }
 }
 
 .header__toolbar>h1 {
@@ -5036,6 +5059,8 @@ body:has(.app--home) {
   background: var(--bg-header);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 1px 0 rgb(var(--color-shadow-rgb) / 0.04);
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .app--home .header h1 {
@@ -5983,6 +6008,26 @@ h3,
 .home-panel__title,
 .patchi-schedule-patchi-section__title {
   color: var(--burgundy);
+}
+
+/* Center the home title on the bar once both side groups fit in equal columns. */
+@media (min-width: 560px) {
+  .app--home .header__toolbar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .app--home .header__actions {
+    justify-self: start;
+  }
+
+  .app--home .header__nav {
+    justify-self: end;
+  }
+
+  .app--home .header__toolbar > h1 {
+    width: auto;
+    max-width: 100%;
+  }
 }
 
 /* The band is drawn with a shadow so it reaches across .app's side padding without changing layout. */

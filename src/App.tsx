@@ -114,23 +114,23 @@ export default function App() {
           </div>
           <h1>
             {activeView === "home" ? (
-              <span className="header__app-icon" aria-hidden="true">
-                <img
-                  src={`${import.meta.env.BASE_URL}header-birds.png`}
-                  alt=""
-                  width={180}
-                  height={180}
-                />
+              <span className="header__brand">
+                <span className="header__app-icon" aria-hidden="true">
+                  <img
+                    src={`${import.meta.env.BASE_URL}header-birds.png`}
+                    alt=""
+                    width={180}
+                    height={180}
+                  />
+                </span>
+                <BilingualText className="header__title" text={UI.appTitle} />
               </span>
-            ) : null}
-            <BilingualText
-              className="header__title"
-              text={
-                activeView === "home"
-                  ? UI.appTitle
-                  : viewTitle(activeView, patchiDetailsSection, daysSection)
-              }
-            />
+            ) : (
+              <BilingualText
+                className="header__title"
+                text={viewTitle(activeView, patchiDetailsSection, daysSection)}
+              />
+            )}
           </h1>
           <div className="header__nav">
             <HomeNavButton
