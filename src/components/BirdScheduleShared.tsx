@@ -3,6 +3,7 @@ import type { ReactNode, RefObject } from "react";
 import { BilingualText } from "./BilingualText";
 import { useLanguage } from "../context/LanguageContext";
 import {
+  bi,
   jamamBilingual,
   patchiEmoji,
   patchiLabelBilingual,
@@ -22,6 +23,11 @@ import "./BirdScheduleTables.css";
 const PERIOD_ICON: Record<PeriodId, string> = {
   day: "☀️",
   night: "🌙",
+};
+
+const PERIOD_TITLE: Record<PeriodId, { icon: string; label: Bilingual }> = {
+  day: { icon: PERIOD_ICON.day, label: bi("பகல் அட்டவணை", "Day schedule") },
+  night: { icon: PERIOD_ICON.night, label: bi("இரவு அட்டவணை", "Night schedule") },
 };
 
 const SCHEDULE_PERIODS = ["day", "night"] as const satisfies readonly PeriodId[];
@@ -103,10 +109,17 @@ function SchedulePeriodTabs({
   );
 }
 
-/** One period (Day or Night): a rounded frame that holds the table. */
+/** One period (Day or Night): a heading above the table on desktop; the heading is hidden on a phone. */
 export function SchedulePeriodBlock({ period, children }: { period: PeriodId; children: ReactNode }) {
+  const title = PERIOD_TITLE[period];
   return (
     <div className={`bird-schedule__period bird-schedule__period--${period}`}>
+      <h5 className="bird-schedule__period-title">
+        <span className="bird-schedule__period-icon" aria-hidden="true">
+          {title.icon}
+        </span>
+        <BilingualText text={title.label} />
+      </h5>
       <div className="bird-schedule__frame">{children}</div>
     </div>
   );
