@@ -173,20 +173,21 @@
   white-space: nowrap;
 }
 
-/* Rotate the whole activity word. writing-mode would split Tamil vowel marks. */
+/* One upright Tamil letter per line. The whole word is not rotated. */
 .bird-schedule__table--bird .bird-schedule__btn {
-  position: relative;
-  min-height: 5.4rem;
-  padding: 0.15rem 0;
+  padding: 0.12rem 0.04rem;
 }
 
-.bird-schedule__activity-upright {
-  position: absolute;
-  left: 50%;
-  top: 50%;
+.bird-schedule__activity-stack {
+  display: block;
+  line-height: 1.12;
+  text-align: center;
+}
+
+.bird-schedule__activity-letter {
+  display: inline-block;
   white-space: nowrap;
-  line-height: 1;
-  transform: translate(-50%, -50%) rotate(90deg);
+  line-height: 1.12;
 }
 
 .bird-schedule__cell {

@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import { BilingualText } from "./BilingualText";
 import {
   ScheduleJamamHeaderCell,
@@ -11,10 +12,10 @@ import {
   type AlternatePatchiName,
 } from "./alternateAntharaSelection";
 
-import { displayActivityBi } from "../utils/activityLabel";
+import { displayActivityBi, tamilAksharas } from "../utils/activityLabel";
 import { activityTone } from "../utils/activityTone";
 import { alternatePakshaSupportsNight } from "../utils/alternateCalculation";
-import { patchiBilingual, UI } from "../utils/bilingual";
+import { patchiBilingual, pickBilingual, UI, type Bilingual } from "../utils/bilingual";
 import type { DaySchedulerJamamColumn } from "../utils/daySchedulerJamam";
 import type { PeriodId } from "../utils/jamam";
 import type { PakshaId } from "../utils/paksha";
@@ -120,6 +121,24 @@ function BirdSchedulePeriodTable({
   );
 }
 
+/** Tamil activities stack one letter per line. English stays one upright word. */
+function StackedActivityLabel({ text }: { text: Bilingual }) {
+  const { language } = useLanguage();
+  const label = pickBilingual(text, language);
+  const letters = language === "ta" ? tamilAksharas(label) : [label];
+
+  return (
+    <span className="bird-schedule__activity-stack">
+      {letters.map((letter, index) => (
+        <span key={`${index}-${letter}`}>
+          {index > 0 ? <br /> : null}
+          <span className="bird-schedule__activity-letter">{letter}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function BirdScheduleGroup({
   section,
   jamamColumns,
@@ -170,9 +189,7 @@ function BirdScheduleGroup({
                   })
                 }
               >
-                <span className="bird-schedule__activity-upright">
-                  <BilingualText text={displayActivityBi(activity)} />
-                </span>
+                <StackedActivityLabel text={displayActivityBi(activity)} />
               </button>
             ) : (
               <span className="bird-schedule__empty">—</span>
