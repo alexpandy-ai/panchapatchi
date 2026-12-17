@@ -27,7 +27,7 @@ const EXPECTED_CATEGORY_HEADINGS_TA = [
   "கோயில்கள்",
   "கோயில்கள்",
   "கடவுள்",
-  "திருமால் பெயர்கள்",
+  "திருமால்",
   "தேவர்கள்",
   "வான் இயல்",
 ] as const;
@@ -93,7 +93,7 @@ test("வான் இயல் shares the உறுப்பு table", () => {
   const thirumalNames = getPatchiInformationCategoriesForTable("devar-thiruthalam-1");
   assert.deepEqual(
     thirumalNames.map((category) => category.heading.ta),
-    ["திருமால் பெயர்கள்", "தேவர்கள்"],
+    ["திருமால்", "தேவர்கள்"],
   );
   assert.equal(
     thirumalNames.some((category) => category.id === "thiruthalam-2"),
@@ -259,12 +259,20 @@ test("all categories appear exactly once with bird values in மயில்→�
   }
 });
 
-test("Patchi Information keeps transcription-review flags on uncertain cells", () => {
-  const flagged = PATCHI_INFORMATION_TABLES.flatMap((table) =>
-    table.cells
-      .filter((cell) => cell.needsReview)
-      .map((cell) => `${table.heading.ta}:${cell.lines[0]?.ta}`),
-  );
-  assert.ok(flagged.includes("சித்தர்கள்:உரோமரிஷி"));
-  assert.ok(flagged.length >= 4);
+test("தெய்வங்கள், சித்தர்கள், and கோயில்கள் have no review marks", () => {
+  for (const id of ["pandavar", "thinai-deivam", "amman", "thodarpu"]) {
+    const table = PATCHI_INFORMATION_TABLES.find((entry) => entry.id === id);
+    assert.ok(table, id);
+    assert.equal(
+      table.cells.some((cell) => cell.needsReview),
+      false,
+      id,
+    );
+    for (const cell of table.cells) {
+      for (const line of cell.lines) {
+        assert.equal(line.ta.includes("?"), false, line.ta);
+        assert.equal(line.en.includes("?"), false, line.en);
+      }
+    }
+  }
 });

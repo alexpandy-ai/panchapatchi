@@ -30,10 +30,6 @@ function cell(...lines: Bilingual[]): PatchiInformationCell {
   return { lines };
 }
 
-function reviewCell(...lines: Bilingual[]): PatchiInformationCell {
-  return { lines, needsReview: true };
-}
-
 /** Numbers column, in மயில் → காகம் order, taken from the standalone எண்கள் table. */
 function patchiNumberCells(): PatchiInformationTable["cells"] {
   const cells = PATCHI_INFORMATION_BIRDS.map((bird) => {
@@ -171,7 +167,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
     id: "thinai-deivam",
     heading: bi("சித்தர்கள்", "Siddharkal"),
     cells: [
-      reviewCell(bi("உரோமரிஷி", "Uromarishi")),
+      cell(bi("உரோமரிஷி", "Uromarishi")),
       cell(bi("தன்வந்திரி", "Dhanvantari")),
       cell(bi("போகர்", "Bogar")),
       cell(bi("அகத்தியர்", "Agasthiyar")),
@@ -193,7 +189,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
     id: "pandavar",
     heading: bi("தெய்வங்கள்", "Deivangal"),
     cells: [
-      reviewCell(bi("கருப்புசாமி", "Karuppusami"), bi("கௌமாரி", "Kowmari")),
+      cell(bi("கருப்புசாமி", "Karuppusami"), bi("கௌமாரி", "Kowmari")),
       cell(
         bi("வனதுர்க்கை", "Vanadurgai"),
         bi("சாமுண்டி", "Chamundi"),
@@ -205,7 +201,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
         bi("இந்திராணி", "Indrani"),
       ),
       cell(bi("திரௌபதி", "Draupadi"), bi("மாரியம்மன்", "Mariyamman")),
-      reviewCell(bi("முனீஸ்வரன்", "Muneeswaran"), bi("நாராயணி", "Narayani")),
+      cell(bi("முனீஸ்வரன்", "Muneeswaran"), bi("நாராயணி", "Narayani")),
     ],
   },
   {
@@ -214,7 +210,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
     cells: [
       cell(bi("மயூநாதர்", "Mayuranathar"), bi("மயிலாடுதுறை", "Mayiladuthurai")),
       cell(bi("விசுவநாதர்", "Viswanathar"), bi("தென்காசி", "Tenkasi")),
-      reviewCell(
+      cell(
         bi("முல்லைவனநாதர்", "Mullaivananathar"),
         bi("திருக்கருக்காவூர்", "Thirukkarukavur"),
       ),
@@ -231,7 +227,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
         bi("சிவகாம சுந்தரி", "Sivakami Sundari"),
         bi("சிதம்பரம்", "Chidambaram"),
       ),
-      reviewCell(
+      cell(
         bi("காளகஸ்தீஸ்வரர்", "Kalagastheeswarar"),
         bi("ஞான பிரசன்னாம்பிகை", "Gnana Prasannambikai"),
         bi("காளஹஸ்தி", "Kalahasti"),
@@ -241,7 +237,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
         bi("ஏலவார் குழலி", "Elavar Kuzhali"),
         bi("காஞ்சிபுரம்", "Kanchipuram"),
       ),
-      reviewCell(
+      cell(
         bi("அண்ணாமலையார்", "Annamalaiyar"),
         bi("உண்ணாமலை அம்மன்", "Unnamalai Amman"),
         bi("அபீத குஜலாம்பாள்", "Abheetha Gujalambal"),
@@ -267,7 +263,7 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
   },
   {
     id: "devar",
-    heading: bi("திருமால் பெயர்கள்", "Thirumal Names"),
+    heading: bi("திருமால்", "Thirumal"),
     cells: [
       cell(bi("கிருஷ்ணர்", "Krishnan")),
       cell(bi("பெருமாள்", "Perumal")),

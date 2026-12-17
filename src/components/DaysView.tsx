@@ -181,9 +181,9 @@ function NatchathiraStarHeaders({ side }: { side: "left" | "right" }) {
   ));
 }
 
-function NatchathiraBirdHeader() {
+function NatchathiraBirdHeader({ split = false }: { split?: boolean }) {
   return (
-    <th>
+    <th className={split ? "natchathira-patchi-table__bird-col" : undefined}>
       <BilingualText text={UI.patchi} />
     </th>
   );
@@ -213,11 +213,10 @@ function NatchathiraBirdCell({ patchi }: { patchi: string }) {
   );
 }
 
-/** Desktop keeps stars, bird, stars. Mobile repeats the bird beside each star group. */
+/** Desktop keeps stars, bird, stars. Each mobile table leads with the bird. */
 function NatchathiraGridTable({ side }: { side: "full" | "left" | "right" }) {
   const showLeft = side !== "right";
   const showRight = side !== "left";
-  const birdFirst = side === "right";
 
   return (
     <table
@@ -228,21 +227,29 @@ function NatchathiraGridTable({ side }: { side: "full" | "left" | "right" }) {
       }
     >
       <thead>
-        <tr>
-          {birdFirst ? <NatchathiraBirdHeader /> : null}
-          {showLeft ? <NatchathiraStarHeaders side="left" /> : null}
-          {birdFirst ? null : <NatchathiraBirdHeader />}
-          {showRight ? <NatchathiraStarHeaders side="right" /> : null}
-        </tr>
+        {side === "full" ? (
+          <tr>
+            <NatchathiraStarHeaders side="left" />
+            <NatchathiraBirdHeader />
+            <NatchathiraStarHeaders side="right" />
+          </tr>
+        ) : (
+          <tr>
+            <NatchathiraBirdHeader split />
+            <th className="natchathira-patchi-table__stars" colSpan={3}>
+              <BilingualText text={UI.natchathira} />
+            </th>
+          </tr>
+        )}
       </thead>
       <tbody>
         {NATCHATHIRA_PATCHI_GRID.map((row) => (
           <tr key={row.patchi}>
-            {birdFirst ? <NatchathiraBirdCell patchi={row.patchi} /> : null}
+            {side === "full" ? null : <NatchathiraBirdCell patchi={row.patchi} />}
             {showLeft ? (
               <NatchathiraStarCells patchi={row.patchi} side="left" stars={row.left} />
             ) : null}
-            {birdFirst ? null : <NatchathiraBirdCell patchi={row.patchi} />}
+            {side === "full" ? <NatchathiraBirdCell patchi={row.patchi} /> : null}
             {showRight ? (
               <NatchathiraStarCells patchi={row.patchi} side="right" stars={row.right} />
             ) : null}

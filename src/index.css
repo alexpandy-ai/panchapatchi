@@ -2743,6 +2743,7 @@ body {
     word-break: break-word;
   }
 
+  .days-view .sheet-table.natchathira-patchi-table--split .natchathira-patchi-table__bird-col,
   .days-view .sheet-table.natchathira-patchi-table--split .natchathira-patchi-table__patchi {
     width: 28%;
   }
