@@ -123,9 +123,6 @@ export function ActivityTasksView({
           <BilingualText text={UI.happeningNow} />
         </button>
       </div>
-      <p className="activity-tasks__mode">
-        <BilingualText text={live ? UI.liveClock : UI.previewClock} />
-      </p>
 
       <div className="activity-tasks__search">
         <label className="activity-tasks__search-label" htmlFor={searchId}>

@@ -11,21 +11,22 @@
 
 .activity-tasks__livebar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
+  justify-content: flex-start;
+  gap: 0.35rem;
   min-width: 0;
 }
 
 .activity-tasks__kicker {
   margin: 0;
   min-width: 0;
+  flex: 0 1 auto;
   color: var(--muted);
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .activity-tasks__controls,
@@ -94,8 +95,9 @@
 }
 
 .activity-tasks__now-btn {
+  flex: 0 0 auto;
   min-height: var(--touch-min);
-  padding: 0.45rem 0.9rem;
+  padding: 0.15rem 0.65rem;
   border-radius: 999px;
   border: 1px solid var(--chip-border);
   background: var(--chip-bg);
@@ -112,7 +114,6 @@
   color: var(--chip-active-text);
 }
 
-.activity-tasks__mode,
 .activity-tasks__context,
 .activity-tasks__ruling,
 .activity-tasks__miss,
