@@ -2509,6 +2509,16 @@ body {
   word-break: break-word;
 }
 
+.patchi-info-table__joined {
+  display: block;
+  line-height: 1.45;
+}
+
+.days-view__patchi-info .sheet-table.patchi-info-table--vertical td.patchi-info-table__temples {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
 .patchi-info-table__review {
   color: var(--muted, #6b5b4a);
   font-size: 0.85em;

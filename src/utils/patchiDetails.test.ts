@@ -47,8 +47,9 @@ const EXPECTED_TABLE_LABELS_TA = [
   "நிறம், சுவை",
   "உணவு, திசை",
   "பாண்டவர்கள், தெய்வங்கள்",
-  "சித்தர்கள், கோயில்கள்",
-  "கோயில்கள், கடவுள்",
+  "சித்தர்கள்",
+  "கோயில்கள்",
+  "கடவுள்",
   "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
@@ -106,14 +107,51 @@ test("வான் இயல் shares the உறுப்பு table and க�
   );
 });
 
-test("all ten Patchi Information tables appear exactly once across the five menus", () => {
-  assert.equal(PATCHI_INFORMATION_TABLE_GROUPS.length, 10);
+test("temple names from both கோயில்கள் tables stay with their bird", () => {
+  const tables = getPatchiInformationTablesForSection("deivam-thirumal");
+  assert.deepEqual(
+    tables.map((table) => table.id),
+    ["siddharkal", "koilgal", "thirumal-kadavul"],
+  );
+  assert.equal(tables[1]?.combineColumns, true);
+
+  const siddhars = getPatchiInformationCategoriesForTable("siddharkal");
+  assert.deepEqual(
+    siddhars[0]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["உரோமரிஷி", "தன்வந்திரி", "போகர்", "அகத்தியர்", "காகபுஜண்டர்"],
+  );
+
+  const temples = getPatchiInformationCategoriesForTable("koilgal");
+  assert.deepEqual(
+    temples.map((category) => category.id),
+    ["amman", "thodarpu"],
+  );
+  assert.deepEqual(
+    temples[0]?.cells[0]?.lines.map((line) => line.ta),
+    ["மயூநாதர்", "மயிலாடுதுறை"],
+  );
+  assert.deepEqual(
+    temples[1]?.cells[0]?.lines.map((line) => line.ta),
+    ["நடராஜர்", "சிவகாம சுந்தரி", "சிதம்பரம்"],
+  );
+  assert.deepEqual(
+    temples[0]?.cells[4]?.lines.map((line) => line.ta),
+    ["ஆதிகும்பேஸ்வரர்", "கும்பகோணம்"],
+  );
+  assert.deepEqual(
+    temples[1]?.cells[4]?.lines.map((line) => line.ta),
+    ["ஜம்புகேஸ்வரர்", "அகிலாண்டேஸ்வரி", "திருவானைக் காவல்"],
+  );
+});
+
+test("all Patchi Information tables appear exactly once across the five menus", () => {
+  assert.equal(PATCHI_INFORMATION_TABLE_GROUPS.length, 11);
   assert.deepEqual(
     PATCHI_INFORMATION_TABLE_GROUPS.map((table) => table.label.ta),
     [...EXPECTED_TABLE_LABELS_TA],
   );
   const tableIds = PATCHI_INFORMATION_MENUS.flatMap((menu) => [...menu.tableIds]);
-  assert.equal(tableIds.length, 10);
+  assert.equal(tableIds.length, 11);
   assert.deepEqual([...new Set(tableIds)].sort(), [...tableIds].sort());
   assert.deepEqual(
     [...tableIds].sort(),

@@ -206,10 +206,17 @@ function PatchiNumbersTable() {
   );
 }
 
-function NatchathiraPatchiSection() {
+function PatchiNumbersSection() {
   return (
     <div className="days-view__natchathira-sections">
       <PatchiNumbersTable />
+    </div>
+  );
+}
+
+function NatchathiraPatchiSection() {
+  return (
+    <div className="days-view__natchathira-sections">
       <section className="schedule-table-card days-view__natchathira-patchi-card">
         <h3 className="schedule-table-card__title">
           <BilingualText text={UI.natchathiraPatchi} />
@@ -262,10 +269,31 @@ function NatchathiraPatchiSection() {
 function PatchiInformationLines({
   lines,
   needsReview,
+  joined,
 }: {
   lines: readonly Bilingual[];
   needsReview?: boolean;
+  joined?: boolean;
 }) {
+  if (joined) {
+    return (
+      <span className="patchi-info-table__joined">
+        {lines.map((line, index) => (
+          <span key={`${line.ta}-${index}`}>
+            {index > 0 ? ", " : null}
+            <BilingualText text={line} />
+          </span>
+        ))}
+        {needsReview ? (
+          <span className="patchi-info-table__review" title="Transcription review">
+            {" "}
+            (?)
+          </span>
+        ) : null}
+      </span>
+    );
+  }
+
   return (
     <span className="patchi-info-table__lines">
       {lines.map((line, index) => (
@@ -298,11 +326,17 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
               <th className="patchi-info-table__bird">
                 <BilingualText text={UI.patchi} />
               </th>
-              {categories.map((category) => (
-                <th key={category.id} className="patchi-info-table__category">
-                  <BilingualText text={category.heading} />
+              {table.combineColumns ? (
+                <th className="patchi-info-table__category">
+                  <BilingualText text={categories[0]?.heading ?? table.label} />
                 </th>
-              ))}
+              ) : (
+                categories.map((category) => (
+                  <th key={category.id} className="patchi-info-table__category">
+                    <BilingualText text={category.heading} />
+                  </th>
+                ))
+              )}
             </tr>
           </thead>
           <tbody>
@@ -311,17 +345,27 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
                 <th scope="row" className="patchi-info-table__bird">
                   <BilingualText text={patchiLabelBilingual(bird)} />
                 </th>
-                {categories.map((category) => {
-                  const entry = category.cells[birdIndex];
-                  return (
-                    <td key={`${category.id}-${bird}`}>
-                      <PatchiInformationLines
-                        lines={entry.lines}
-                        needsReview={entry.needsReview}
-                      />
-                    </td>
-                  );
-                })}
+                {table.combineColumns ? (
+                  <td className="patchi-info-table__temples">
+                    <PatchiInformationLines
+                      lines={categories.flatMap((category) => category.cells[birdIndex]?.lines ?? [])}
+                      needsReview={categories.some((category) => category.cells[birdIndex]?.needsReview)}
+                      joined
+                    />
+                  </td>
+                ) : (
+                  categories.map((category) => {
+                    const entry = category.cells[birdIndex];
+                    return (
+                      <td key={`${category.id}-${bird}`}>
+                        <PatchiInformationLines
+                          lines={entry.lines}
+                          needsReview={entry.needsReview}
+                        />
+                      </td>
+                    );
+                  })
+                )}
               </tr>
             ))}
           </tbody>
@@ -524,6 +568,7 @@ export function DaysView({ selectedDateTime }: { selectedDateTime: Date }) {
         <ThithiPatchiSection selectedDateTime={selectedDateTime} />
       )}
       {activeSection === "natchathiraPatchi" && <NatchathiraPatchiSection />}
+      {activeSection === "patchiNumbers" && <PatchiNumbersSection />}
       {activeSection === "patchiActivity" && <PatchiActivitySection />}
       {activeSection === "patchiRelation" && <PatchiRelationSection />}
       {activeSection === "vazhipattuThalangal" && <VazhipattuThalangalSection />}

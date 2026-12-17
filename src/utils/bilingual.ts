@@ -326,6 +326,7 @@ export const PATCHI_DAYS_TABLE = [
 export const PATCHI_INFORMATION_LINKED_SECTIONS = [
   { id: "thithiPatchi", label: bi("திதி", "Thithi") },
   { id: "natchathiraPatchi", label: bi("நட்சத்திரம்", "Star") },
+  { id: "patchiNumbers", label: bi("எண்கள்", "Numbers") },
   { id: "patchiRelation", label: bi("உறவு", "Relation") },
 ] as const;
 

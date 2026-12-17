@@ -289,8 +289,9 @@ export type PatchiInformationTableId =
   | "niram-suvai"
   | "unavu-thisai"
   | "siddhar-pandavar"
-  | "deivam-kovil"
-  | "deivam-thirumal"
+  | "siddharkal"
+  | "koilgal"
+  | "thirumal-kadavul"
   | "devar-thiruthalam-1"
   | "kadavul";
 
@@ -307,6 +308,8 @@ export interface PatchiInformationTableGroup {
   label: Bilingual;
   /** Category ids from PATCHI_INFORMATION_TABLES, in column order. */
   categoryIds: readonly string[];
+  /** Fold every category for a bird into one comma-separated cell. */
+  combineColumns?: boolean;
 }
 
 export interface PatchiInformationMenu {
@@ -357,14 +360,20 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
     categoryIds: ["siddhar", "pandavar"],
   },
   {
-    id: "deivam-kovil",
-    label: bi("சித்தர்கள், கோயில்கள்", "Siddharkal, Koilgal"),
-    categoryIds: ["thinai-deivam", "amman"],
+    id: "siddharkal",
+    label: bi("சித்தர்கள்", "Siddharkal"),
+    categoryIds: ["thinai-deivam"],
   },
   {
-    id: "deivam-thirumal",
-    label: bi("கோயில்கள், கடவுள்", "Koilgal, Kadavul"),
-    categoryIds: ["thodarpu", "thirumal"],
+    id: "koilgal",
+    label: bi("கோயில்கள்", "Koilgal"),
+    categoryIds: ["amman", "thodarpu"],
+    combineColumns: true,
+  },
+  {
+    id: "thirumal-kadavul",
+    label: bi("கடவுள்", "Kadavul"),
+    categoryIds: ["thirumal"],
   },
   {
     id: "devar-thiruthalam-1",
@@ -399,7 +408,7 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
       "சித்தர்கள், கோயில்கள் · கோயில்கள், கடவுள்",
       "Siddharkal, Koilgal · Koilgal, Kadavul",
     ),
-    tableIds: ["deivam-kovil", "deivam-thirumal"],
+    tableIds: ["siddharkal", "koilgal", "thirumal-kadavul"],
   },
   {
     id: "devar-thiruthalam",

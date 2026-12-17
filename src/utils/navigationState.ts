@@ -7,6 +7,7 @@ export type InformationSection =
   | "patchiDays"
   | "thithiPatchi"
   | "natchathiraPatchi"
+  | "patchiNumbers"
   | "patchiActivity"
   | "patchiRelation"
   | "vazhipattuThalangal";
@@ -43,6 +44,7 @@ const INFORMATION_SECTIONS: InformationSection[] = [
   "patchiDays",
   "thithiPatchi",
   "natchathiraPatchi",
+  "patchiNumbers",
   "patchiActivity",
   "patchiRelation",
   "vazhipattuThalangal",
