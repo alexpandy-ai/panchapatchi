@@ -35,9 +35,9 @@ const EXPECTED_CATEGORY_HEADINGS_TA = [
 const EXPECTED_MENU_LABELS_TA = [
   "கிரகம், பஞ்சபூதம் · திணை, நிலம்",
   "உறுப்பு, வான் இயல் · நிறம், எண்கள்",
-  "கடவுள் · திருமால் பெயர்கள், தேவர்கள்",
-  "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
-  "சித்தர்கள், சுவை · கோயில்கள்",
+  "கடவுள் · திருமால், தேவர்கள்",
+  "உணவு, திசை மற்றும் சித்தர்கள்",
+  "பாண்டவர்கள் மற்றும் கோயில்கள்",
 ] as const;
 
 const EXPECTED_TABLE_LABELS_TA = [
@@ -50,7 +50,7 @@ const EXPECTED_TABLE_LABELS_TA = [
   "பாண்டவர்கள், தெய்வங்கள்",
   "சித்தர்கள், சுவை",
   "கோயில்கள்",
-  "திருமால் பெயர்கள், தேவர்கள்",
+  "திருமால், தேவர்கள்",
 ] as const;
 
 test("Patchi Information has five submenus", () => {
@@ -138,7 +138,7 @@ test("temple names from both கோயில்கள் tables stay with their 
   );
 });
 
-test("கடவுள் and திருமால் பெயர்கள் share one submenu", () => {
+test("கடவுள் and திருமால் share one submenu", () => {
   const tables = getPatchiInformationTablesForSection("kadavul");
   assert.deepEqual(
     tables.map((table) => table.id),

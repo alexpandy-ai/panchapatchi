@@ -387,7 +387,7 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "devar-thiruthalam-1",
-    label: bi("திருமால் பெயர்கள், தேவர்கள்", "Thirumal Names, Devargal"),
+    label: bi("திருமால், தேவர்கள்", "Thirumal, Devargal"),
     categoryIds: ["devar", "thiruthalam-1"],
   },
 ];
@@ -406,23 +406,17 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "kadavul",
-    label: bi(
-      "கடவுள் · திருமால் பெயர்கள், தேவர்கள்",
-      "Kadavul · Thirumal Names, Devargal",
-    ),
+    label: bi("கடவுள் · திருமால், தேவர்கள்", "Kadavul · Thirumal, Devargal"),
     tableIds: ["kadavul", "devar-thiruthalam-1"],
   },
   {
     id: "unavu-siddhar",
-    label: bi(
-      "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
-      "Unavu, Thisai · Pandavarkal, Deivangal",
-    ),
+    label: bi("உணவு, திசை மற்றும் சித்தர்கள்", "Unavu, Thisai and Siddharkal"),
     tableIds: ["unavu-thisai", "siddharkal"],
   },
   {
     id: "deivam-thirumal",
-    label: bi("சித்தர்கள், சுவை · கோயில்கள்", "Siddharkal, Taste · Koilgal"),
+    label: bi("பாண்டவர்கள் மற்றும் கோயில்கள்", "Pandavarkal and Koilgal"),
     tableIds: ["siddhar-pandavar", "koilgal"],
   },
 ];
