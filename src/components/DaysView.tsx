@@ -24,7 +24,7 @@ import {
   type PatchiInformationTableGroup,
 } from "../utils/patchiDetails";
 import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
-import { NATCHATHIRA_PATCHI_GRID, PATCHI_NUMBERS_TABLE } from "../utils/natchathiraPatchi";
+import { NATCHATHIRA_PATCHI_GRID } from "../utils/natchathiraPatchi";
 import { getMergedThithiDayRows } from "../utils/thithiPatchi";
 import { getCurrentThithiPosition } from "../utils/thithi";
 
@@ -172,48 +172,6 @@ function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
           </table>
         </div>
       </section>
-    </div>
-  );
-}
-
-function PatchiNumbersTable() {
-  return (
-    <section className="schedule-table-card days-view__patchi-numbers-card">
-      <h3 className="schedule-table-card__title">
-        <BilingualText text={UI.number} />
-      </h3>
-      <div className="sheet-table-wrap">
-        <table className="sheet-table days-table patchi-numbers-table">
-          <thead>
-            <tr>
-              <th>
-                <BilingualText text={UI.patchi} />
-              </th>
-              <th>
-                <BilingualText text={UI.number} />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {PATCHI_NUMBERS_TABLE.map((row) => (
-              <tr key={row.patchi}>
-                <td className="patchi-numbers-table__patchi">
-                  <PatchiCell bird={row.patchi} />
-                </td>
-                <td className="patchi-numbers-table__number">{row.number}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function PatchiNumbersSection() {
-  return (
-    <div className="days-view__natchathira-sections">
-      <PatchiNumbersTable />
     </div>
   );
 }
@@ -572,7 +530,6 @@ export function DaysView({ selectedDateTime }: { selectedDateTime: Date }) {
         <ThithiPatchiSection selectedDateTime={selectedDateTime} />
       )}
       {activeSection === "natchathiraPatchi" && <NatchathiraPatchiSection />}
-      {activeSection === "patchiNumbers" && <PatchiNumbersSection />}
       {activeSection === "patchiActivity" && <PatchiActivitySection />}
       {activeSection === "patchiRelation" && <PatchiRelationSection />}
       {activeSection === "vazhipattuThalangal" && <VazhipattuThalangalSection />}

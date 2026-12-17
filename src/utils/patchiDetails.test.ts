@@ -35,10 +35,9 @@ const EXPECTED_CATEGORY_HEADINGS_TA = [
 const EXPECTED_MENU_LABELS_TA = [
   "கிரகம், பஞ்சபூதம் · திணை, நிலம்",
   "உறுப்பு, வான் இயல் · நிறம், எண்கள்",
-  "கடவுள்",
+  "கடவுள் · திருமால் பெயர்கள், தேவர்கள்",
   "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
   "சித்தர்கள், சுவை · கோயில்கள்",
-  "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
 const EXPECTED_TABLE_LABELS_TA = [
@@ -54,8 +53,8 @@ const EXPECTED_TABLE_LABELS_TA = [
   "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
-test("Patchi Information has six submenus", () => {
-  assert.equal(PATCHI_INFORMATION_MENUS.length, 6);
+test("Patchi Information has five submenus", () => {
+  assert.equal(PATCHI_INFORMATION_MENUS.length, 5);
   assert.deepEqual(
     PATCHI_INFORMATION_MENUS.map((menu) => menu.label.ta),
     [...EXPECTED_MENU_LABELS_TA],
@@ -91,13 +90,13 @@ test("வான் இயல் shares the உறுப்பு table", () => {
     ["மேகம்", "இடி", "மண்", "மின்னல்", "மழை"],
   );
 
-  const oldHome = getPatchiInformationTablesForSection("devar-thiruthalam");
+  const thirumalNames = getPatchiInformationCategoriesForTable("devar-thiruthalam-1");
   assert.deepEqual(
-    oldHome.map((table) => table.id),
-    ["devar-thiruthalam-1"],
+    thirumalNames.map((category) => category.heading.ta),
+    ["திருமால் பெயர்கள்", "தேவர்கள்"],
   );
   assert.equal(
-    oldHome.some((table) => table.categoryIds.includes("thiruthalam-2")),
+    thirumalNames.some((category) => category.id === "thiruthalam-2"),
     false,
   );
 });
@@ -139,11 +138,11 @@ test("temple names from both கோயில்கள் tables stay with their 
   );
 });
 
-test("both கடவுள் lists share one table on the கடவுள் submenu", () => {
+test("கடவுள் and திருமால் பெயர்கள் share one submenu", () => {
   const tables = getPatchiInformationTablesForSection("kadavul");
   assert.deepEqual(
     tables.map((table) => table.id),
-    ["kadavul"],
+    ["kadavul", "devar-thiruthalam-1"],
   );
   assert.equal(tables[0]?.combineColumns, true);
 
@@ -159,6 +158,16 @@ test("both கடவுள் lists share one table on the கடவுள் su
   assert.deepEqual(
     kadavul[1]?.cells.map((cell) => cell.lines[0]?.ta),
     ["விநாயாகர்", "ஹனுமான்", "தண்டாயுதபாணி", "சிவன்", "ரங்கநாதர்"],
+  );
+
+  const thirumalNames = getPatchiInformationCategoriesForTable("devar-thiruthalam-1");
+  assert.deepEqual(
+    thirumalNames[0]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["கிருஷ்ணர்", "பெருமாள்", "வாமனன்", "நரசிம்மன்", "நாராயணன்"],
+  );
+  assert.deepEqual(
+    thirumalNames[1]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["யமன்", "வாயு", "இந்திரன்", "அக்னி", "வருணன்"],
   );
 
   assert.equal(

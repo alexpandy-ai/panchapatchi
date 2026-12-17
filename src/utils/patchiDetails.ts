@@ -319,8 +319,7 @@ export type PatchiInformationSection =
   | "uruppu-niram"
   | "kadavul"
   | "unavu-siddhar"
-  | "deivam-thirumal"
-  | "devar-thiruthalam";
+  | "deivam-thirumal";
 
 export interface PatchiInformationTableGroup {
   id: PatchiInformationTableId;
@@ -411,8 +410,11 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "kadavul",
-    label: bi("கடவுள்", "Kadavul"),
-    tableIds: ["kadavul"],
+    label: bi(
+      "கடவுள் · திருமால் பெயர்கள், தேவர்கள்",
+      "Kadavul · Thirumal Names, Devargal",
+    ),
+    tableIds: ["kadavul", "devar-thiruthalam-1"],
   },
   {
     id: "unavu-siddhar",
@@ -426,11 +428,6 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
     id: "deivam-thirumal",
     label: bi("சித்தர்கள், சுவை · கோயில்கள்", "Siddharkal, Taste · Koilgal"),
     tableIds: ["siddharkal", "koilgal"],
-  },
-  {
-    id: "devar-thiruthalam",
-    label: bi("திருமால் பெயர்கள், தேவர்கள்", "Thirumal Names, Devargal"),
-    tableIds: ["devar-thiruthalam-1"],
   },
 ];
 
