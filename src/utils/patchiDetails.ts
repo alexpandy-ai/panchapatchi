@@ -292,7 +292,7 @@ export type PatchiInformationTableId =
   | "deivam-kovil"
   | "deivam-thirumal"
   | "devar-thiruthalam-1"
-  | "thiruthalam-2";
+  | "kadavul";
 
 /** Top-level Patchi Information submenu (each shows two stacked tables). */
 export type PatchiInformationSection =
@@ -307,18 +307,20 @@ export interface PatchiInformationTableGroup {
   label: Bilingual;
   /** Category ids from PATCHI_INFORMATION_TABLES, in row order. */
   categoryIds: readonly string[];
+  /** Birds across the top and categories down the side. */
+  birdColumns?: boolean;
 }
 
 export interface PatchiInformationMenu {
   id: PatchiInformationSection;
   label: Bilingual;
-  /** Two table ids shown stacked under this submenu. */
-  tableIds: readonly [PatchiInformationTableId, PatchiInformationTableId];
+  /** Table ids shown stacked under this submenu. */
+  tableIds: readonly PatchiInformationTableId[];
 }
 
 /**
- * The ten Patchi Information tables. Category headings and bird values are unchanged;
- * pairings follow the five-menu layout (சித்தர்+பாண்டவர், தேவர்+திருத்தலம் 1, திருத்தலம் 2 alone, …).
+ * Patchi Information tables. Category headings and bird values are unchanged.
+ * வான் இயல் shares the உறுப்பு table; கடவுள் is its own table on that submenu.
  */
 export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGroup[] = [
   {
@@ -333,8 +335,14 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "uruppu-kadavul",
-    label: bi("உறுப்பு, கடவுள்", "Uruppu, Kadavul"),
-    categoryIds: ["unarvu", "iyarkai"],
+    label: bi("உறுப்பு, வான் இயல்", "Uruppu, Vaan iyal"),
+    categoryIds: ["unarvu", "thiruthalam-2"],
+    birdColumns: true,
+  },
+  {
+    id: "kadavul",
+    label: bi("கடவுள்", "Kadavul"),
+    categoryIds: ["iyarkai"],
   },
   {
     id: "niram-suvai",
@@ -366,14 +374,9 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
     label: bi("திருமால் பெயர்கள், தேவர்கள்", "Thirumal Names, Devargal"),
     categoryIds: ["devar", "thiruthalam-1"],
   },
-  {
-    id: "thiruthalam-2",
-    label: bi("வான் இயல்", "Vaan iyal"),
-    categoryIds: ["thiruthalam-2"],
-  },
 ];
 
-/** Five Patchi Information submenus; each opens two stacked tables. Labels match the table names. */
+/** Five Patchi Information submenus. Labels match the tables on each page. */
 export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   {
     id: "kiragam-thinai",
@@ -383,7 +386,7 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   {
     id: "uruppu-niram",
     label: bi("உறுப்பு, கடவுள் · நிறம், சுவை", "Uruppu, Kadavul · Colour, taste"),
-    tableIds: ["uruppu-kadavul", "niram-suvai"],
+    tableIds: ["uruppu-kadavul", "kadavul", "niram-suvai"],
   },
   {
     id: "unavu-siddhar",
@@ -403,11 +406,8 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "devar-thiruthalam",
-    label: bi(
-      "திருமால் பெயர்கள், தேவர்கள் · வான் இயல்",
-      "Thirumal Names, Devargal · Vaan iyal",
-    ),
-    tableIds: ["devar-thiruthalam-1", "thiruthalam-2"],
+    label: bi("திருமால் பெயர்கள், தேவர்கள்", "Thirumal Names, Devargal"),
+    tableIds: ["devar-thiruthalam-1"],
   },
 ];
 

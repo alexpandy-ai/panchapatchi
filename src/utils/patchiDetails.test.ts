@@ -36,32 +36,75 @@ const EXPECTED_MENU_LABELS_TA = [
   "உறுப்பு, கடவுள் · நிறம், சுவை",
   "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
   "சித்தர்கள், கோயில்கள் · கோயில்கள், கடவுள்",
-  "திருமால் பெயர்கள், தேவர்கள் · வான் இயல்",
+  "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
 const EXPECTED_TABLE_LABELS_TA = [
   "கிரகம், பஞ்சபூதம்",
   "திணை, நிலம்",
-  "உறுப்பு, கடவுள்",
+  "உறுப்பு, வான் இயல்",
+  "கடவுள்",
   "நிறம், சுவை",
   "உணவு, திசை",
   "பாண்டவர்கள், தெய்வங்கள்",
   "சித்தர்கள், கோயில்கள்",
   "கோயில்கள், கடவுள்",
   "திருமால் பெயர்கள், தேவர்கள்",
-  "வான் இயல்",
 ] as const;
 
-test("Patchi Information has five submenus each showing exactly two stacked tables", () => {
+test("Patchi Information has five submenus", () => {
   assert.equal(PATCHI_INFORMATION_MENUS.length, 5);
   assert.deepEqual(
     PATCHI_INFORMATION_MENUS.map((menu) => menu.label.ta),
     [...EXPECTED_MENU_LABELS_TA],
   );
   for (const menu of PATCHI_INFORMATION_MENUS) {
-    assert.equal(menu.tableIds.length, 2, menu.label.ta);
-    assert.equal(getPatchiInformationTablesForSection(menu.id).length, 2, menu.label.ta);
+    assert.ok(menu.tableIds.length >= 1, menu.label.ta);
+    assert.equal(
+      getPatchiInformationTablesForSection(menu.id).length,
+      menu.tableIds.length,
+      menu.label.ta,
+    );
   }
+});
+
+test("வான் இயல் shares the உறுப்பு table and கடவுள் stays on that submenu", () => {
+  const tables = getPatchiInformationTablesForSection("uruppu-niram");
+  assert.deepEqual(
+    tables.map((table) => table.id),
+    ["uruppu-kadavul", "kadavul", "niram-suvai"],
+  );
+
+  const combined = getPatchiInformationCategoriesForTable("uruppu-kadavul");
+  assert.equal(tables[0]?.birdColumns, true);
+  assert.deepEqual(
+    combined.map((category) => category.heading.ta),
+    ["உறுப்பு", "வான் இயல்"],
+  );
+  assert.deepEqual(
+    combined[0]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["தோல்", "காது", "மூக்கு", "கண்", "நாக்கு"],
+  );
+  assert.deepEqual(
+    combined[1]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["மேகம்", "இடி", "மண்", "மின்னல்", "மழை"],
+  );
+
+  const kadavul = getPatchiInformationCategoriesForTable("kadavul");
+  assert.deepEqual(
+    kadavul[0]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["முருகன்", "மாயோன்", "வேந்தன்", "கொற்றவை", "வருணன்"],
+  );
+
+  const oldHome = getPatchiInformationTablesForSection("devar-thiruthalam");
+  assert.deepEqual(
+    oldHome.map((table) => table.id),
+    ["devar-thiruthalam-1"],
+  );
+  assert.equal(
+    oldHome.some((table) => table.categoryIds.includes("thiruthalam-2")),
+    false,
+  );
 });
 
 test("all ten Patchi Information tables appear exactly once across the five menus", () => {

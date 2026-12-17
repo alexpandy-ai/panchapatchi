@@ -336,40 +336,72 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
         <BilingualText text={table.label} />
       </h3>
       <div className="sheet-table-wrap patchi-info-table-wrap">
-        <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
-          <thead>
-            <tr>
-              <th className="patchi-info-table__bird">
-                <BilingualText text={UI.patchi} />
-              </th>
+        {table.birdColumns ? (
+          <table className="sheet-table days-table patchi-info-table patchi-info-table--bird-columns">
+            <thead>
+              <tr>
+                <th className="patchi-info-table__corner" />
+                {PATCHI_INFORMATION_BIRDS.map((bird) => (
+                  <th key={bird} scope="col" className="patchi-info-table__bird">
+                    <BilingualText text={patchiLabelBilingual(bird)} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
               {categories.map((category) => (
-                <th key={category.id} className="patchi-info-table__category">
-                  <BilingualText text={category.heading} />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
-              <tr key={bird}>
-                <th scope="row" className="patchi-info-table__bird">
-                  <BilingualText text={patchiLabelBilingual(bird)} />
-                </th>
-                {categories.map((category) => {
-                  const entry = category.cells[birdIndex];
-                  return (
-                    <td key={`${category.id}-${bird}`}>
+                <tr key={category.id}>
+                  <th scope="row" className="patchi-info-table__rowhead">
+                    <BilingualText text={category.heading} />
+                  </th>
+                  {category.cells.map((entry, birdIndex) => (
+                    <td key={`${category.id}-${PATCHI_INFORMATION_BIRDS[birdIndex]}`}>
                       <PatchiInformationLines
                         lines={entry.lines}
                         needsReview={entry.needsReview}
                       />
                     </td>
-                  );
-                })}
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
+            <thead>
+              <tr>
+                <th className="patchi-info-table__bird">
+                  <BilingualText text={UI.patchi} />
+                </th>
+                {categories.map((category) => (
+                  <th key={category.id} className="patchi-info-table__category">
+                    <BilingualText text={category.heading} />
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
+                <tr key={bird}>
+                  <th scope="row" className="patchi-info-table__bird">
+                    <BilingualText text={patchiLabelBilingual(bird)} />
+                  </th>
+                  {categories.map((category) => {
+                    const entry = category.cells[birdIndex];
+                    return (
+                      <td key={`${category.id}-${bird}`}>
+                        <PatchiInformationLines
+                          lines={entry.lines}
+                          needsReview={entry.needsReview}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </section>
   );
