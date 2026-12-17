@@ -18,6 +18,7 @@ const EXPECTED_CATEGORY_HEADINGS_TA = [
   "கடவுள்",
   "நிறம்",
   "சுவை",
+  "எண்கள்",
   "உணவு",
   "திசை",
   "சித்தர்கள்",
@@ -33,10 +34,10 @@ const EXPECTED_CATEGORY_HEADINGS_TA = [
 
 const EXPECTED_MENU_LABELS_TA = [
   "கிரகம், பஞ்சபூதம் · திணை, நிலம்",
-  "உறுப்பு, வான் இயல் · நிறம், சுவை",
+  "உறுப்பு, வான் இயல் · நிறம், எண்கள்",
   "கடவுள்",
   "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
-  "சித்தர்கள், கோயில்கள்",
+  "சித்தர்கள், சுவை · கோயில்கள்",
   "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
@@ -45,10 +46,10 @@ const EXPECTED_TABLE_LABELS_TA = [
   "திணை, நிலம்",
   "உறுப்பு, வான் இயல்",
   "கடவுள்",
-  "நிறம், சுவை",
+  "நிறம், எண்கள்",
   "உணவு, திசை",
   "பாண்டவர்கள், தெய்வங்கள்",
-  "சித்தர்கள்",
+  "சித்தர்கள், சுவை",
   "கோயில்கள்",
   "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
@@ -73,7 +74,7 @@ test("வான் இயல் shares the உறுப்பு table", () => {
   const tables = getPatchiInformationTablesForSection("uruppu-niram");
   assert.deepEqual(
     tables.map((table) => table.id),
-    ["uruppu-kadavul", "niram-suvai"],
+    ["uruppu-kadavul", "niram-enakkal"],
   );
 
   const combined = getPatchiInformationCategoriesForTable("uruppu-kadavul");
@@ -189,9 +190,39 @@ test("all Patchi Information tables appear exactly once across the menus", () =>
   );
 });
 
-test("all 19 categories appear exactly once with bird values in மயில்→காகம் order", () => {
+test("சுவை sits beside சித்தர்கள் and எண்கள் sits beside நிறம்", () => {
+  const colours = getPatchiInformationCategoriesForTable("niram-enakkal");
+  assert.deepEqual(
+    colours.map((category) => category.heading.ta),
+    ["நிறம்", "எண்கள்"],
+  );
+  assert.deepEqual(
+    colours[0]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["நீலம்", "பச்சை", "மஞ்சள்", "சிவப்பு", "ஊதா"],
+  );
+  assert.deepEqual(
+    colours[1]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["5", "4", "1", "2", "3"],
+  );
+
+  const siddhars = getPatchiInformationCategoriesForTable("siddharkal");
+  assert.deepEqual(
+    siddhars.map((category) => category.heading.ta),
+    ["சித்தர்கள்", "சுவை"],
+  );
+  assert.deepEqual(
+    siddhars[1]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["கசப்பு", "கார்ப்பு", "இனிப்பு", "புளிப்பு", "துவர்ப்பு"],
+  );
+
+  const koilgal = getPatchiInformationTablesForSection("deivam-thirumal")[1];
+  assert.equal(koilgal?.id, "koilgal");
+  assert.deepEqual(koilgal?.categoryIds, ["amman", "thodarpu"]);
+});
+
+test("all categories appear exactly once with bird values in மயில்→காகம் order", () => {
   assert.deepEqual([...PATCHI_INFORMATION_BIRDS], ["மயில்", "ஆந்தை", "கோழி", "வல்லூறு", "காகம்"]);
-  assert.equal(PATCHI_INFORMATION_TABLES.length, 19);
+  assert.equal(PATCHI_INFORMATION_TABLES.length, 20);
   assert.deepEqual(
     PATCHI_INFORMATION_TABLES.map((table) => table.heading.ta),
     [...EXPECTED_CATEGORY_HEADINGS_TA],
@@ -200,7 +231,7 @@ test("all 19 categories appear exactly once with bird values in மயில்�
   const groupedCategoryIds = PATCHI_INFORMATION_TABLE_GROUPS.flatMap((table) => [
     ...table.categoryIds,
   ]);
-  assert.equal(groupedCategoryIds.length, 19);
+  assert.equal(groupedCategoryIds.length, 20);
   assert.deepEqual([...new Set(groupedCategoryIds)].sort(), [...groupedCategoryIds].sort());
   assert.deepEqual(
     [...groupedCategoryIds].sort(),

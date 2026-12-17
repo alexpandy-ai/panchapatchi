@@ -1,4 +1,5 @@
 import { bi, type Bilingual } from "./bilingual";
+import { PATCHI_NUMBERS_TABLE } from "./natchathiraPatchi";
 
 /** Column order for Patchi Information tables (book sheet order). */
 export const PATCHI_INFORMATION_BIRDS = ["மயில்", "ஆந்தை", "கோழி", "வல்லூறு", "காகம்"] as const;
@@ -31,6 +32,19 @@ function cell(...lines: Bilingual[]): PatchiInformationCell {
 
 function reviewCell(...lines: Bilingual[]): PatchiInformationCell {
   return { lines, needsReview: true };
+}
+
+/** Numbers column, in மயில் → காகம் order, taken from the standalone எண்கள் table. */
+function patchiNumberCells(): PatchiInformationTable["cells"] {
+  const cells = PATCHI_INFORMATION_BIRDS.map((bird) => {
+    const row = PATCHI_NUMBERS_TABLE.find((entry) => entry.patchi === bird);
+    if (!row) {
+      throw new Error(`Missing patchi number for ${bird}`);
+    }
+    const value = String(row.number);
+    return cell(bi(value, value));
+  });
+  return [cells[0]!, cells[1]!, cells[2]!, cells[3]!, cells[4]!];
 }
 
 /**
@@ -125,6 +139,11 @@ export const PATCHI_INFORMATION_TABLES: readonly PatchiInformationTable[] = [
       cell(bi("புளிப்பு", "Sour")),
       cell(bi("துவர்ப்பு", "Astringent")),
     ],
+  },
+  {
+    id: "enakkal",
+    heading: bi("எண்கள்", "Numbers"),
+    cells: patchiNumberCells(),
   },
   {
     id: "paal",
@@ -286,7 +305,7 @@ export type PatchiInformationTableId =
   | "kiragam-panchabootham"
   | "thinai-nilam"
   | "uruppu-kadavul"
-  | "niram-suvai"
+  | "niram-enakkal"
   | "unavu-thisai"
   | "siddhar-pandavar"
   | "siddharkal"
@@ -346,9 +365,9 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
     combineColumns: true,
   },
   {
-    id: "niram-suvai",
-    label: bi("நிறம், சுவை", "Colour, taste"),
-    categoryIds: ["niram", "suvai"],
+    id: "niram-enakkal",
+    label: bi("நிறம், எண்கள்", "Colour, Numbers"),
+    categoryIds: ["niram", "enakkal"],
   },
   {
     id: "unavu-thisai",
@@ -362,8 +381,8 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   },
   {
     id: "siddharkal",
-    label: bi("சித்தர்கள்", "Siddharkal"),
-    categoryIds: ["thinai-deivam"],
+    label: bi("சித்தர்கள், சுவை", "Siddharkal, Taste"),
+    categoryIds: ["thinai-deivam", "suvai"],
   },
   {
     id: "koilgal",
@@ -387,8 +406,8 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "uruppu-niram",
-    label: bi("உறுப்பு, வான் இயல் · நிறம், சுவை", "Uruppu, Vaan iyal · Colour, taste"),
-    tableIds: ["uruppu-kadavul", "niram-suvai"],
+    label: bi("உறுப்பு, வான் இயல் · நிறம், எண்கள்", "Uruppu, Vaan iyal · Colour, Numbers"),
+    tableIds: ["uruppu-kadavul", "niram-enakkal"],
   },
   {
     id: "kadavul",
@@ -405,7 +424,7 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "deivam-thirumal",
-    label: bi("சித்தர்கள், கோயில்கள்", "Siddharkal, Koilgal"),
+    label: bi("சித்தர்கள், சுவை · கோயில்கள்", "Siddharkal, Taste · Koilgal"),
     tableIds: ["siddharkal", "koilgal"],
   },
   {
