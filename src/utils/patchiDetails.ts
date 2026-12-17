@@ -418,12 +418,12 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
       "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
       "Unavu, Thisai · Pandavarkal, Deivangal",
     ),
-    tableIds: ["unavu-thisai", "siddhar-pandavar"],
+    tableIds: ["unavu-thisai", "siddharkal"],
   },
   {
     id: "deivam-thirumal",
     label: bi("சித்தர்கள், சுவை · கோயில்கள்", "Siddharkal, Taste · Koilgal"),
-    tableIds: ["siddharkal", "koilgal"],
+    tableIds: ["siddhar-pandavar", "koilgal"],
   },
 ];
 

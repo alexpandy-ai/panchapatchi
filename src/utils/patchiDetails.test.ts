@@ -105,7 +105,7 @@ test("temple names from both கோயில்கள் tables stay with their 
   const tables = getPatchiInformationTablesForSection("deivam-thirumal");
   assert.deepEqual(
     tables.map((table) => table.id),
-    ["siddharkal", "koilgal"],
+    ["siddhar-pandavar", "koilgal"],
   );
   assert.equal(tables[1]?.combineColumns, true);
 
@@ -227,6 +227,19 @@ test("சுவை sits beside சித்தர்கள் and எண்க�
   const koilgal = getPatchiInformationTablesForSection("deivam-thirumal")[1];
   assert.equal(koilgal?.id, "koilgal");
   assert.deepEqual(koilgal?.categoryIds, ["amman", "thodarpu"]);
+
+  assert.deepEqual(
+    getPatchiInformationTablesForSection("unavu-siddhar").map((table) => table.id),
+    ["unavu-thisai", "siddharkal"],
+  );
+  assert.deepEqual(
+    getPatchiInformationTablesForSection("deivam-thirumal").map((table) => table.id),
+    ["siddhar-pandavar", "koilgal"],
+  );
+  assert.deepEqual(
+    getPatchiInformationCategoriesForTable("siddhar-pandavar").map((category) => category.heading.ta),
+    ["பாண்டவர்கள்", "தெய்வங்கள்"],
+  );
 });
 
 test("all categories appear exactly once with bird values in மயில்→காகம் order", () => {
