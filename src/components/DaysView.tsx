@@ -122,9 +122,6 @@ function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
   return (
     <div className="days-view__thithi-sections">
       <section className="schedule-table-card days-view__thithi-patchi-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.thithi} />
-        </h3>
         <div className="sheet-table-wrap">
           <table className="sheet-table days-table thithi-patchi-table">
             <thead>
@@ -260,9 +257,6 @@ function NatchathiraPatchiSection() {
   return (
     <div className="days-view__natchathira-sections">
       <section className="schedule-table-card days-view__natchathira-patchi-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.natchathiraPatchi} />
-        </h3>
         <div className="sheet-table-wrap natchathira-patchi-table-wrap--desktop">
           <NatchathiraGridTable side="full" />
         </div>
@@ -329,9 +323,6 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
 
   return (
     <section className="schedule-table-card days-view__patchi-info-card">
-      <h3 className="schedule-table-card__title">
-        <BilingualText text={table.label} />
-      </h3>
       <div className="sheet-table-wrap patchi-info-table-wrap">
         <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
           <thead>
@@ -445,9 +436,6 @@ function PatchiRelationSection() {
   return (
     <div className="days-view__two-col-tables days-view__relation-tables">
       <section className="schedule-table-card days-view__relation-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.natpu} />
-        </h3>
         <div className="sheet-table-wrap">
           <table className="sheet-table days-table days-table--two-col">
             <thead>
@@ -477,9 +465,6 @@ function PatchiRelationSection() {
       </section>
 
       <section className="schedule-table-card days-view__relation-card">
-        <h3 className="schedule-table-card__title">
-          <BilingualText text={UI.enemies} />
-        </h3>
         <div className="sheet-table-wrap">
           <table className="sheet-table days-table days-table--two-col">
             <thead>

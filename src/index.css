@@ -2490,12 +2490,6 @@ body {
   overscroll-behavior-x: contain;
 }
 
-.days-view__patchi-info-card .schedule-table-card__title {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  line-height: 1.4;
-}
-
 .patchi-info-table__lines {
   display: flex;
   flex-direction: column;
