@@ -2719,12 +2719,38 @@ body {
   justify-content: center;
 }
 
-@media (max-width: 767px) {
+.natchathira-patchi-mobile {
+  display: none;
+}
 
-  .days-view .sheet-table.natchathira-patchi-table th,
-  .days-view .sheet-table.natchathira-patchi-table td {
-    padding: 0.35rem 0.3rem;
+@media (max-width: 767px) {
+  .natchathira-patchi-table-wrap--desktop {
+    display: none;
+  }
+
+  .natchathira-patchi-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .days-view .sheet-table.natchathira-patchi-table--split {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .days-view .sheet-table.natchathira-patchi-table--split th,
+  .days-view .sheet-table.natchathira-patchi-table--split td {
+    padding: 0.4rem 0.25rem;
     white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .days-view .sheet-table.natchathira-patchi-table--split .natchathira-patchi-table__patchi {
+    width: 28%;
   }
 }
 

@@ -176,6 +176,86 @@ function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
   );
 }
 
+function NatchathiraStarHeaders({ side }: { side: "left" | "right" }) {
+  return Array.from({ length: 3 }, (_, index) => (
+    <th key={`${side}-${index}`}>
+      <BilingualText text={UI.natchathira} />
+    </th>
+  ));
+}
+
+function NatchathiraBirdHeader() {
+  return (
+    <th>
+      <BilingualText text={UI.patchi} />
+    </th>
+  );
+}
+
+function NatchathiraStarCells({
+  patchi,
+  side,
+  stars,
+}: {
+  patchi: string;
+  side: "left" | "right";
+  stars: readonly (Bilingual | null)[];
+}) {
+  return stars.map((natchathira, index) => (
+    <td key={`${patchi}-${side}-${index}`}>
+      {natchathira ? <BilingualText text={natchathira} /> : null}
+    </td>
+  ));
+}
+
+function NatchathiraBirdCell({ patchi }: { patchi: string }) {
+  return (
+    <td className="natchathira-patchi-table__patchi">
+      <PatchiCell bird={patchi} />
+    </td>
+  );
+}
+
+/** Desktop keeps stars, bird, stars. Mobile repeats the bird beside each star group. */
+function NatchathiraGridTable({ side }: { side: "full" | "left" | "right" }) {
+  const showLeft = side !== "right";
+  const showRight = side !== "left";
+  const birdFirst = side === "right";
+
+  return (
+    <table
+      className={
+        side === "full"
+          ? "sheet-table days-table natchathira-patchi-table"
+          : "sheet-table days-table natchathira-patchi-table natchathira-patchi-table--split"
+      }
+    >
+      <thead>
+        <tr>
+          {birdFirst ? <NatchathiraBirdHeader /> : null}
+          {showLeft ? <NatchathiraStarHeaders side="left" /> : null}
+          {birdFirst ? null : <NatchathiraBirdHeader />}
+          {showRight ? <NatchathiraStarHeaders side="right" /> : null}
+        </tr>
+      </thead>
+      <tbody>
+        {NATCHATHIRA_PATCHI_GRID.map((row) => (
+          <tr key={row.patchi}>
+            {birdFirst ? <NatchathiraBirdCell patchi={row.patchi} /> : null}
+            {showLeft ? (
+              <NatchathiraStarCells patchi={row.patchi} side="left" stars={row.left} />
+            ) : null}
+            {birdFirst ? null : <NatchathiraBirdCell patchi={row.patchi} />}
+            {showRight ? (
+              <NatchathiraStarCells patchi={row.patchi} side="right" stars={row.right} />
+            ) : null}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 function NatchathiraPatchiSection() {
   return (
     <div className="days-view__natchathira-sections">
@@ -183,45 +263,16 @@ function NatchathiraPatchiSection() {
         <h3 className="schedule-table-card__title">
           <BilingualText text={UI.natchathiraPatchi} />
         </h3>
-        <div className="sheet-table-wrap">
-          <table className="sheet-table days-table natchathira-patchi-table">
-            <thead>
-              <tr>
-                {Array.from({ length: 3 }, (_, index) => (
-                  <th key={`left-${index}`}>
-                    <BilingualText text={UI.natchathira} />
-                  </th>
-                ))}
-                <th>
-                  <BilingualText text={UI.patchi} />
-                </th>
-                {Array.from({ length: 3 }, (_, index) => (
-                  <th key={`right-${index}`}>
-                    <BilingualText text={UI.natchathira} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {NATCHATHIRA_PATCHI_GRID.map((row) => (
-                <tr key={row.patchi}>
-                  {row.left.map((natchathira, index) => (
-                    <td key={`${row.patchi}-left-${index}`}>
-                      {natchathira ? <BilingualText text={natchathira} /> : null}
-                    </td>
-                  ))}
-                  <td className="natchathira-patchi-table__patchi">
-                    <PatchiCell bird={row.patchi} />
-                  </td>
-                  {row.right.map((natchathira, index) => (
-                    <td key={`${row.patchi}-right-${index}`}>
-                      {natchathira ? <BilingualText text={natchathira} /> : null}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="sheet-table-wrap natchathira-patchi-table-wrap--desktop">
+          <NatchathiraGridTable side="full" />
+        </div>
+        <div className="natchathira-patchi-mobile">
+          <div className="sheet-table-wrap">
+            <NatchathiraGridTable side="left" />
+          </div>
+          <div className="sheet-table-wrap">
+            <NatchathiraGridTable side="right" />
+          </div>
         </div>
       </section>
     </div>
