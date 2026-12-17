@@ -25,13 +25,8 @@ import {
 } from "../utils/patchiDetails";
 import { VAZHIPATTU_THALANGAL_TABLE } from "../utils/vazhipattuThalangal";
 import { NATCHATHIRA_PATCHI_GRID, PATCHI_NUMBERS_TABLE } from "../utils/natchathiraPatchi";
-import {
-  THITHI_PATCHI_BY_PAKSHA,
-  getThithiPlanetDay,
-  type ThithiPakshaGroup,
-} from "../utils/thithiPatchi";
-import { getCurrentThithiPosition, isCurrentThithiRow } from "../utils/thithi";
-import type { PakshaId } from "../utils/paksha";
+import { getMergedThithiDayRows } from "../utils/thithiPatchi";
+import { getCurrentThithiPosition } from "../utils/thithi";
 
 function PatchiCell({ bird }: { bird: string }) {
   return <InlineEmojiLabel text={patchiLabelBilingual(bird)} emoji={patchiEmoji(bird)} />;
@@ -113,87 +108,67 @@ function PatchiDaysSection() {
   );
 }
 
-function ThithiPakshaTable({
-  title,
-  pakshaId,
-  groups,
-  selectedDateTime,
-}: {
-  title: Bilingual;
-  pakshaId: PakshaId;
-  groups: ThithiPakshaGroup[];
-  selectedDateTime: Date;
-}) {
+function ThithiDayCell({ day }: { day: Bilingual | null }) {
+  if (!day) {
+    return <span className="thithi-patchi-table__missing">—</span>;
+  }
+  return <BilingualText text={day} />;
+}
+
+function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
   const currentThithi = getCurrentThithiPosition(selectedDateTime);
-  const highlightPaksha = currentThithi.pakshaId === pakshaId;
+  const rows = getMergedThithiDayRows();
 
   return (
-    <section className="schedule-table-card days-view__thithi-patchi-card">
-      <h3 className="schedule-table-card__title">
-        <BilingualText text={title} />
-      </h3>
-      <div className="sheet-table-wrap">
-        <table className="sheet-table days-table thithi-patchi-table">
-          <thead>
-            <tr>
-              <th>
-                <BilingualText text={UI.thithi} />
-              </th>
-              <th>
-                <BilingualText text={UI.naal} />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((group, groupIndex) => {
-              const isGroupCurrent = highlightPaksha && currentThithi.groupIndex === groupIndex;
-              const cellClass = isGroupCurrent
-                ? "thithi-patchi-table__cell--current"
-                : undefined;
+    <div className="days-view__thithi-sections">
+      <section className="schedule-table-card days-view__thithi-patchi-card">
+        <h3 className="schedule-table-card__title">
+          <BilingualText text={UI.thithi} />
+        </h3>
+        <div className="sheet-table-wrap">
+          <table className="sheet-table days-table thithi-patchi-table">
+            <thead>
+              <tr>
+                <th>
+                  <BilingualText text={UI.thithi} />
+                </th>
+                <th>
+                  <BilingualText text={PAKSHA_BI.valarpirai} />
+                </th>
+                <th>
+                  <BilingualText text={PAKSHA_BI.theipirai} />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const isCurrent =
+                  currentThithi.thithiNumber === row.thithiNumber &&
+                  (row.onlyPaksha === undefined || row.onlyPaksha === currentThithi.pakshaId);
+                const cellClass = isCurrent ? "thithi-patchi-table__cell--current" : undefined;
 
-              return (
-                <tr
-                  key={`${pakshaId}-${group.thithis[0].en}`}
-                  className={isGroupCurrent ? "thithi-patchi-table__row--current" : undefined}
-                >
-                  <td className={["thithi-patchi-table__thithi", cellClass].filter(Boolean).join(" ")}>
-                    <span className="thithi-patchi-table__thithi-list">
-                      {group.thithis.map((thithi, thithiIndex) => {
-                        const isCurrent =
-                          highlightPaksha &&
-                          isCurrentThithiRow(selectedDateTime, groupIndex, thithiIndex);
-
-                        return (
-                          <Fragment key={thithi.en}>
-                            {thithiIndex > 0 ? (
-                              <span className="thithi-patchi-table__thithi-sep" aria-hidden="true">
-                                {" · "}
-                              </span>
-                            ) : null}
-                            <span
-                              className={
-                                isCurrent
-                                  ? "thithi-patchi-table__thithi-item thithi-patchi-table__thithi-item--current"
-                                  : "thithi-patchi-table__thithi-item"
-                              }
-                            >
-                              <BilingualText text={thithi} />
-                            </span>
-                          </Fragment>
-                        );
-                      })}
-                    </span>
-                  </td>
-                  <td className={["thithi-patchi-table__naal", cellClass].filter(Boolean).join(" ")}>
-                    <BilingualText text={getThithiPlanetDay(group.planet)} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
+                return (
+                  <tr
+                    key={row.thithi.ta}
+                    className={isCurrent ? "thithi-patchi-table__row--current" : undefined}
+                  >
+                    <td className={["thithi-patchi-table__thithi", cellClass].filter(Boolean).join(" ")}>
+                      <BilingualText text={row.thithi} />
+                    </td>
+                    <td className={["thithi-patchi-table__naal", cellClass].filter(Boolean).join(" ")}>
+                      <ThithiDayCell day={row.valarpiraiDay} />
+                    </td>
+                    <td className={["thithi-patchi-table__naal", cellClass].filter(Boolean).join(" ")}>
+                      <ThithiDayCell day={row.theipiraiDay} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -284,25 +259,6 @@ function NatchathiraPatchiSection() {
   );
 }
 
-function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
-  return (
-    <div className="days-view__thithi-sections">
-      <ThithiPakshaTable
-        title={PAKSHA_BI.valarpirai}
-        pakshaId="valarpirai"
-        groups={THITHI_PATCHI_BY_PAKSHA.valarpirai}
-        selectedDateTime={selectedDateTime}
-      />
-      <ThithiPakshaTable
-        title={PAKSHA_BI.theipirai}
-        pakshaId="theipirai"
-        groups={THITHI_PATCHI_BY_PAKSHA.theipirai}
-        selectedDateTime={selectedDateTime}
-      />
-    </div>
-  );
-}
-
 function PatchiInformationLines({
   lines,
   needsReview,
@@ -336,72 +292,40 @@ function PatchiInformationTableCard({ table }: { table: PatchiInformationTableGr
         <BilingualText text={table.label} />
       </h3>
       <div className="sheet-table-wrap patchi-info-table-wrap">
-        {table.birdColumns ? (
-          <table className="sheet-table days-table patchi-info-table patchi-info-table--bird-columns">
-            <thead>
-              <tr>
-                <th className="patchi-info-table__corner" />
-                {PATCHI_INFORMATION_BIRDS.map((bird) => (
-                  <th key={bird} scope="col" className="patchi-info-table__bird">
-                    <BilingualText text={patchiLabelBilingual(bird)} />
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
+        <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
+          <thead>
+            <tr>
+              <th className="patchi-info-table__bird">
+                <BilingualText text={UI.patchi} />
+              </th>
               {categories.map((category) => (
-                <tr key={category.id}>
-                  <th scope="row" className="patchi-info-table__rowhead">
-                    <BilingualText text={category.heading} />
-                  </th>
-                  {category.cells.map((entry, birdIndex) => (
-                    <td key={`${category.id}-${PATCHI_INFORMATION_BIRDS[birdIndex]}`}>
+                <th key={category.id} className="patchi-info-table__category">
+                  <BilingualText text={category.heading} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
+              <tr key={bird}>
+                <th scope="row" className="patchi-info-table__bird">
+                  <BilingualText text={patchiLabelBilingual(bird)} />
+                </th>
+                {categories.map((category) => {
+                  const entry = category.cells[birdIndex];
+                  return (
+                    <td key={`${category.id}-${bird}`}>
                       <PatchiInformationLines
                         lines={entry.lines}
                         needsReview={entry.needsReview}
                       />
                     </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <table className="sheet-table days-table patchi-info-table patchi-info-table--vertical">
-            <thead>
-              <tr>
-                <th className="patchi-info-table__bird">
-                  <BilingualText text={UI.patchi} />
-                </th>
-                {categories.map((category) => (
-                  <th key={category.id} className="patchi-info-table__category">
-                    <BilingualText text={category.heading} />
-                  </th>
-                ))}
+                  );
+                })}
               </tr>
-            </thead>
-            <tbody>
-              {PATCHI_INFORMATION_BIRDS.map((bird, birdIndex) => (
-                <tr key={bird}>
-                  <th scope="row" className="patchi-info-table__bird">
-                    <BilingualText text={patchiLabelBilingual(bird)} />
-                  </th>
-                  {categories.map((category) => {
-                    const entry = category.cells[birdIndex];
-                    return (
-                      <td key={`${category.id}-${bird}`}>
-                        <PatchiInformationLines
-                          lines={entry.lines}
-                          needsReview={entry.needsReview}
-                        />
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );

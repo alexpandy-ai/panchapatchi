@@ -2605,81 +2605,6 @@ body {
   }
 }
 
-/* Birds across the top. The row label stays put while the columns scroll on a phone. */
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns {
-  width: max-content;
-  min-width: 100%;
-  max-width: none;
-  margin: 0;
-  table-layout: auto;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns th,
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns td {
-  vertical-align: top;
-  text-align: left;
-  padding: 0.5rem 0.45rem;
-  font-size: clamp(0.78rem, 0.3vw + 0.74rem, 0.92rem);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns .patchi-info-table__bird {
-  min-width: 4.6rem;
-  font-weight: 600;
-  white-space: normal;
-}
-
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns .patchi-info-table__corner,
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns .patchi-info-table__rowhead {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  min-width: 5.4rem;
-  width: 5.4rem;
-  text-align: left;
-  font-weight: 600;
-  background: var(--bg-card, #fffdf8);
-  box-shadow: 1px 0 0 var(--border, rgba(0, 0, 0, 0.08));
-}
-
-.days-view__patchi-info .sheet-table.patchi-info-table--bird-columns thead .patchi-info-table__corner {
-  z-index: 3;
-  background: var(--bg-card, #f3eee4);
-}
-
-@media (max-width: 640px) {
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns {
-    width: max-content;
-    min-width: 100%;
-    table-layout: auto;
-  }
-
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns th,
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns td {
-    padding: 0.4rem 0.08rem;
-    overflow-wrap: normal;
-    word-break: normal;
-  }
-
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns .patchi-info-table__bird,
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns td {
-    min-width: 0;
-    white-space: nowrap;
-  }
-
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns .patchi-info-table__corner,
-  .days-view__patchi-info .sheet-table.patchi-info-table--bird-columns .patchi-info-table__rowhead {
-    width: 4.4rem;
-    max-width: 4.4rem;
-    min-width: 0;
-    white-space: normal;
-  }
-}
-
 .days-table--two-col th,
 .days-table--two-col td {
   vertical-align: middle;
@@ -2711,7 +2636,7 @@ body {
 .thithi-patchi-table__thithi {
   font-size: 0.88rem;
   line-height: 1.35;
-  width: 68%;
+  width: 36%;
 }
 
 .thithi-patchi-table__naal {
@@ -2719,11 +2644,10 @@ body {
   line-height: 1.35;
   width: 32%;
   font-weight: 600;
-  white-space: nowrap;
 }
 
-.thithi-patchi-table__thithi-list {
-  display: block;
+.thithi-patchi-table__missing {
+  color: var(--muted);
 }
 
 @media (max-width: 767px) {
@@ -2846,12 +2770,6 @@ body {
 
 .thithi-patchi-table__cell--current {
   background: var(--rose);
-}
-
-.thithi-patchi-table__thithi-item--current {
-  font-weight: 700;
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
 }
 
 .days-table {

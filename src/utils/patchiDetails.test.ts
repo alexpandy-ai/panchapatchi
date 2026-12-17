@@ -76,7 +76,6 @@ test("வான் இயல் shares the உறுப்பு table and க�
   );
 
   const combined = getPatchiInformationCategoriesForTable("uruppu-kadavul");
-  assert.equal(tables[0]?.birdColumns, true);
   assert.deepEqual(
     combined.map((category) => category.heading.ta),
     ["உறுப்பு", "வான் இயல்"],

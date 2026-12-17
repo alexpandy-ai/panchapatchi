@@ -305,10 +305,8 @@ export type PatchiInformationSection =
 export interface PatchiInformationTableGroup {
   id: PatchiInformationTableId;
   label: Bilingual;
-  /** Category ids from PATCHI_INFORMATION_TABLES, in row order. */
+  /** Category ids from PATCHI_INFORMATION_TABLES, in column order. */
   categoryIds: readonly string[];
-  /** Birds across the top and categories down the side. */
-  birdColumns?: boolean;
 }
 
 export interface PatchiInformationMenu {
@@ -337,7 +335,6 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
     id: "uruppu-kadavul",
     label: bi("உறுப்பு, வான் இயல்", "Uruppu, Vaan iyal"),
     categoryIds: ["unarvu", "thiruthalam-2"],
-    birdColumns: true,
   },
   {
     id: "kadavul",

@@ -136,3 +136,64 @@ export function getThithiCellPosition(thithiNumber: number): {
 }
 
 export const THITHI_PATCHI_GROUP_SIZE = 3;
+
+export interface MergedThithiDayRow {
+  thithi: Bilingual;
+  /** Weekday shown in that Pirai's Days column. Null when the thithi is not in that Pirai. */
+  valarpiraiDay: Bilingual | null;
+  theipiraiDay: Bilingual | null;
+  thithiNumber: number;
+  /** Set when the name exists in only one Pirai, so day 15 does not highlight both rows. */
+  onlyPaksha?: PakshaId;
+}
+
+function thithiDayRow(
+  thithiNumber: number,
+  thithi: Bilingual,
+  onlyPaksha?: PakshaId,
+): MergedThithiDayRow {
+  const { groupIndex } = getThithiCellPosition(thithiNumber);
+  return {
+    thithi,
+    valarpiraiDay:
+      onlyPaksha === "theipirai"
+        ? null
+        : getThithiPlanetDay(THITHI_PATCHI_VALARPIRAI[groupIndex].planet),
+    theipiraiDay:
+      onlyPaksha === "valarpirai"
+        ? null
+        : getThithiPlanetDay(THITHI_PATCHI_THEIPIRAI[groupIndex].planet),
+    thithiNumber,
+    onlyPaksha,
+  };
+}
+
+/** One row per thithi name: shared names 1–14, then பௌர்ணமி, then அமாவாசை. */
+export function getMergedThithiDayRows(): MergedThithiDayRow[] {
+  const rows: MergedThithiDayRow[] = [];
+  for (let thithiNumber = 1; thithiNumber <= 14; thithiNumber += 1) {
+    const { groupIndex, thithiIndex } = getThithiCellPosition(thithiNumber);
+    rows.push(
+      thithiDayRow(
+        thithiNumber,
+        THITHI_PATCHI_VALARPIRAI[groupIndex].thithis[thithiIndex],
+      ),
+    );
+  }
+  const fullMoon = getThithiCellPosition(15);
+  rows.push(
+    thithiDayRow(
+      15,
+      THITHI_PATCHI_VALARPIRAI[fullMoon.groupIndex].thithis[fullMoon.thithiIndex],
+      "valarpirai",
+    ),
+  );
+  rows.push(
+    thithiDayRow(
+      15,
+      THITHI_PATCHI_THEIPIRAI[fullMoon.groupIndex].thithis[fullMoon.thithiIndex],
+      "theipirai",
+    ),
+  );
+  return rows;
+}

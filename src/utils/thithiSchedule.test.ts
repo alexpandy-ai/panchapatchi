@@ -32,7 +32,7 @@ import {
   type ThithiScheduleBird,
 } from "./thithiSchedule.ts";
 import { buildThithiScheduleAllChipSections } from "./thithiScheduleAllChipSections.ts";
-import { getThithiPlanetDay, THITHI_PATCHI_BY_PAKSHA } from "./thithiPatchi.ts";
+import { getMergedThithiDayRows, getThithiPlanetDay, THITHI_PATCHI_BY_PAKSHA } from "./thithiPatchi.ts";
 import {
   orderThithiScheduleAllChipSections,
   thithiScheduleAllChipHeadings,
@@ -587,4 +587,41 @@ test("bird chips use the All chip sections: same thithi order and the same bird 
       }
     }
   }
+});
+
+test("merged Thithi days list each name once and leave a blank for the other Pirai", () => {
+  const rows = getMergedThithiDayRows();
+  assert.deepEqual(
+    rows.map((row) => row.thithi.ta),
+    [
+      "பிரதமை",
+      "துவிதியை",
+      "திரிதியை",
+      "சதுர்த்தி",
+      "பஞ்சமி",
+      "சஷ்டி",
+      "சப்தமி",
+      "அஷ்டமி",
+      "நவமி",
+      "தசமி",
+      "ஏகாதசி",
+      "துவாதசி",
+      "திரியோதசி",
+      "சதுர்தசி",
+      "பௌர்ணமி",
+      "அமாவாசை",
+    ],
+  );
+  const prathamai = rows[0];
+  assert.equal(prathamai?.valarpiraiDay?.ta, "செவ்வாய்");
+  assert.equal(prathamai?.theipiraiDay?.ta, "செவ்வாய்");
+  const dwitiyai = rows.find((row) => row.thithi.ta === "துவிதியை");
+  assert.equal(dwitiyai?.valarpiraiDay?.ta, "சனி");
+  assert.equal(dwitiyai?.theipiraiDay?.ta, "புதன்");
+  const pournami = rows.find((row) => row.thithi.ta === "பௌர்ணமி");
+  assert.equal(pournami?.valarpiraiDay?.ta, "புதன்");
+  assert.equal(pournami?.theipiraiDay, null);
+  const amavasya = rows.find((row) => row.thithi.ta === "அமாவாசை");
+  assert.equal(amavasya?.valarpiraiDay, null);
+  assert.equal(amavasya?.theipiraiDay?.ta, "சனி");
 });
