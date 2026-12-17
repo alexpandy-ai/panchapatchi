@@ -143,17 +143,21 @@ function ThithiPatchiSection({ selectedDateTime }: { selectedDateTime: Date }) {
             <tbody>
               {rows.map((row) => {
                 const isCurrent =
-                  currentThithi.thithiNumber === row.thithiNumber &&
+                  row.thithiNumbers.includes(currentThithi.thithiNumber) &&
                   (row.onlyPaksha === undefined || row.onlyPaksha === currentThithi.pakshaId);
                 const cellClass = isCurrent ? "thithi-patchi-table__cell--current" : undefined;
 
                 return (
                   <tr
-                    key={row.thithi.ta}
+                    key={row.thithis.map((thithi) => thithi.ta).join("-")}
                     className={isCurrent ? "thithi-patchi-table__row--current" : undefined}
                   >
                     <td className={["thithi-patchi-table__thithi", cellClass].filter(Boolean).join(" ")}>
-                      <BilingualText text={row.thithi} />
+                      {row.thithis.map((thithi) => (
+                        <span key={thithi.ta} className="thithi-patchi-table__name">
+                          <BilingualText text={thithi} />
+                        </span>
+                      ))}
                     </td>
                     <td className={["thithi-patchi-table__naal", cellClass].filter(Boolean).join(" ")}>
                       <ThithiDayCell day={row.valarpiraiDay} />

@@ -138,12 +138,21 @@ export function getThithiCellPosition(thithiNumber: number): {
 export const THITHI_PATCHI_GROUP_SIZE = 3;
 
 export interface MergedThithiDayRow {
-  thithi: Bilingual;
+  /** Thithi names that share both day columns, in first-seen order, one per line. */
+  thithis: readonly Bilingual[];
   /** Weekday shown in that Pirai's Days column. Null when the thithi is not in that Pirai. */
   valarpiraiDay: Bilingual | null;
   theipiraiDay: Bilingual | null;
-  thithiNumber: number;
+  thithiNumbers: readonly number[];
   /** Set when the name exists in only one Pirai, so day 15 does not highlight both rows. */
+  onlyPaksha?: PakshaId;
+}
+
+interface SingleThithiDayRow {
+  thithi: Bilingual;
+  valarpiraiDay: Bilingual | null;
+  theipiraiDay: Bilingual | null;
+  thithiNumber: number;
   onlyPaksha?: PakshaId;
 }
 
@@ -151,7 +160,7 @@ function thithiDayRow(
   thithiNumber: number,
   thithi: Bilingual,
   onlyPaksha?: PakshaId,
-): MergedThithiDayRow {
+): SingleThithiDayRow {
   const { groupIndex } = getThithiCellPosition(thithiNumber);
   return {
     thithi,
@@ -168,9 +177,12 @@ function thithiDayRow(
   };
 }
 
-/** One row per thithi name: shared names 1–14, then பௌர்ணமி, then அமாவாசை. */
-export function getMergedThithiDayRows(): MergedThithiDayRow[] {
-  const rows: MergedThithiDayRow[] = [];
+function dayLabel(day: Bilingual | null): string {
+  return day?.ta ?? "—";
+}
+
+function singleThithiDayRows(): SingleThithiDayRow[] {
+  const rows: SingleThithiDayRow[] = [];
   for (let thithiNumber = 1; thithiNumber <= 14; thithiNumber += 1) {
     const { groupIndex, thithiIndex } = getThithiCellPosition(thithiNumber);
     rows.push(
@@ -196,4 +208,40 @@ export function getMergedThithiDayRows(): MergedThithiDayRow[] {
     ),
   );
   return rows;
+}
+
+/**
+ * One row per shared day pair. Names join a row only when both Pirai days match.
+ * பௌர்ணமி and அமாவாசை stay separate because the other column is blank.
+ */
+export function getMergedThithiDayRows(): MergedThithiDayRow[] {
+  const grouped: {
+    thithis: Bilingual[];
+    thithiNumbers: number[];
+    valarpiraiDay: Bilingual | null;
+    theipiraiDay: Bilingual | null;
+    onlyPaksha?: PakshaId;
+  }[] = [];
+
+  for (const row of singleThithiDayRows()) {
+    const match = grouped.find(
+      (entry) =>
+        dayLabel(entry.valarpiraiDay) === dayLabel(row.valarpiraiDay) &&
+        dayLabel(entry.theipiraiDay) === dayLabel(row.theipiraiDay),
+    );
+    if (match) {
+      match.thithis.push(row.thithi);
+      match.thithiNumbers.push(row.thithiNumber);
+      continue;
+    }
+    grouped.push({
+      thithis: [row.thithi],
+      thithiNumbers: [row.thithiNumber],
+      valarpiraiDay: row.valarpiraiDay,
+      theipiraiDay: row.theipiraiDay,
+      onlyPaksha: row.onlyPaksha,
+    });
+  }
+
+  return grouped;
 }

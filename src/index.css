@@ -2643,16 +2643,25 @@ body {
   word-break: break-word;
 }
 
+.days-view .sheet-table.thithi-patchi-table td.thithi-patchi-table__thithi {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .thithi-patchi-table__thithi {
   font-size: 0.88rem;
   line-height: 1.35;
-  width: 36%;
+  width: 40%;
+}
+
+.thithi-patchi-table__name {
+  display: block;
 }
 
 .thithi-patchi-table__naal {
   font-size: 0.88rem;
   line-height: 1.35;
-  width: 32%;
+  width: 30%;
   font-weight: 600;
 }
 

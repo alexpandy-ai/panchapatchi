@@ -589,39 +589,36 @@ test("bird chips use the All chip sections: same thithi order and the same bird 
   }
 });
 
-test("merged Thithi days list each name once and leave a blank for the other Pirai", () => {
+test("Thithis share a row only when both Pirai days match", () => {
   const rows = getMergedThithiDayRows();
   assert.deepEqual(
-    rows.map((row) => row.thithi.ta),
+    rows.map((row) => row.thithis.map((thithi) => thithi.ta)),
     [
-      "பிரதமை",
-      "துவிதியை",
-      "திரிதியை",
-      "சதுர்த்தி",
-      "பஞ்சமி",
-      "சஷ்டி",
-      "சப்தமி",
-      "அஷ்டமி",
-      "நவமி",
-      "தசமி",
-      "ஏகாதசி",
-      "துவாதசி",
-      "திரியோதசி",
-      "சதுர்தசி",
-      "பௌர்ணமி",
-      "அமாவாசை",
+      ["பிரதமை", "சஷ்டி", "ஏகாதசி"],
+      ["துவிதியை", "சப்தமி", "துவாதசி"],
+      ["திரிதியை", "அஷ்டமி", "திரியோதசி"],
+      ["சதுர்த்தி", "நவமி", "சதுர்தசி"],
+      ["பஞ்சமி", "தசமி"],
+      ["பௌர்ணமி"],
+      ["அமாவாசை"],
     ],
   );
-  const prathamai = rows[0];
-  assert.equal(prathamai?.valarpiraiDay?.ta, "செவ்வாய்");
-  assert.equal(prathamai?.theipiraiDay?.ta, "செவ்வாய்");
-  const dwitiyai = rows.find((row) => row.thithi.ta === "துவிதியை");
-  assert.equal(dwitiyai?.valarpiraiDay?.ta, "சனி");
-  assert.equal(dwitiyai?.theipiraiDay?.ta, "புதன்");
-  const pournami = rows.find((row) => row.thithi.ta === "பௌர்ணமி");
-  assert.equal(pournami?.valarpiraiDay?.ta, "புதன்");
-  assert.equal(pournami?.theipiraiDay, null);
-  const amavasya = rows.find((row) => row.thithi.ta === "அமாவாசை");
-  assert.equal(amavasya?.valarpiraiDay, null);
-  assert.equal(amavasya?.theipiraiDay?.ta, "சனி");
+  assert.deepEqual(
+    rows.map((row) => [row.valarpiraiDay?.ta ?? "—", row.theipiraiDay?.ta ?? "—"]),
+    [
+      ["செவ்வாய்", "செவ்வாய்"],
+      ["சனி", "புதன்"],
+      ["வெள்ளி", "வியாழன்"],
+      ["வியாழன்", "வெள்ளி"],
+      ["புதன்", "சனி"],
+      ["புதன்", "—"],
+      ["—", "சனி"],
+    ],
+  );
+  const pournami = rows.find((row) => row.thithis.some((thithi) => thithi.ta === "பௌர்ணமி"));
+  assert.equal(pournami?.thithis.length, 1);
+  assert.equal(pournami?.onlyPaksha, "valarpirai");
+  const amavasya = rows.find((row) => row.thithis.some((thithi) => thithi.ta === "அமாவாசை"));
+  assert.equal(amavasya?.thithis.length, 1);
+  assert.equal(amavasya?.onlyPaksha, "theipirai");
 });
