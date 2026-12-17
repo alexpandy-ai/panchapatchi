@@ -402,6 +402,16 @@ body {
   font-weight: 700;
 }
 
+@media (max-width: 767px) {
+  html[lang="ta"] .app-menu__item-label {
+    font-size: 0.84rem;
+    line-height: 1.65;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+}
+
 .athikara-panel {
   border: 1px solid var(--border);
   border-radius: 0.75rem;
