@@ -303,10 +303,10 @@ body {
 
 .app-menu__list {
   list-style: none;
-  padding: 0.75rem;
+  padding: 0.25rem 0.4rem 0.6rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.1rem;
   overflow-y: auto;
   flex: 1;
   min-height: 0;
@@ -315,7 +315,7 @@ body {
 .app-menu__group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0;
 }
 
 .app-menu__item--parent {
@@ -342,11 +342,12 @@ body {
   padding: 0 0 0 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0;
 }
 
 .app-menu__item--parent .app-menu__item-label {
   flex: 1;
+  min-width: 0;
 }
 
 .app-menu__item {
@@ -400,6 +401,10 @@ body {
   display: block;
   font-size: 1rem;
   font-weight: 700;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 @media (max-width: 767px) {
@@ -6203,6 +6208,50 @@ body:has(.app--find-patchi),
   border: 1px solid var(--chip-border);
   color: var(--chip-active-text);
   box-shadow: none;
+}
+
+.app-menu__list .app-menu__item,
+.app--home .app-menu__list .app-menu__item,
+.app--find-patchi .app-menu__list .app-menu__item {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.28rem 0.55rem;
+  min-height: 0;
+}
+
+.app-menu__list .app-menu__item:hover,
+.app-menu__list .app-menu__item--open,
+.app--home .app-menu__list .app-menu__item:hover,
+.app--home .app-menu__list .app-menu__item--open,
+.app--find-patchi .app-menu__list .app-menu__item:hover,
+.app--find-patchi .app-menu__list .app-menu__item--open {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent);
+}
+
+.app-menu__list .app-menu__item--active,
+.app-menu__list .app-menu__item--active:hover,
+.app--home .app-menu__list .app-menu__item--active,
+.app--home .app-menu__list .app-menu__item--active:hover,
+.app--find-patchi .app-menu__list .app-menu__item--active,
+.app--find-patchi .app-menu__list .app-menu__item--active:hover {
+  border: none;
+  border-radius: 0.35rem;
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .app-menu__list .app-menu__item,
+  .app--home .app-menu__list .app-menu__item,
+  .app--find-patchi .app-menu__list .app-menu__item {
+    min-height: var(--touch-min);
+  }
 }
 
 .datetime-card__submit,
