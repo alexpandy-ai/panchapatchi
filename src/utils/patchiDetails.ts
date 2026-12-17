@@ -291,7 +291,6 @@ export type PatchiInformationTableId =
   | "siddhar-pandavar"
   | "siddharkal"
   | "koilgal"
-  | "thirumal-kadavul"
   | "devar-thiruthalam-1"
   | "kadavul";
 
@@ -299,6 +298,7 @@ export type PatchiInformationTableId =
 export type PatchiInformationSection =
   | "kiragam-thinai"
   | "uruppu-niram"
+  | "kadavul"
   | "unavu-siddhar"
   | "deivam-thirumal"
   | "devar-thiruthalam";
@@ -321,7 +321,7 @@ export interface PatchiInformationMenu {
 
 /**
  * Patchi Information tables. Category headings and bird values are unchanged.
- * வான் இயல் shares the உறுப்பு table; கடவுள் is its own table on that submenu.
+ * வான் இயல் shares the உறுப்பு table. Both கடவுள் lists share one table on the கடவுள் submenu.
  */
 export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGroup[] = [
   {
@@ -342,7 +342,8 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
   {
     id: "kadavul",
     label: bi("கடவுள்", "Kadavul"),
-    categoryIds: ["iyarkai"],
+    categoryIds: ["iyarkai", "thirumal"],
+    combineColumns: true,
   },
   {
     id: "niram-suvai",
@@ -371,18 +372,13 @@ export const PATCHI_INFORMATION_TABLE_GROUPS: readonly PatchiInformationTableGro
     combineColumns: true,
   },
   {
-    id: "thirumal-kadavul",
-    label: bi("கடவுள்", "Kadavul"),
-    categoryIds: ["thirumal"],
-  },
-  {
     id: "devar-thiruthalam-1",
     label: bi("திருமால் பெயர்கள், தேவர்கள்", "Thirumal Names, Devargal"),
     categoryIds: ["devar", "thiruthalam-1"],
   },
 ];
 
-/** Five Patchi Information submenus. Labels match the tables on each page. */
+/** Patchi Information submenus. Labels match the tables on each page. */
 export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   {
     id: "kiragam-thinai",
@@ -391,8 +387,13 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "uruppu-niram",
-    label: bi("உறுப்பு, கடவுள் · நிறம், சுவை", "Uruppu, Kadavul · Colour, taste"),
-    tableIds: ["uruppu-kadavul", "kadavul", "niram-suvai"],
+    label: bi("உறுப்பு, வான் இயல் · நிறம், சுவை", "Uruppu, Vaan iyal · Colour, taste"),
+    tableIds: ["uruppu-kadavul", "niram-suvai"],
+  },
+  {
+    id: "kadavul",
+    label: bi("கடவுள்", "Kadavul"),
+    tableIds: ["kadavul"],
   },
   {
     id: "unavu-siddhar",
@@ -404,11 +405,8 @@ export const PATCHI_INFORMATION_MENUS: readonly PatchiInformationMenu[] = [
   },
   {
     id: "deivam-thirumal",
-    label: bi(
-      "சித்தர்கள், கோயில்கள் · கோயில்கள், கடவுள்",
-      "Siddharkal, Koilgal · Koilgal, Kadavul",
-    ),
-    tableIds: ["siddharkal", "koilgal", "thirumal-kadavul"],
+    label: bi("சித்தர்கள், கோயில்கள்", "Siddharkal, Koilgal"),
+    tableIds: ["siddharkal", "koilgal"],
   },
   {
     id: "devar-thiruthalam",

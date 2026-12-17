@@ -33,9 +33,10 @@ const EXPECTED_CATEGORY_HEADINGS_TA = [
 
 const EXPECTED_MENU_LABELS_TA = [
   "கிரகம், பஞ்சபூதம் · திணை, நிலம்",
-  "உறுப்பு, கடவுள் · நிறம், சுவை",
+  "உறுப்பு, வான் இயல் · நிறம், சுவை",
+  "கடவுள்",
   "உணவு, திசை · பாண்டவர்கள், தெய்வங்கள்",
-  "சித்தர்கள், கோயில்கள் · கோயில்கள், கடவுள்",
+  "சித்தர்கள், கோயில்கள்",
   "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
@@ -49,12 +50,11 @@ const EXPECTED_TABLE_LABELS_TA = [
   "பாண்டவர்கள், தெய்வங்கள்",
   "சித்தர்கள்",
   "கோயில்கள்",
-  "கடவுள்",
   "திருமால் பெயர்கள், தேவர்கள்",
 ] as const;
 
-test("Patchi Information has five submenus", () => {
-  assert.equal(PATCHI_INFORMATION_MENUS.length, 5);
+test("Patchi Information has six submenus", () => {
+  assert.equal(PATCHI_INFORMATION_MENUS.length, 6);
   assert.deepEqual(
     PATCHI_INFORMATION_MENUS.map((menu) => menu.label.ta),
     [...EXPECTED_MENU_LABELS_TA],
@@ -69,11 +69,11 @@ test("Patchi Information has five submenus", () => {
   }
 });
 
-test("வான் இயல் shares the உறுப்பு table and கடவுள் stays on that submenu", () => {
+test("வான் இயல் shares the உறுப்பு table", () => {
   const tables = getPatchiInformationTablesForSection("uruppu-niram");
   assert.deepEqual(
     tables.map((table) => table.id),
-    ["uruppu-kadavul", "kadavul", "niram-suvai"],
+    ["uruppu-kadavul", "niram-suvai"],
   );
 
   const combined = getPatchiInformationCategoriesForTable("uruppu-kadavul");
@@ -88,12 +88,6 @@ test("வான் இயல் shares the உறுப்பு table and க�
   assert.deepEqual(
     combined[1]?.cells.map((cell) => cell.lines[0]?.ta),
     ["மேகம்", "இடி", "மண்", "மின்னல்", "மழை"],
-  );
-
-  const kadavul = getPatchiInformationCategoriesForTable("kadavul");
-  assert.deepEqual(
-    kadavul[0]?.cells.map((cell) => cell.lines[0]?.ta),
-    ["முருகன்", "மாயோன்", "வேந்தன்", "கொற்றவை", "வருணன்"],
   );
 
   const oldHome = getPatchiInformationTablesForSection("devar-thiruthalam");
@@ -111,7 +105,7 @@ test("temple names from both கோயில்கள் tables stay with their 
   const tables = getPatchiInformationTablesForSection("deivam-thirumal");
   assert.deepEqual(
     tables.map((table) => table.id),
-    ["siddharkal", "koilgal", "thirumal-kadavul"],
+    ["siddharkal", "koilgal"],
   );
   assert.equal(tables[1]?.combineColumns, true);
 
@@ -144,14 +138,50 @@ test("temple names from both கோயில்கள் tables stay with their 
   );
 });
 
-test("all Patchi Information tables appear exactly once across the five menus", () => {
-  assert.equal(PATCHI_INFORMATION_TABLE_GROUPS.length, 11);
+test("both கடவுள் lists share one table on the கடவுள் submenu", () => {
+  const tables = getPatchiInformationTablesForSection("kadavul");
+  assert.deepEqual(
+    tables.map((table) => table.id),
+    ["kadavul"],
+  );
+  assert.equal(tables[0]?.combineColumns, true);
+
+  const kadavul = getPatchiInformationCategoriesForTable("kadavul");
+  assert.deepEqual(
+    kadavul.map((category) => category.id),
+    ["iyarkai", "thirumal"],
+  );
+  assert.deepEqual(
+    kadavul[0]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["முருகன்", "மாயோன்", "வேந்தன்", "கொற்றவை", "வருணன்"],
+  );
+  assert.deepEqual(
+    kadavul[1]?.cells.map((cell) => cell.lines[0]?.ta),
+    ["விநாயாகர்", "ஹனுமான்", "தண்டாயுதபாணி", "சிவன்", "ரங்கநாதர்"],
+  );
+
+  assert.equal(
+    getPatchiInformationTablesForSection("uruppu-niram").some((table) =>
+      table.categoryIds.includes("iyarkai"),
+    ),
+    false,
+  );
+  assert.equal(
+    getPatchiInformationTablesForSection("deivam-thirumal").some((table) =>
+      table.categoryIds.includes("thirumal"),
+    ),
+    false,
+  );
+});
+
+test("all Patchi Information tables appear exactly once across the menus", () => {
+  assert.equal(PATCHI_INFORMATION_TABLE_GROUPS.length, 10);
   assert.deepEqual(
     PATCHI_INFORMATION_TABLE_GROUPS.map((table) => table.label.ta),
     [...EXPECTED_TABLE_LABELS_TA],
   );
   const tableIds = PATCHI_INFORMATION_MENUS.flatMap((menu) => [...menu.tableIds]);
-  assert.equal(tableIds.length, 11);
+  assert.equal(tableIds.length, 10);
   assert.deepEqual([...new Set(tableIds)].sort(), [...tableIds].sort());
   assert.deepEqual(
     [...tableIds].sort(),

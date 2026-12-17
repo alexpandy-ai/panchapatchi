@@ -53,6 +53,7 @@ const INFORMATION_SECTIONS: InformationSection[] = [
 const PATCHI_INFORMATION_SECTIONS: PatchiInformationSection[] = [
   "kiragam-thinai",
   "uruppu-niram",
+  "kadavul",
   "unavu-siddhar",
   "deivam-thirumal",
   "devar-thiruthalam",
