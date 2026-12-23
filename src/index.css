@@ -3353,6 +3353,32 @@ body {
   min-width: 0;
 }
 
+.context-card--home .home-keep-thithi {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--home-label-size);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.context-card--home .home-keep-thithi input {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--color-green);
+  cursor: pointer;
+}
+
+.context-card--home .home-keep-thithi input:disabled {
+  cursor: default;
+}
+
 .context-card--home .home-field-select {
   appearance: none;
   -webkit-appearance: none;

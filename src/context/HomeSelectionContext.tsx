@@ -13,7 +13,7 @@ import type { PakshaId } from "../utils/paksha";
 
 export type HomeChip = (typeof PATCHI_ORDER)[number] | null;
 
-/** Pirai / Thithi chosen on Home. A new date, time, or place clears it. */
+/** Temporary Pirai / Thithi chosen on Home. A new date, time, or place clears it. */
 export interface HomeThithiOverride {
   pakshaId: PakshaId;
   thithiNumber: number;

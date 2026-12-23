@@ -71,6 +71,13 @@ import {
   type ThithiPatchiEntry,
 } from "../utils/thithi";
 import { homeDayFacts, scheduleForHomeChip } from "../utils/homeSchedule";
+import {
+  clearHomeThithiPin,
+  homeThithiPinApplies,
+  readHomeThithiPin,
+  saveHomeThithiPin,
+  type HomeThithiPin,
+} from "../utils/homeThithiPin";
 import { masterActivityWeekday } from "../utils/scheduleMaster";
 import { THITHI_SCHEDULE_MISS } from "../utils/thithiSchedule";
 
@@ -139,6 +146,7 @@ export function PatchiStatusView({
   const [homeNaalSelection, setHomeNaalSelection] = useState<NaalActivitySelection | null>(
     null,
   );
+  const [homeThithiPin, setHomeThithiPin] = useState<HomeThithiPin | null>(() => readHomeThithiPin());
 
   const weekday = placeWeekday(selectedDateTime, coords);
 
@@ -158,12 +166,52 @@ export function PatchiStatusView({
   /**
    * Home Pirai/Thithi override, tied to the date/time and location it was chosen for.
    * A submitted date, time or location (or a reload) restores the calculated values;
-   * a language change keeps it.
+   * a language change keeps it. The sunrise pin below outlasts those resets.
    */
   const activeThithiOverride =
     homeThithiOverride && homeThithiOverride.coords === coords ? homeThithiOverride : null;
+  const activeThithiPin =
+    homeThithiPin && homeThithiPinApplies(homeThithiPin, selectedDateTime, coords)
+      ? homeThithiPin
+      : null;
+
+  useEffect(() => {
+    if (!isHome) return;
+    const stored = readHomeThithiPin();
+    if (!stored) {
+      setHomeThithiPin(null);
+      return;
+    }
+    const expire = () => {
+      clearHomeThithiPin();
+      setHomeThithiPin(null);
+    };
+    const delay = stored.nextSunriseMs - Date.now();
+    if (delay <= 0) {
+      expire();
+      return;
+    }
+    setHomeThithiPin(stored);
+    const timer = window.setTimeout(expire, delay);
+    return () => window.clearTimeout(timer);
+  }, [isHome, selectedDateTime, coords]);
+
+  const persistHomeThithiPin = (pakshaId: PakshaId, thithiNumber: number) => {
+    const pin = saveHomeThithiPin({
+      pakshaId,
+      thithiNumber,
+      moment: selectedDateTime,
+      coords,
+    });
+    setHomeThithiPin(pin);
+    setHomeThithiOverride(null);
+  };
 
   const selectHomePiraiThithi = (pakshaId: PakshaId, thithiNumber: number) => {
+    if (activeThithiPin) {
+      persistHomeThithiPin(pakshaId, thithiNumber);
+      return;
+    }
     if (
       calculatedThithiEntry &&
       calculatedThithiEntry.pakshaId === pakshaId &&
@@ -175,9 +223,26 @@ export function PatchiStatusView({
     setHomeThithiOverride({ pakshaId, thithiNumber, coords });
   };
 
+  const setKeepHomeThithiUntilSunrise = (keep: boolean) => {
+    if (!keep) {
+      clearHomeThithiPin();
+      setHomeThithiPin(null);
+      setHomeThithiOverride(null);
+      return;
+    }
+    if (homeThithiUnresolved) return;
+    persistHomeThithiPin(thithiPatchiEntry.pakshaId, thithiPatchiEntry.thithiNumber);
+  };
+
   /** Selected row when the user overrides; otherwise the shared calculated thithi. */
   const homeNightThithi = useMemo(() => {
     if (!isHome) return null;
+    if (activeThithiPin) {
+      return getThithiPatchiEntryForThithiNumber(
+        activeThithiPin.pakshaId,
+        activeThithiPin.thithiNumber,
+      );
+    }
     if (activeThithiOverride) {
       return getThithiPatchiEntryForThithiNumber(
         activeThithiOverride.pakshaId,
@@ -185,7 +250,7 @@ export function PatchiStatusView({
       );
     }
     return calculatedThithiEntry;
-  }, [activeThithiOverride, calculatedThithiEntry, isHome]);
+  }, [activeThithiOverride, activeThithiPin, calculatedThithiEntry, isHome]);
 
   /** Pending, unnamed sector, out of range or error: no thithi is assigned; Thithi Details shows the same state. */
   const homeThithiUnresolved = isHome && homeNightThithi === null;
@@ -681,6 +746,17 @@ export function PatchiStatusView({
                   </select>
                 </div>
               </div>
+
+              <label className="home-keep-thithi" htmlFor="home-keep-thithi">
+                <input
+                  id="home-keep-thithi"
+                  type="checkbox"
+                  checked={activeThithiPin !== null}
+                  disabled={homeThithiUnresolved}
+                  onChange={(event) => setKeepHomeThithiUntilSunrise(event.target.checked)}
+                />
+                <BilingualText text={UI.keepThithiUntilSunrise} />
+              </label>
 
               {homeThithiUnresolved ? (
                 daily?.status === "unnamed" ||
