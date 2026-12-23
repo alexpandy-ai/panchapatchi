@@ -1,9 +1,9 @@
 import { BilingualText } from "./BilingualText";
-import { BirdEatingScheduleTable } from "./DaySchedulerTable";
+import { PatchiEatingScheduleTables } from "./PatchiEatingScheduleTables";
 import { PatchiFilterChips, type PatchiSelection } from "./PatchiPickerBlock";
 import { useNavigation } from "../context/NavigationContext";
 
-import { PATCHI_ORDER, patchiBilingual, PAKSHA_BI, UI, type Bilingual } from "../utils/bilingual";
+import { PATCHI_ORDER, PAKSHA_BI, UI, type Bilingual } from "../utils/bilingual";
 import type { PakshaId } from "../utils/paksha";
 
 const SHEET_TABS: { id: PakshaId; label: (typeof PAKSHA_BI)[PakshaId] }[] = [
@@ -28,7 +28,7 @@ export function PatchiScheduleTable({
   const birds = selectedPatchi === "all" ? PATCHI_ORDER : [selectedPatchi];
 
   return (
-    <section className="schedule-table-card">
+    <section className="schedule-table-card schedule-table-card--alternate">
       {subtitle ? (
         <div className="patchi-schedule-head">
           <p className="patchi-schedule-head__meta">
@@ -67,27 +67,14 @@ export function PatchiScheduleTable({
         ariaLabel={`${UI.selectOurPatchi.ta} ${UI.selectOurPatchi.en}`}
       />
 
-      {birds.map((patchiName) => (
-        <div key={patchiName} className="patchi-schedule-patchi-section">
-          <h4
-            className={
-              selectedPatchi === "all"
-                ? "patchi-schedule-patchi-section__title"
-                : "patchi-schedule-patchi-section__title patchi-schedule-patchi-section__title--centered"
-            }
-          >
-            <BilingualText text={patchiBilingual(patchiName)} />
-          </h4>
-          <div className="patchi-pivot-tables">
-            <BirdEatingScheduleTable
-              pakshaId={activePaksha}
-              bird={patchiName}
-              selectedDateTime={selectedDateTime}
-              hideThithiRows={selectedPatchi === "all"}
-            />
-          </div>
-        </div>
-      ))}
+      <div className="patchi-pivot-tables">
+        <PatchiEatingScheduleTables
+          pakshaId={activePaksha}
+          birds={birds}
+          selectedDateTime={selectedDateTime}
+          showGroupHeadings={selectedPatchi !== "all"}
+        />
+      </div>
     </section>
   );
 }

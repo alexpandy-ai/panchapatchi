@@ -72,7 +72,7 @@ export function ScheduleLayout({
 }
 
 /** Day / Night switch shown on narrow screens only (see BirdScheduleTables.css). */
-function SchedulePeriodTabs({
+export function SchedulePeriodTabs({
   period,
   onSelect,
 }: {

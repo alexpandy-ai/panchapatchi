@@ -1,17 +1,44 @@
-/* Patchi Schedule: no frames. The content panel and card keep their panel colour and transparent 1px borders so nothing moves. */
+/* Patchi Schedule: same edge-to-edge panel, chip spacing and table chrome as Thithi Schedule. */
+.app--patchi-schedule .header {
+  margin-bottom: 0;
+}
+
 .app--patchi-schedule .content {
-  border-color: transparent;
+  max-width: none;
+  margin-inline: calc(-1 * var(--page-pad-x));
+  padding: 1.25rem var(--page-pad-x) 0.85rem;
+  background: var(--panel-yellow);
+  border: none;
   border-radius: 0;
   box-shadow: none;
 }
 
-.time-table-view--patchi-schedule > .schedule-table-card {
-  border-color: transparent;
+.app--patchi-schedule .time-table-view--patchi-schedule > .schedule-table-card {
+  background: transparent;
+  border: none;
   border-radius: 0;
   box-shadow: none;
 }
 
-/* Each Night table already ends in its own line just above the next bird, so the separator line would double it. */
-.time-table-view--patchi-schedule .patchi-schedule-patchi-section + .patchi-schedule-patchi-section {
-  border-top-color: transparent;
+.app--patchi-schedule .schedule-table-card > .patchi-schedule-sheet-picker {
+  padding: 0;
+}
+
+.app--patchi-schedule .schedule-table-card > .patchi-schedule-patchi-picker {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.app--patchi-schedule .schedule-table-card > .patchi-pivot-tables {
+  padding: 0;
+}
+
+.app--patchi-schedule .patchi-schedule-bird + .patchi-schedule-bird {
+  margin-top: 0.85rem;
+}
+
+@media (max-width: 767px) {
+  .app--patchi-schedule {
+    --page-pad-x: 0.5rem;
+  }
 }
