@@ -1,0 +1,19 @@
+{
+  "name": "பஞ்ச பட்சி",
+  "short_name": "பட்சி",
+  "description": "Pancha Pakshi schedule and timings",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3ecdf",
+  "theme_color": "#12241c",
+  "lang": "ta",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -25,6 +25,31 @@ export const PLACE_PRESETS: PlaceCoords[] = [
   { placeName: "Tirunelveli, Tamil Nadu, India", latitude: 8.7139, longitude: 77.7567 },
   { placeName: "Sattur, Tamil Nadu, India", latitude: 9.3516, longitude: 77.9211 },
   { placeName: "Erode, Tamil Nadu, India", latitude: 11.341, longitude: 77.7172 },
+  { placeName: "Tiruppur, Tamil Nadu, India", latitude: 11.1085, longitude: 77.3411 },
+  { placeName: "Vellore, Tamil Nadu, India", latitude: 12.9165, longitude: 79.1325 },
+  { placeName: "Thanjavur, Tamil Nadu, India", latitude: 10.787, longitude: 79.1378 },
+  { placeName: "Thoothukudi, Tamil Nadu, India", latitude: 8.7642, longitude: 78.1348 },
+  { placeName: "Dindigul, Tamil Nadu, India", latitude: 10.3673, longitude: 77.9803 },
+  { placeName: "Nagercoil, Tamil Nadu, India", latitude: 8.1833, longitude: 77.4119 },
+  { placeName: "Kanchipuram, Tamil Nadu, India", latitude: 12.8342, longitude: 79.7036 },
+  { placeName: "Cuddalore, Tamil Nadu, India", latitude: 11.748, longitude: 79.7714 },
+  { placeName: "Viluppuram, Tamil Nadu, India", latitude: 11.9401, longitude: 79.4861 },
+  { placeName: "Ooty, Tamil Nadu, India", latitude: 11.4064, longitude: 76.6932 },
+  { placeName: "Hosur, Tamil Nadu, India", latitude: 12.7409, longitude: 77.8253 },
+  { placeName: "Karur, Tamil Nadu, India", latitude: 10.9601, longitude: 78.0766 },
+  { placeName: "Namakkal, Tamil Nadu, India", latitude: 11.2189, longitude: 78.1674 },
+  { placeName: "Theni, Tamil Nadu, India", latitude: 10.0104, longitude: 77.4768 },
+  { placeName: "Ramanathapuram, Tamil Nadu, India", latitude: 9.3639, longitude: 78.8395 },
+  { placeName: "Pudukkottai, Tamil Nadu, India", latitude: 10.3833, longitude: 78.8001 },
+  { placeName: "Virudhunagar, Tamil Nadu, India", latitude: 9.568, longitude: 77.9624 },
+  { placeName: "Tiruvannamalai, Tamil Nadu, India", latitude: 12.2253, longitude: 79.0747 },
+  { placeName: "Kumbakonam, Tamil Nadu, India", latitude: 10.9602, longitude: 79.3845 },
+  { placeName: "Chengalpattu, Tamil Nadu, India", latitude: 12.6819, longitude: 79.9888 },
+  { placeName: "Tiruvallur, Tamil Nadu, India", latitude: 13.1439, longitude: 79.908 },
+  { placeName: "Nagapattinam, Tamil Nadu, India", latitude: 10.7672, longitude: 79.8449 },
+  { placeName: "Karaikudi, Tamil Nadu, India", latitude: 10.0735, longitude: 78.7732 },
+  { placeName: "Dharmapuri, Tamil Nadu, India", latitude: 12.1211, longitude: 78.1582 },
+  { placeName: "Krishnagiri, Tamil Nadu, India", latitude: 12.5186, longitude: 78.2137 },
   { placeName: "Bengaluru, Karnataka, India", latitude: 12.9716, longitude: 77.5946 },
   { placeName: "Hyderabad, Telangana, India", latitude: 17.385, longitude: 78.4867 },
   { placeName: "Mumbai, Maharashtra, India", latitude: 19.076, longitude: 72.8777 },
@@ -43,6 +68,7 @@ export const PLACE_PRESETS: PlaceCoords[] = [
 
 const PHOTON_SEARCH_URL = "https://photon.komoot.io/api/";
 const PHOTON_REVERSE_URL = "https://photon.komoot.io/reverse";
+const PHOTON_TIMEOUT_MS = 4000;
 
 type PhotonProperties = {
   osm_id?: number;
@@ -270,11 +296,18 @@ function dedupeSuggestions(suggestions: PlaceSuggestion[]): PlaceSuggestion[] {
   return result;
 }
 
+function canReachNetwork(): boolean {
+  return typeof navigator === "undefined" || navigator.onLine !== false;
+}
+
 async function fetchPhotonFeatures(
   url: URL,
 ): Promise<PhotonFeature[]> {
+  if (!canReachNetwork()) return [];
+
   const response = await fetch(url.toString(), {
     headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(PHOTON_TIMEOUT_MS),
   });
   if (!response.ok) return [];
 

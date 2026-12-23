@@ -6,6 +6,9 @@ import { LanguageProvider } from './context/LanguageContext.tsx'
 import { LocationProvider } from './context/LocationContext.tsx'
 import { HomeSelectionProvider } from './context/HomeSelectionContext.tsx'
 import { NavigationProvider } from './context/NavigationContext.tsx'
+import { registerOfflineWorker } from './offline.ts'
+
+registerOfflineWorker()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

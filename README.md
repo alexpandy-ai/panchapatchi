@@ -26,6 +26,20 @@ npm run dev
 
 Open http://localhost:5173
 
+## Run without internet
+
+The app is static: schedules, sunrise, and thithi calculations run on the device. After dependencies are installed once, you can work offline.
+
+```powershell
+npm run dev
+```
+
+`npm install` needs the internet the first time. After that, keep `node_modules` and run `npm run dev` or `npm run preview` with no network.
+
+Fonts are bundled in `public/fonts`, so Tamil and English text do not need Google Fonts. Place search uses the saved city list when the online lookup is unavailable; you can also type latitude and longitude.
+
+The production build registers a service worker. Open the site once while online, then it can reopen from the cache. The Android APK already includes the web assets, so it runs without a network. Online place-name lookup still needs the internet.
+
 ## Build / preview
 
 ```powershell
