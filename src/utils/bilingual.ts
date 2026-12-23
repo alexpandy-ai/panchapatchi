@@ -144,7 +144,7 @@ export const UI = {
   natchathira: bi("நட்சத்திரம்", "Natchathira"),
   thithi: bi("திதி", "Thithi"),
   keepThithiUntilSunrise: bi(
-    "அடுத்த சூரிய உதயம் வரை இந்தத் திதியைப் பயன்படுத்தவும்",
+    "உதயம் வரை இதே திதி",
     "Keep this Thithi until next sunrise",
   ),
   naal: bi("நாட்கள்", "Days"),
