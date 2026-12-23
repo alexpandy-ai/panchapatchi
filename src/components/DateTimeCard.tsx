@@ -87,7 +87,7 @@ export function DateTimeCard({
   onSubmit,
 }: DateTimeCardProps) {
 
-  const { coords, geoCoords, manualCoords, source, locationDisplay, applyLocation } = useLocation();
+  const { coords, geoCoords, manualCoords, source, locationDisplay, geoPending, applyLocation } = useLocation();
   const { language } = useLanguage();
 
   const dateLabel = selectFieldLabels ? UI.selectDate : UI.date;
@@ -358,7 +358,10 @@ export function DateTimeCard({
     onSubmit?.({ date: nextDateTime, coords: submittedCoords });
   };
 
-  const sunriseText = useMemo(() => dateCardSunrise(value, coords), [value, coords]);
+  const sunriseText = useMemo(() => {
+    if (geoPending && coords === null) return "…";
+    return dateCardSunrise(value, coords);
+  }, [coords, geoPending, value]);
 
   return (
 

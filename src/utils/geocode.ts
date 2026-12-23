@@ -1,4 +1,5 @@
 import { bi, type Bilingual } from "./bilingual";
+import { DEVICE_GEOLOCATION_OPTIONS } from "./locationRetry";
 
 export type PlaceCoords = {
   placeName: string;
@@ -405,11 +406,7 @@ export function getBrowserGeolocation(): Promise<GeolocationPosition> {
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(resolve, reject, {
-      enableHighAccuracy: true,
-      timeout: 15000,
-      maximumAge: 0,
-    });
+    navigator.geolocation.getCurrentPosition(resolve, reject, DEVICE_GEOLOCATION_OPTIONS);
   });
 }
 

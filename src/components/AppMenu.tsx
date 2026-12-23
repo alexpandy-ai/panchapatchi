@@ -146,7 +146,11 @@ export function LanguageToggleButton() {
 export function LocationDetectButton() {
   const { geoPermission, geoPending, source, requestGeolocation } = useLocation();
   const { language } = useLanguage();
-  const permissionOn = geoPermission === "granted" || source === "geolocation";
+  const permissionOn =
+    geoPending ||
+    source === "geolocation" ||
+    geoPermission === "granted" ||
+    geoPermission === "prompt";
   const label = `${pickBilingual(UI.detectLocation, language)} (${pickBilingual(
     permissionOn ? UI.locationPermissionOn : UI.locationPermissionOff,
     language,

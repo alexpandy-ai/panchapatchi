@@ -18,8 +18,12 @@ import {
   showLocationLaunchAlert,
 } from "../utils/locationLaunchAlert";
 import {
+  DEVICE_GEOLOCATION_FALLBACK_OPTIONS,
   DEVICE_GEOLOCATION_OPTIONS,
+  LOCATION_RETRY_DELAYS_MS,
+  shouldResumeDeviceLocation,
   shouldRetryDeviceLocation,
+  shouldRetryWithoutHighAccuracy,
   type LocationReadFailure,
 } from "../utils/locationRetry";
 
@@ -51,25 +55,6 @@ export interface LocationContextValue {
 
 const LocationContext = createContext<LocationContextValue | null>(null);
 
-async function readGeoPermission(): Promise<GeoPermissionState> {
-  if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-    return "unsupported";
-  }
-
-  try {
-    const permissions = navigator.permissions;
-    if (!permissions?.query) return "prompt";
-    const status = await permissions.query({ name: "geolocation" as PermissionName });
-    if (status.state === "granted" || status.state === "denied" || status.state === "prompt") {
-      return status.state;
-    }
-  } catch {
-    // Permissions API may be unavailable; keep a prompt-style retry.
-  }
-
-  return "prompt";
-}
-
 export function LocationProvider({ children }: { children: ReactNode }) {
   const [coords, setCoords] = useState<GeoCoords | null>(null);
   const [geoCoords, setGeoCoords] = useState<GeoCoords | null>(null);
@@ -84,6 +69,22 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   );
   const locationRequestId = useRef(0);
   const lastFailure = useRef<LocationReadFailure | null>(null);
+  const coordsRef = useRef<GeoCoords | null>(null);
+  const sourceRef = useRef<LocationSource>("fallback");
+  const pendingRef = useRef(true);
+  const retryTimers = useRef<number[]>([]);
+  const delayedRetryCount = useRef(0);
+
+  coordsRef.current = coords;
+  sourceRef.current = source;
+  pendingRef.current = geoPending;
+
+  const clearRetryTimers = useCallback(() => {
+    for (const timer of retryTimers.current) {
+      window.clearTimeout(timer);
+    }
+    retryTimers.current = [];
+  }, []);
 
   const syncPermissionState = useCallback(async () => {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
@@ -116,11 +117,20 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setGeoError(errorMessage);
   }, []);
 
-  const readDeviceLocation = useCallback((announce: boolean) => {
+  const announceFailure = useCallback((announce: boolean, errorCode: number) => {
+    if (!announce) return;
+    const message = locationLaunchAlertMessage({
+      userAgent: navigator.userAgent,
+      errorCode,
+    });
+    showLocationLaunchAlert((text) => window.alert(text), message);
+  }, []);
+
+  const readDeviceLocation = useCallback((announce: boolean, highAccuracy = true) => {
     if (!shouldRetryDeviceLocation(lastFailure.current)) return;
 
     if (!navigator.geolocation) {
-      if (announce) showLocationLaunchAlert((message) => window.alert(message));
+      announceFailure(announce, 2);
       lastFailure.current = { code: 0, permissionDenied: false };
       applyDeviceFallback("unsupported", "Geolocation is not supported");
       return;
@@ -129,6 +139,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     const requestId = locationRequestId.current + 1;
     locationRequestId.current = requestId;
     setGeoPending(true);
+    setGeoError(null);
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         if (requestId !== locationRequestId.current) return;
@@ -138,10 +149,13 @@ export function LocationProvider({ children }: { children: ReactNode }) {
         };
         if (!isValidCoords(nextCoords.lat, nextCoords.lng)) {
           lastFailure.current = { code: 2, permissionDenied: false };
+          announceFailure(announce, 2);
           applyDeviceFallback("prompt", "Location coordinates were invalid");
           return;
         }
 
+        clearRetryTimers();
+        delayedRetryCount.current = 0;
         lastFailure.current = null;
         setGeoError(null);
         setGeoCoords(nextCoords);
@@ -160,32 +174,57 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       },
       (error) => {
         if (requestId !== locationRequestId.current) return;
+        if (highAccuracy && shouldRetryWithoutHighAccuracy(error.code)) {
+          readDeviceLocation(announce, false);
+          return;
+        }
+
         const permissionDenied = error.code === error.PERMISSION_DENIED;
         lastFailure.current = { code: error.code, permissionDenied };
-        void (async () => {
-          const permission = await readGeoPermission();
-          if (requestId !== locationRequestId.current) return;
-          if (announce) {
-            const message = locationLaunchAlertMessage({
-              userAgent: navigator.userAgent,
-              permission,
-            });
-            showLocationLaunchAlert((text) => window.alert(text), message);
-          }
-          applyDeviceFallback(
-            permissionDenied ? "denied" : "prompt",
-            error.message || "Location is not available",
-          );
-          void syncPermissionState();
-        })();
+        announceFailure(announce, error.code);
+        applyDeviceFallback(
+          permissionDenied ? "denied" : "prompt",
+          error.message || "Location is not available",
+        );
+        void syncPermissionState();
       },
-      DEVICE_GEOLOCATION_OPTIONS,
+      highAccuracy ? DEVICE_GEOLOCATION_OPTIONS : DEVICE_GEOLOCATION_FALLBACK_OPTIONS,
     );
-  }, [applyDeviceFallback, syncPermissionState]);
+  }, [announceFailure, applyDeviceFallback, clearRetryTimers, syncPermissionState]);
+
+  const resumeDeviceLocation = useCallback(() => {
+    if (
+      !shouldResumeDeviceLocation({
+        hasDeviceCoords: coordsRef.current !== null && sourceRef.current === "geolocation",
+        manualLocation: sourceRef.current === "manual",
+        visible: typeof document === "undefined" || document.visibilityState === "visible",
+        pending: pendingRef.current,
+      })
+    ) {
+      return;
+    }
+    void syncPermissionState();
+    readDeviceLocation(false);
+  }, [readDeviceLocation, syncPermissionState]);
+
+  const scheduleFailedReadRetries = useCallback(() => {
+    if (delayedRetryCount.current >= LOCATION_RETRY_DELAYS_MS.length) return;
+    clearRetryTimers();
+    const delay = LOCATION_RETRY_DELAYS_MS[delayedRetryCount.current];
+    delayedRetryCount.current += 1;
+    retryTimers.current = [
+      window.setTimeout(() => {
+        resumeDeviceLocation();
+      }, delay),
+    ];
+  }, [clearRetryTimers, resumeDeviceLocation]);
 
   const requestGeolocation = useCallback(() => {
+    clearRetryTimers();
+    delayedRetryCount.current = 0;
+    lastFailure.current = null;
     readDeviceLocation(false);
-  }, [readDeviceLocation]);
+  }, [clearRetryTimers, readDeviceLocation]);
 
   useEffect(() => {
     void syncPermissionState();
@@ -194,14 +233,60 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     function retryAfterRefresh(event: PageTransitionEvent) {
       if (!event.persisted) return;
       void syncPermissionState();
+      lastFailure.current = null;
       readDeviceLocation(false);
     }
 
+    function retryWhenVisible() {
+      resumeDeviceLocation();
+    }
+
     window.addEventListener("pageshow", retryAfterRefresh);
+    window.addEventListener("focus", retryWhenVisible);
+    document.addEventListener("visibilitychange", retryWhenVisible);
     return () => {
       window.removeEventListener("pageshow", retryAfterRefresh);
+      window.removeEventListener("focus", retryWhenVisible);
+      document.removeEventListener("visibilitychange", retryWhenVisible);
+      clearRetryTimers();
     };
-  }, [readDeviceLocation, syncPermissionState]);
+  }, [clearRetryTimers, readDeviceLocation, resumeDeviceLocation, syncPermissionState]);
+
+  useEffect(() => {
+    if (geoPending || coords !== null || source === "manual" || lastFailure.current === null) {
+      return;
+    }
+    scheduleFailedReadRetries();
+    return () => {
+      clearRetryTimers();
+    };
+  }, [clearRetryTimers, coords, geoPending, scheduleFailedReadRetries, source]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let status: PermissionStatus | null = null;
+
+    async function watchPermission() {
+      try {
+        const permissions = navigator.permissions;
+        if (!permissions?.query) return;
+        status = await permissions.query({ name: "geolocation" as PermissionName });
+        if (cancelled) return;
+        status.onchange = () => {
+          setGeoPermission(status?.state as GeoPermissionState);
+          resumeDeviceLocation();
+        };
+      } catch {
+        // Permissions API may be unavailable; focus and refresh still retry.
+      }
+    }
+
+    void watchPermission();
+    return () => {
+      cancelled = true;
+      if (status) status.onchange = null;
+    };
+  }, [resumeDeviceLocation]);
 
   const applyLocation = useCallback(({
     countryId: nextCountryId = null,
@@ -211,6 +296,8 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }: ApplyLocationInput) => {
     if (lat !== null && lng !== null && isValidCoords(lat, lng)) {
       const nextCoords = { lat, lng };
+      clearRetryTimers();
+      delayedRetryCount.current = 0;
       setCoords(nextCoords);
       setManualCoords(nextCoords);
       setSource("manual");
@@ -227,7 +314,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setCountryIdState(null);
     setResolvedPlaceName(null);
     setGeoPending(false);
-  }, []);
+  }, [clearRetryTimers]);
 
   const countryName = useMemo(
     () => (countryId ? countryBilingual(getLocationCountry(countryId)) : null),

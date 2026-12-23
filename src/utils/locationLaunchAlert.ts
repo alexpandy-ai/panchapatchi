@@ -1,23 +1,32 @@
-/** Shown once when a fresh launch cannot read the device location. */
+/** Shown once when a fresh launch cannot read the device location because permission was denied. */
 export const LOCATION_LAUNCH_MESSAGE = "Please turn on location for accurate local timings.";
 
-/** Shown once when Firefox is still blocking location for this site. */
+/** Shown once when Firefox denies location for this site. */
 export const FIREFOX_SITE_LOCATION_MESSAGE =
-  "Allow location for this site in Firefox, then refresh.";
+  "Check Firefox’s site permission for location, then refresh.";
+
+/** Shown once when the device location is unavailable or the request times out. */
+export const LOCATION_UNAVAILABLE_MESSAGE = "Couldn't get your location";
 
 export function isFirefoxUserAgent(userAgent: string): boolean {
   return /firefox|fxios/i.test(userAgent) && !/seamonkey/i.test(userAgent);
 }
 
-/** Firefox site Block is distinct from device Location Services being off. */
+/**
+ * Choose the launch message from the geolocation result.
+ * A Permissions API `prompt` or unavailable result is not treated as location being off.
+ */
 export function locationLaunchAlertMessage(options: {
   userAgent: string;
-  permission: string;
+  errorCode: number;
 }): string {
-  if (isFirefoxUserAgent(options.userAgent) && options.permission === "denied") {
-    return FIREFOX_SITE_LOCATION_MESSAGE;
+  if (options.errorCode === 1) {
+    if (isFirefoxUserAgent(options.userAgent)) {
+      return FIREFOX_SITE_LOCATION_MESSAGE;
+    }
+    return LOCATION_LAUNCH_MESSAGE;
   }
-  return LOCATION_LAUNCH_MESSAGE;
+  return LOCATION_UNAVAILABLE_MESSAGE;
 }
 
 /**

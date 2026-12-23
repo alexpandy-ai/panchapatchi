@@ -7,6 +7,8 @@ export function registerOfflineWorker(): void {
   if (Capacitor.isNativePlatform()) return;
 
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register("./sw.js");
+    void navigator.serviceWorker.register("./sw.js").then((registration) => {
+      void registration.update();
+    });
   });
 }
