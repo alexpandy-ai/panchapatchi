@@ -408,7 +408,7 @@ export function getBrowserGeolocation(): Promise<GeolocationPosition> {
     navigator.geolocation.getCurrentPosition(resolve, reject, {
       enableHighAccuracy: true,
       timeout: 15000,
-      maximumAge: 60_000,
+      maximumAge: 0,
     });
   });
 }
