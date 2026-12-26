@@ -6523,13 +6523,19 @@ input:focus-visible,
   }
 }
 
-/* Home page only: Nerapatchi 4px field padding, plus tighter chips. */
+/* Home page only: Nerapatchi 4px field padding. */
 .app--home-page {
   --home-field-pad-y: 4px;
   --home-field-line: 1.25;
+}
+
+/* Home and Nerapatchi: identical chip size, padding and gaps. */
+.app--home-page,
+.app--find-bird-by-time {
   --home-chip-gap: 0.28rem;
   --home-chip-pad-y: 4px;
   --home-chip-pad-x: 0.35rem;
+  --home-chip-height: calc(1.3em + (2 * var(--home-chip-pad-y)) + 2px);
 }
 
 .app--home-page .datetime-card--form-grid .datetime-field__input,
@@ -6575,16 +6581,46 @@ input:focus-visible,
   line-height: var(--home-field-line);
 }
 
-.app--home-page .home-patchi__chips .patchi-filter-chips {
+.app--home-page .home-patchi__chips .patchi-filter-chips,
+.app--find-bird-by-time .home-patchi__chips .patchi-filter-chips {
   gap: var(--home-chip-gap);
 }
 
 .app--home-page .home-patchi__chips .patchi-submenu__btn,
-.app--home-page .ruling-anthara-badge {
-  min-height: calc(1.3em + (2 * var(--home-chip-pad-y)) + 4px);
+.app--home-page .ruling-anthara-badge,
+.app--find-bird-by-time .home-patchi__chips .patchi-submenu__btn,
+.app--find-bird-by-time .ruling-anthara-badge {
+  box-sizing: border-box;
+  height: var(--home-chip-height);
+  min-height: var(--home-chip-height);
+  max-height: var(--home-chip-height);
   padding: var(--home-chip-pad-y) var(--home-chip-pad-x);
+  border-width: 1px;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
+  transform: none;
+}
+
+.app--home-page .home-patchi__chips .patchi-submenu__btn:hover,
+.app--home-page .home-patchi__chips .patchi-submenu__btn:focus,
+.app--home-page .home-patchi__chips .patchi-submenu__btn--active,
+.app--home-page .home-patchi__chips .patchi-submenu__btn[aria-pressed="true"],
+.app--find-bird-by-time .home-patchi__chips .patchi-submenu__btn:hover,
+.app--find-bird-by-time .home-patchi__chips .patchi-submenu__btn:focus,
+.app--find-bird-by-time .home-patchi__chips .patchi-submenu__btn--active,
+.app--find-bird-by-time .home-patchi__chips .patchi-submenu__btn[aria-pressed="true"] {
+  height: var(--home-chip-height);
+  min-height: var(--home-chip-height);
+  max-height: var(--home-chip-height);
+  padding: var(--home-chip-pad-y) var(--home-chip-pad-x);
+  border-width: 1px;
+  transform: none;
+}
+
+.app--home-page .ruling-anthara-badge,
+.app--find-bird-by-time .ruling-anthara-badge {
+  flex-wrap: nowrap;
 }
 
 @media (max-width: 767px) {
