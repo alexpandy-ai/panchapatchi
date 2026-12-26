@@ -1,4 +1,6 @@
 .find-bird-card {
+  --find-bird-field-pad-y: 4px;
+  --find-bird-field-line: 1.25;
   container: find-bird-card / inline-size;
   width: 100%;
   max-width: 100%;
@@ -170,25 +172,25 @@
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  min-height: var(--touch-min);
+  height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+  min-height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
   margin: 0;
-  padding: 0.2rem 0.15rem;
+  padding: var(--find-bird-field-pad-y) 0.15rem;
   font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--find-bird-field-line);
   color: var(--ink);
   background: var(--white);
   border: 1px solid var(--color-line-strong);
   border-radius: 0.55rem;
 }
 
-/* The row controls keep a 44px target. A line box that fills the border box
-   centers the text, so the spare space is split above and below. */
+/* Keep the text vertically centered with 4px between the text and the border. */
 .find-bird-row .find-bird-row__control {
-  height: var(--touch-min);
-  padding-block: 0;
-  line-height: calc(var(--touch-min) - 2px);
+  height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+  padding-block: var(--find-bird-field-pad-y);
+  line-height: var(--find-bird-field-line);
 }
 
 .find-bird-row__time {
@@ -236,7 +238,7 @@ select.find-bird-row__control {
   justify-content: center;
   align-self: stretch;
   min-width: 0;
-  min-height: var(--touch-min);
+  min-height: calc(var(--find-bird-field-line) * 1rem + (2 * var(--find-bird-field-pad-y)) + 2px);
   padding-block: 0.15rem;
   overflow: hidden;
   text-align: center;
@@ -271,8 +273,8 @@ select.find-bird-row__control {
   justify-content: center;
   width: 100%;
   min-width: 0;
-  height: var(--touch-min);
-  min-height: var(--touch-min);
+  height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+  min-height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
   margin: 0;
   padding: 0 0.1rem;
   font-family: inherit;
@@ -325,6 +327,7 @@ select.find-bird-row__control {
 
   .find-bird-row .find-bird-row__bird {
     font-size: 0.75rem;
+    min-height: calc(var(--find-bird-field-line) * 0.875rem + (2 * var(--find-bird-field-pad-y)) + 2px);
   }
 }
 

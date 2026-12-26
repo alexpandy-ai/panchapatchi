@@ -100,6 +100,7 @@ export default function App() {
         "app",
         homeChrome ? "app--home" : "",
         activeView === "home" ? "app--home-page" : "",
+        activeView === "findBirdByTime" ? "app--find-bird-by-time" : "",
         activeView === "status" ? "app--find-patchi" : "",
         activeView === "schedule" ? "app--patchi-schedule" : "",
         activeView === "thithiSchedule" ? "app--thithi-schedule" : "",

@@ -6580,3 +6580,59 @@ input:focus-visible,
     line-height: calc(var(--home-field-height) - 2px);
   }
 }
+
+/* Nerapatchi page: 4px internal vertical padding on text boxes. */
+.app--find-bird-by-time {
+  --find-bird-field-pad-y: 4px;
+  --find-bird-field-line: 1.25;
+}
+
+.app--find-bird-by-time .datetime-card--form-grid .datetime-field__input,
+.app--find-bird-by-time .datetime-card--form-grid .datetime-field__sunrise-value,
+.app--find-bird-by-time .datetime-card--form-grid .datetime-field__coord-input {
+  box-sizing: border-box;
+  height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+  min-height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+  padding-top: var(--find-bird-field-pad-y);
+  padding-bottom: var(--find-bird-field-pad-y);
+  line-height: var(--find-bird-field-line);
+}
+
+.app--find-bird-by-time .datetime-card--form-grid .datetime-card__submit,
+.app--find-bird-by-time .datetime-card .datetime-card__coords-submit .datetime-card__submit {
+  box-sizing: border-box;
+  height: calc(var(--find-bird-field-line) * 0.9rem + (2 * var(--find-bird-field-pad-y)) + 2px);
+  min-height: calc(var(--find-bird-field-line) * 0.9rem + (2 * var(--find-bird-field-pad-y)) + 2px);
+  padding-top: var(--find-bird-field-pad-y);
+  padding-bottom: var(--find-bird-field-pad-y);
+}
+
+.app--find-bird-by-time .datetime-card--form-grid .datetime-field__sunrise-value,
+.app--find-bird-by-time .datetime-card--form-grid .datetime-card__submit,
+.app--find-bird-by-time .datetime-card .datetime-card__coords-submit .datetime-card__submit {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 767px) {
+  .app--find-bird-by-time .datetime-card--form-grid .datetime-card__submit,
+  .app--find-bird-by-time .datetime-card .datetime-card__coords-submit .datetime-card__submit {
+    height: calc(var(--find-bird-field-line) * 0.85rem + (2 * var(--find-bird-field-pad-y)) + 2px);
+    min-height: calc(var(--find-bird-field-line) * 0.85rem + (2 * var(--find-bird-field-pad-y)) + 2px);
+  }
+}
+
+.app--find-bird-by-time .datetime-card--form-grid .datetime-field--location .datetime-field__input {
+  height: auto;
+  min-height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+}
+
+@supports (-webkit-touch-callout: none) {
+  .app--find-bird-by-time .datetime-card__datetime-row .datetime-field__input {
+    height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+    min-height: calc(var(--find-bird-field-line) * 1em + (2 * var(--find-bird-field-pad-y)) + 2px);
+    padding-top: var(--find-bird-field-pad-y);
+    padding-bottom: var(--find-bird-field-pad-y);
+    line-height: var(--find-bird-field-line);
+  }
+}
