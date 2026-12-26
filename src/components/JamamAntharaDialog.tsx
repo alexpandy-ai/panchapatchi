@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { ActivitySlot } from "../types";
 
@@ -47,10 +47,29 @@ export function JamamAntharaDialog({
   homeLayout = false,
 }: JamamAntharaDialogProps) {
   const [naalSelection, setNaalSelection] = useState<NaalActivitySelection | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) setNaalSelection(null);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog?.closest(".app--thithi-schedule")) return;
+
+    const syncStickyOffset = () => {
+      const anthara = dialog.querySelector(".jamam-segments-table__segment-number-col");
+      if (!(anthara instanceof HTMLElement)) return;
+      dialog.style.setProperty("--dialog-anthara-col", `${anthara.getBoundingClientRect().width}px`);
+    };
+
+    syncStickyOffset();
+    const observer = new ResizeObserver(syncStickyOffset);
+    const anthara = dialog.querySelector(".jamam-segments-table__segment-number-col");
+    if (anthara) observer.observe(anthara);
+    return () => observer.disconnect();
+  }, [open, jamamSlot, highlightPatchi, highlightThozhil]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +99,7 @@ export function JamamAntharaDialog({
         onClick={onClose}
       >
         <div
+          ref={dialogRef}
           className={["anthara-dialog", homeLayout ? "anthara-dialog--home" : ""]
             .filter(Boolean)
             .join(" ")}

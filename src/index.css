@@ -6636,3 +6636,77 @@ input:focus-visible,
     line-height: var(--find-bird-field-line);
   }
 }
+
+/* Thithi Schedule activity dialog: compact cells and fit the table. */
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) {
+  width: max-content;
+  max-width: min(95vw, 100%);
+  height: auto;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-panel {
+  flex: 0 1 auto;
+  padding: 4px;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-panel__head {
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 4px;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-panel__scroll {
+  flex: 0 1 auto;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix {
+  width: max-content;
+  min-width: 0;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table th,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table td {
+  padding: 4px;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table__col-segment-number,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table__col-segment-time,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table__col-patchi,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table__segment-number-col,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table__segment-time-col,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix th,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix td {
+  width: auto;
+  min-width: 0;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix thead th,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix .jamam-segments-table__segment-number-col,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix .jamam-segments-table__segment-time-col,
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix .jamam-segments-table__jamam-time {
+  white-space: nowrap;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table--matrix thead .inline-emoji-label {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table__activity-btn {
+  min-height: 0;
+  padding: 0;
+}
+
+@media (max-width: 767px) {
+  .app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table th,
+  .app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-table td {
+    padding: 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .app--thithi-schedule .anthara-dialog:not(.naal-dialog) .jamam-segments-panel {
+    padding: 4px;
+  }
+}
