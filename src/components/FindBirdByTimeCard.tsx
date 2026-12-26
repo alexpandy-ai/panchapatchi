@@ -182,28 +182,30 @@ export function FindBirdByTimeCard({ selectedDateTime, nightThithi }: FindBirdBy
         <h2 id="find-bird-card-title" className="find-bird-card__title">
           <BilingualText text={UI.findBirdByTime} />
         </h2>
-        <p className="find-bird-card__note">
-          <BilingualText text={UI.findBirdStepUnit} />
-        </p>
-        <div className="find-bird-step">
-          <input
-            id={stepId}
-            className="find-bird-row__control find-bird-step__input"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={FIND_BIRD_MAX_STEP_MINUTES}
-            step={1}
-            value={stepInput}
-            aria-invalid={stepMinutes === null || undefined}
-            onChange={(event) => setStepInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                incrementRow(rows.length - 1);
-              }
-            }}
-          />
+        <div className="find-bird-card__interval">
+          <p className="find-bird-card__note">
+            <BilingualText text={UI.findBirdStepUnit} />
+          </p>
+          <div className="find-bird-step">
+            <input
+              id={stepId}
+              className="find-bird-row__control find-bird-step__input"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={FIND_BIRD_MAX_STEP_MINUTES}
+              step={1}
+              value={stepInput}
+              aria-invalid={stepMinutes === null || undefined}
+              onChange={(event) => setStepInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  incrementRow(rows.length - 1);
+                }
+              }}
+            />
+          </div>
         </div>
       </div>
 
