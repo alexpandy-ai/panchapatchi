@@ -99,6 +99,7 @@ export default function App() {
       className={[
         "app",
         homeChrome ? "app--home" : "",
+        activeView === "home" ? "app--home-page" : "",
         activeView === "status" ? "app--find-patchi" : "",
         activeView === "schedule" ? "app--patchi-schedule" : "",
         activeView === "thithiSchedule" ? "app--thithi-schedule" : "",
