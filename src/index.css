@@ -6523,27 +6523,40 @@ input:focus-visible,
   }
 }
 
-/* Home page only: slightly tighter vertical padding on text boxes and dropdowns. */
+/* Home page only: Nerapatchi 4px field padding, plus tighter chips. */
 .app--home-page {
-  --home-field-height: 42px;
-  --home-field-pad-y: 0.28rem;
+  --home-field-pad-y: 4px;
+  --home-field-line: 1.25;
+  --home-chip-gap: 0.28rem;
+  --home-chip-pad-y: 4px;
+  --home-chip-pad-x: 0.35rem;
 }
 
 .app--home-page .datetime-card--form-grid .datetime-field__input,
 .app--home-page .datetime-card--form-grid .datetime-field__sunrise-value,
 .app--home-page .datetime-card--form-grid .datetime-field__coord-input,
-.app--home-page .datetime-card--form-grid .datetime-card__submit,
-.app--home-page .datetime-card .datetime-card__coords-submit .datetime-card__submit,
 .app--home-page .home-field-select,
 .app--home-page .home-patchi__dropdown {
   box-sizing: border-box;
-  height: var(--home-field-height);
-  min-height: var(--home-field-height);
+  height: calc(var(--home-field-line) * 1em + (2 * var(--home-field-pad-y)) + 2px);
+  min-height: calc(var(--home-field-line) * 1em + (2 * var(--home-field-pad-y)) + 2px);
+  padding-top: var(--home-field-pad-y);
+  padding-bottom: var(--home-field-pad-y);
+  line-height: var(--home-field-line);
+}
+
+.app--home-page .datetime-card--form-grid .datetime-card__submit,
+.app--home-page .datetime-card .datetime-card__coords-submit .datetime-card__submit {
+  box-sizing: border-box;
+  height: calc(var(--home-field-line) * 0.9rem + (2 * var(--home-field-pad-y)) + 2px);
+  min-height: calc(var(--home-field-line) * 0.9rem + (2 * var(--home-field-pad-y)) + 2px);
   padding-top: var(--home-field-pad-y);
   padding-bottom: var(--home-field-pad-y);
 }
 
 .app--home-page .datetime-card--form-grid .datetime-field__sunrise-value,
+.app--home-page .datetime-card--form-grid .datetime-card__submit,
+.app--home-page .datetime-card .datetime-card__coords-submit .datetime-card__submit,
 .app--home-page .home-patchi__dropdown {
   display: flex;
   align-items: center;
@@ -6551,33 +6564,44 @@ input:focus-visible,
 
 .app--home-page .datetime-card--form-grid .datetime-field--location .datetime-field__input {
   height: auto;
-  min-height: var(--home-field-height);
+  min-height: calc(var(--home-field-line) * 1em + (2 * var(--home-field-pad-y)) + 2px);
 }
 
 .app--home-page .home-field-select {
   display: block;
-  line-height: calc(var(--home-field-height) - 2px);
-  padding-top: 0;
-  padding-bottom: 0;
 }
 
 .app--home-page .home-patchi__dropdown {
-  line-height: 1.25;
+  line-height: var(--home-field-line);
+}
+
+.app--home-page .home-patchi__chips .patchi-filter-chips {
+  gap: var(--home-chip-gap);
+}
+
+.app--home-page .home-patchi__chips .patchi-submenu__btn,
+.app--home-page .ruling-anthara-badge {
+  min-height: calc(1.3em + (2 * var(--home-chip-pad-y)) + 4px);
+  padding: var(--home-chip-pad-y) var(--home-chip-pad-x);
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 767px) {
-  .app--home-page {
-    --home-field-height: 44px;
-    --home-field-pad-y: 0.3rem;
+  .app--home-page .datetime-card--form-grid .datetime-card__submit,
+  .app--home-page .datetime-card .datetime-card__coords-submit .datetime-card__submit {
+    height: calc(var(--home-field-line) * 0.85rem + (2 * var(--home-field-pad-y)) + 2px);
+    min-height: calc(var(--home-field-line) * 0.85rem + (2 * var(--home-field-pad-y)) + 2px);
   }
 }
 
 @supports (-webkit-touch-callout: none) {
   .app--home-page .datetime-card__datetime-row .datetime-field__input {
-    height: var(--home-field-height);
-    min-height: var(--home-field-height);
-    padding-block: 0;
-    line-height: calc(var(--home-field-height) - 2px);
+    height: calc(var(--home-field-line) * 1em + (2 * var(--home-field-pad-y)) + 2px);
+    min-height: calc(var(--home-field-line) * 1em + (2 * var(--home-field-pad-y)) + 2px);
+    padding-top: var(--home-field-pad-y);
+    padding-bottom: var(--home-field-pad-y);
+    line-height: var(--home-field-line);
   }
 }
 
